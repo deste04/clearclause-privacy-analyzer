@@ -1,0 +1,38 @@
+{
+  "name": "clearclause",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint"
+  },
+  "dependencies": {
+    "@astryxdesign/cli": "^0.7.24",
+    "@astryxdesign/core": "^0.7.24",
+    "@astryxdesign/theme-neutral": "^0.7.24",
+    "@mozilla/readability": "^0.6.0",
+    "@stylexjs/stylex": "^0.19.2",
+    "@tensorflow/tfjs": "^4.22.0",
+    "@tensorflow/tfjs-backend-wasm": "^4.22.0",
+    "dotted-map": "^3.1.0",
+    "linkedom": "^0.18.15",
+    "loading-dev": "^0.3.10",
+    "lucide-react": "^1.91.0",
+    "next": "16.5.1",
+    "nextjs-toploader": "^3.9.17",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "torph": "^0.2.0"
+  },
+  "devDependencies": {
+    "@types/node": "^20",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "eslint": "^10",
+    "eslint-config-next": "16.5.1",
+    "tsx": "^4.23.16",
+    "typescript": "^5"
+  }
+}

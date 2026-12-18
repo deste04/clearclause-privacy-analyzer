@@ -1,0 +1,296 @@
+"use client";
+
+import Image from "next/image";
+import { startTransition, useEffect, useState } from "react";
+import { usePathname, useSearchParams } from "next/navigation";
+import { Banner } from "@astryxdesign/core/Banner";
+import { Button } from "@astryxdesign/core/Button";
+import { Card } from "@astryxdesign/core/Card";
+import { Collapsible } from "@astryxdesign/core/Collapsible";
+import { Heading } from "@astryxdesign/core/Heading";
+import { HStack } from "@astryxdesign/core/HStack";
+import { Link } from "@astryxdesign/core/Link";
+import { ProgressBar } from "@astryxdesign/core/ProgressBar";
+import { Text } from "@astryxdesign/core/Text";
+import { VStack } from "@astryxdesign/core/VStack";
+import { Clock, Database, Lock, Megaphone, RotateCcw, Share2, SquareArrowOutUpRight, Target, UserCheck, type LucideIcon } from "lucide-react";
+import { Scan } from "loading-dev";
+import type { Analysis, Item, Quote, Section } from "@/lib/analyze";
+import { hostOf, siteBySlug, urlOfSlug } from "@/lib/sites";
+import { band, pointsOf, sectionScore, totalScore } from "@/lib/score";
+import { CATEGORY_TEXT, type Category } from "@/lib/topics";
+import { CountUp } from "../../CountUp";
+import { PasteBox } from "../../PasteBox";
+
+type Result = Analysis & { title: string; truncated: boolean };
+type Outcome = { key: string; result?: Result; error?: string };
+
+const ICONS: Record<Category, LucideIcon> = { collection: Database, usage: Target, sharing: Share2, retention: Clock, security: Lock, rights: UserCheck, profiling: Megaphone };
+
+// Results seen in this tab: going back to one shows it at once.
+const seen = new Map<string, Result>();
+
+async function load(key: string, url: string, pasted: boolean): Promise<Outcome> {
+  const hit = seen.get(key);
+  if (hit) return { key, result: hit };
+  const text = pasted ? sessionStorage.getItem(key) : undefined;
+  if (pasted && !text) return { key, error: "The pasted text is no longer available" };
+  if (!url && !text) return { key, error: "The policy link is missing" };
+  try {
+    const res = await fetch("/api/analyze", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ url, text }) });
+    const data = await res.json();
+    if (!res.ok) return { key, error: data.error };
+    seen.set(key, data);
+    return { key, result: data };
+  } catch {
+    return { key, error: "Something went wrong. Try again" };
+  }
+}
+
+/** Opens the original page at the quoted sentence (text fragment: browsers scroll to it and highlight it). */
+function quoteLink(url: string, text: string) {
+  const words = text.split(" ");
+  const encode = (w: string[]) => encodeURIComponent(w.join(" ")).replace(/-/g, "%2D");
+  const fragment = words.length <= 12 ? encode(words) : `${encode(words.slice(0, 6))},${encode(words.slice(-6))}`;
+  return `${url.replace(/#.*$/, "")}#:~:text=${fragment}`;
+}
+
+const list = (items: string[]) => new Intl.ListFormat("en").format(items);
+
+/** The section in one sentence, made of its topics' short forms. */
+function summary({ id, items }: Section) {
+  const yes = items.filter((i) => !i.denied && i.short);
+  const shorts = yes.map((i) => i.short);
+  const noSale = items.some((i) => i.id === "sale-no") && !items.some((i) => i.id === "sale");
+  if (!items.length) return CATEGORY_TEXT[id].missing;
+  if (!shorts.length) return items[0].text;
+  switch (id) {
+    case "collection": return `It collects ${list(shorts)}.`;
+    case "usage": return `It uses your data to ${list(shorts)}.`;
+    case "sharing": return `Your data can reach ${list(shorts)}.${noSale ? " It says it does not sell it." : ""}`;
+    case "retention": {
+      const period = yes.find((i) => i.id === "period");
+      return period ? `It gives at least one exact time, ${period.short}. Check which data it covers.` : `It keeps it ${list(shorts)}, without a number of days or months.`;
+    }
+    case "security": return `It mentions ${list(shorts)}.`;
+    case "rights": return `You can ${list(shorts)}.`;
+    case "profiling": return `It mentions ${list(shorts)}.`;
+  }
+}
+
+function Original({ quote, url }: { quote: Quote; url: string }) {
+  const place = `${quote.section ? `${quote.section}, ` : ""}paragraph ${quote.paragraph}`;
+  return (
+    <figure className="original">
+      <blockquote lang="en"><Text textWrap="pretty">{quote.text}</Text></blockquote>
+      <figcaption>
+        {url ? (
+          <Link href={quoteLink(url, quote.text)} target="_blank" rel="noreferrer">
+            <HStack gap={1} vAlign="center"><span>{place}</span><SquareArrowOutUpRight size={13} aria-label="Opens in a new tab" style={{ flex: "none" }} /></HStack>
+          </Link>
+        ) : <Text type="supporting" color="secondary">{place}</Text>}
+      </figcaption>
+    </figure>
+  );
+}
+
+const signed = (n: number) => n.toLocaleString("en-US", { signDisplay: "always" });
+
+function Explained({ item, category, url }: { item: Item; category: Category; url: string }) {
+  const points = pointsOf(category, item.id);
+  return (
+    <div className="explained">
+      <VStack gap={1}>
+        <Heading level={3}>{item.title}</Heading>
+        <Text color="secondary" textWrap="pretty">{item.text}</Text>
+        {points ? (
+          <span className="pill" data-tone={points > 0 ? "good" : "bad"}>{signed(points)} {Math.abs(points) === 1 ? "point" : "points"}</span>
+        ) : <Text type="supporting" color="secondary">Doesn&rsquo;t change the score</Text>}
+      </VStack>
+      <Original quote={item.quote} url={url} />
+    </div>
+  );
+}
+
+/** The total as a ring that fills up; the number in the middle says the same, so the drawing is hidden from screen readers. */
+function Ring({ value, tone }: { value: number; tone: string }) {
+  return (
+    <div className="ring" data-tone={tone}>
+      <svg viewBox="0 0 120 120" aria-hidden>
+        <circle cx="60" cy="60" r="52" className="ring-track" />
+        {/* pathLength makes the circle 100 long, so the score is the dash. */}
+        <circle cx="60" cy="60" r="52" pathLength={100} strokeDasharray={`${value} 100`} className="ring-value" />
+      </svg>
+      <div className="ring-label">
+        <Text type="display-1" weight="semibold" display="block" hasTabularNumbers color="inherit"><CountUp value={value} /></Text>
+        <Text type="supporting" color="secondary">out of 100</Text>
+      </div>
+    </div>
+  );
+}
+
+/** "Best on security, weakest on data collected." */
+function highlights(sections: Section[]) {
+  const rated = sections.flatMap((s) => { const score = sectionScore(s); return score === undefined ? [] : [{ name: CATEGORY_TEXT[s.id].title.toLowerCase(), score }]; })
+    .sort((a, b) => b.score - a.score);
+  const [best, worst] = [rated[0], rated[rated.length - 1]];
+  return !best || best.score === worst.score ? "" : `Best on ${best.name}, weakest on ${worst.name}.`;
+}
+
+type ChapterProps = { section: Section; url: string; isOpen: boolean; onOpenChange: (open: boolean) => void };
+
+function Chapter({ section, url, isOpen, onOpenChange }: ChapterProps) {
+  const Icon = ICONS[section.id];
+  const { title, missing } = CATEGORY_TEXT[section.id];
+  const score = sectionScore(section);
+  const { items, clauses } = section;
+  return (
+    <section id={section.id} className="chapter">
+      <Card padding={6} className="result-card">
+        <VStack gap={4}>
+          <HStack gap={3} vAlign="center" hAlign="between">
+            <HStack gap={3} vAlign="center"><Icon size={22} aria-hidden style={{ flex: "none" }} /><Heading level={2}>{title}</Heading></HStack>
+            {score === undefined
+              ? <Text type="supporting" color="secondary">Not rated</Text>
+              : <span className="pill pill-lg" data-tone={band(score * 10).tone}>{score.toLocaleString("en-US")} out of 10</span>}
+          </HStack>
+          <Text textWrap="pretty">{items.length ? summary(section) : `${missing}. It may be missing, or we may not have recognized it.`}</Text>
+          {items.length > 0 && (
+            <Collapsible
+              isOpen={isOpen}
+              onOpenChange={onOpenChange}
+              chevronPosition="start"
+              trigger={<Text weight="medium">{items.length === 1 ? "Explanation and original clause" : `${items.length} explanations and original clauses`}</Text>}
+            >
+              <div className="explanations">{items.map((item) => <Explained key={item.id} item={item} category={section.id} url={url} />)}</div>
+              <Collapsible
+                defaultIsOpen={false}
+                chevronPosition="start"
+                trigger={<Text weight="medium">{clauses.length === 1 ? "The recognized clause" : `All ${clauses.length} recognized clauses`}</Text>}
+              >
+                <VStack gap={4} style={{ paddingBlockStart: "var(--spacing-3)" }}>
+                  {clauses.map((c, i) => (
+                    <VStack key={i} gap={1}>
+                      <Text type="supporting" color="secondary" hasTabularNumbers>
+                        {c.byRule ? "Found by a fixed rule" : `Network confidence ${Math.round(c.confidence * 100)}%`}
+                      </Text>
+                      <Original quote={c} url={url} />
+                    </VStack>
+                  ))}
+                </VStack>
+              </Collapsible>
+            </Collapsible>
+          )}
+        </VStack>
+      </Card>
+    </section>
+  );
+}
+
+export function Report() {
+  const slug = usePathname().replace(/^\/analysis\//, "");
+  const search = useSearchParams().toString();
+  const pasted = slug.startsWith("text-");
+  const url = urlOfSlug(slug, search);
+  const key = pasted ? slug : url;
+  const [outcome, setOutcome] = useState<Outcome>();
+  // Closed at first, apart from one that shows what is inside: seven summaries fit in a glance.
+  const [open, setOpen] = useState<Category[]>(["collection"]);
+  const toggle = (id: Category, isOpen: boolean) => setOpen((ids) => (isOpen ? [...ids.filter((i) => i !== id), id] : ids.filter((i) => i !== id)));
+
+  useEffect(() => {
+    let stale = false;
+    load(key, url, pasted).then((o) => { if (!stale) startTransition(() => setOutcome(o)); });
+    return () => { stale = true; };
+  }, [key, url, pasted]);
+
+  const name = siteBySlug(slug)?.[0] ?? (url ? hostOf(url) : pasted ? "Pasted text" : "Analysis");
+  useEffect(() => { document.title = `${name} privacy policy explained | ClearClause`; }, [name]);
+  // An outcome for another address is an old one: still loading.
+  const { result, error } = outcome?.key === key ? outcome : {};
+
+  if (error) {
+    return (
+      <VStack gap={6}>
+        <Text as="h1" type="display-2">{name}</Text>
+        <div className="paste-banner">
+          <Banner status="error" title={error} description="You can copy the policy's text from your browser and paste it below." collapsible={false}>
+            <PasteBox />
+          </Banner>
+        </div>
+        <div><Button label="Back to the home page" variant="secondary" href="/" /></div>
+      </VStack>
+    );
+  }
+
+  if (!result) {
+    return (
+      <Card elevation="med" padding={6} aria-live="polite">
+        <VStack gap={6}>
+          <VStack gap={2}>
+            <HStack gap={3} vAlign="center">
+              <Scan size={32} />
+              <Text as="h1" type="display-3" weight="semibold">Reading the policy</Text>
+            </HStack>
+            <Text color="secondary">{name}, usually takes a few seconds</Text>
+          </VStack>
+          <ProgressBar label="Analysis in progress" isLabelHidden isIndeterminate value={0} variant="neutral" />
+        </VStack>
+      </Card>
+    );
+  }
+
+  const total = totalScore(result.sections);
+  const verdict = band(total);
+  return (
+    <>
+      <VStack gap={2} className="rise">
+        <HStack gap={3} vAlign="center">
+          {siteBySlug(slug) && <Image src={`/sites/${slug}.png`} alt="" width={40} height={40} className="site-icon" unoptimized />}
+          <Text as="h1" type="display-2" textWrap="balance">{name}</Text>
+        </HStack>
+        <HStack gap={3} vAlign="center" wrap="wrap">
+          <Text color="secondary" hasTabularNumbers>{result.words.toLocaleString("en-US")} words read, {result.clauses} clauses</Text>
+          {url && <Link href={url} target="_blank" rel="noreferrer">Open the original</Link>}
+        </HStack>
+      </VStack>
+      {result.truncated && <Banner status="warning" title="Very long text" description="We only read the first part." collapsible={false} />}
+
+      <Card elevation="med" padding={6} className="result-card rise">
+        <div className="overview">
+          <div className="overview-total">
+            <Ring value={total} tone={verdict.tone} />
+            <VStack gap={2}>
+              <Text as="h2" type="display-3" weight="semibold" textWrap="balance">{verdict.label}</Text>
+              <Text textWrap="pretty">{highlights(result.sections)}</Text>
+              <Text type="supporting" color="secondary" textWrap="pretty">Fixed points for what the policy declares. Not a verdict on GDPR compliance.</Text>
+            </VStack>
+          </div>
+          <nav aria-label="Scores by category" className="scores">
+            {result.sections.map((s) => {
+              const Icon = ICONS[s.id];
+              const score = sectionScore(s);
+              return (
+                <a key={s.id} href={`#${s.id}`} onClick={() => toggle(s.id, true)} className="score-row" data-tone={score === undefined ? undefined : band(score * 10).tone}>
+                  <Icon size={18} aria-hidden />
+                  <Text weight="medium">{CATEGORY_TEXT[s.id].title}</Text>
+                  <span className="bar" aria-hidden><span style={{ width: `${(score ?? 0) * 10}%` }} /></span>
+                  <span className="score-value">{score === undefined ? "Not rated" : <CountUp value={score} />}</span>
+                </a>
+              );
+            })}
+          </nav>
+        </div>
+      </Card>
+
+      <VStack gap={4}>
+        {result.sections.map((s) => <Chapter key={s.id} section={s} url={url} isOpen={open.includes(s.id)} onOpenChange={(o) => toggle(s.id, o)} />)}
+      </VStack>
+
+      <HStack gap={3} vAlign="center" wrap="wrap" className="result-actions">
+        <Button label="Analyze another policy" variant="secondary" icon={<RotateCcw size={16} />} href="/" />
+        <Text type="supporting" color="secondary">An automated reading that can be wrong. Not legal advice</Text>
+      </HStack>
+    </>
+  );
+}

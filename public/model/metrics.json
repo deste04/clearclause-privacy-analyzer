@@ -1,0 +1,136 @@
+{
+ "valMacroF1": 0.6319,
+ "policies": {
+  "train": 80,
+  "val": 10,
+  "test": 25
+ },
+ "paragraph": {
+  "n": 842,
+  "macroF1": 0.721,
+  "microF1": 0.753,
+  "labels": {
+   "collection": {
+    "precision": 0.625,
+    "recall": 0.881,
+    "f1": 0.731,
+    "support": 202
+   },
+   "usage": {
+    "precision": 0.854,
+    "recall": 0.649,
+    "f1": 0.737,
+    "support": 225
+   },
+   "sharing": {
+    "precision": 0.682,
+    "recall": 0.864,
+    "f1": 0.762,
+    "support": 206
+   },
+   "retention": {
+    "precision": 0.5,
+    "recall": 0.4,
+    "f1": 0.444,
+    "support": 15
+   },
+   "security": {
+    "precision": 0.949,
+    "recall": 0.771,
+    "f1": 0.851,
+    "support": 48
+   },
+   "rights": {
+    "precision": 0.703,
+    "recall": 0.729,
+    "f1": 0.716,
+    "support": 107
+   },
+   "profiling": {
+    "precision": 0.785,
+    "recall": 0.828,
+    "f1": 0.806,
+    "support": 198
+   }
+  }
+ },
+ "sentence": {
+  "n": 2756,
+  "macroF1": 0.574,
+  "microF1": 0.583,
+  "labels": {
+   "collection": {
+    "precision": 0.464,
+    "recall": 0.627,
+    "f1": 0.533,
+    "support": 268
+   },
+   "usage": {
+    "precision": 0.673,
+    "recall": 0.468,
+    "f1": 0.552,
+    "support": 299
+   },
+   "sharing": {
+    "precision": 0.661,
+    "recall": 0.646,
+    "f1": 0.653,
+    "support": 353
+   },
+   "retention": {
+    "precision": 0.75,
+    "recall": 0.353,
+    "f1": 0.48,
+    "support": 17
+   },
+   "security": {
+    "precision": 0.677,
+    "recall": 0.714,
+    "f1": 0.695,
+    "support": 91
+   },
+   "rights": {
+    "precision": 0.417,
+    "recall": 0.6,
+    "f1": 0.492,
+    "support": 150
+   },
+   "profiling": {
+    "precision": 0.556,
+    "recall": 0.684,
+    "f1": 0.613,
+    "support": 196
+   }
+  }
+ },
+ "app350Recall": {
+  "collection": 0.832,
+  "sharing": 0.801
+ },
+ "privacyQaRecall": {
+  "dataretention": {
+   "recall": 0.218,
+   "n": 87
+  },
+  "first": {
+   "recall": 0.473,
+   "n": 624
+  },
+  "third": {
+   "recall": 0.431,
+   "n": 487
+  },
+  "user_access": {
+   "recall": 0.314,
+   "n": 51
+  },
+  "datasecurity": {
+   "recall": 0.52,
+   "n": 177
+  },
+  "user_choice": {
+   "recall": 0.16,
+   "n": 94
+  }
+ }
+}

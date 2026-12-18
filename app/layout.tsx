@@ -1,0 +1,67 @@
+import type { Metadata } from "next";
+import { worldMap } from "./worldMap";
+import NextTopLoader from "nextjs-toploader";
+import { NextLinks } from "./NextLinks";
+import { ScrollFlag } from "./ScrollFlag";
+import { ShareButton } from "./ShareButton";
+import { Theme } from "@astryxdesign/core/theme";
+import { TopNav, TopNavHeading, TopNavItem } from "@astryxdesign/core/TopNav";
+import { themes, defaultThemeSlug } from "@/astryx-themes";
+import { Signature } from "lucide-react";
+import { site } from "./sitemap";
+import "./globals.css";
+
+const description =
+  "Paste a privacy policy link and see what data the site collects, who gets it and for how long. In plain words, scored, with the original clauses.";
+const title = "ClearClause: privacy policies in plain words";
+
+export const metadata: Metadata = {
+  metadataBase: new URL(site),
+  title: { default: title, template: "%s | ClearClause" },
+  description,
+  applicationName: "ClearClause",
+  // Static PNG at the path iOS also fetches on its own. Setting icons here drops app/icon.svg from the head, so it is listed too.
+  icons: { icon: "/icon.svg", apple: "/apple-touch-icon.png" },
+  appleWebApp: { title: "ClearClause" },
+  keywords: ["privacy policy", "privacy policy analyzer", "personal data", "GDPR", "neural network"],
+  alternates: { canonical: "/" },
+  openGraph: { type: "website", siteName: "ClearClause", url: "/", title, description },
+  twitter: { card: "summary_large_image", title, description },
+};
+
+export default function RootLayout({ children }: LayoutProps<"/">) {
+  return (
+    <html lang="en">
+      <body>
+        <Theme theme={themes[defaultThemeSlug]}>
+          <NextLinks>
+          <NextTopLoader color="var(--color-accent)" showSpinner={false} />
+          <div className="world-map" aria-hidden dangerouslySetInnerHTML={{ __html: worldMap }} />
+          <ScrollFlag />
+          <TopNav
+            className="site-nav"
+            style={{ backdropFilter: "var(--nav-blur, none)", WebkitBackdropFilter: "var(--nav-blur, none)" }}
+            label="Main"
+            heading={
+              <TopNavHeading
+                heading="ClearClause"
+                headingHref="/"
+                logo={<Signature size={22} aria-hidden />}
+              />
+            }
+            startContent={
+              <>
+                <TopNavItem label="How it works" href="/#how-it-works" className="nav-anchor" />
+                <TopNavItem label="Limits" href="/#limits" className="nav-anchor" />
+                <TopNavItem label="Privacy" href="/privacy" />
+              </>
+            }
+            endContent={<ShareButton />}
+          />
+          {children}
+          </NextLinks>
+        </Theme>
+      </body>
+    </html>
+  );
+}

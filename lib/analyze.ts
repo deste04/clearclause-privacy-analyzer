@@ -1,0 +1,143 @@
+import type { Block } from "./fetchPolicy";
+import { classify } from "./model";
+import { CATEGORIES, CATEGORY_TEXT, DURATION, TOPICS, duration, type Category } from "./topics";
+
+export type Quote = { text: string; section: string; paragraph: number; confidence: number; byRule: boolean };
+export type Item = { id: string; title: string; text: string; short: string; denied: boolean; quote: Quote };
+export type Section = { id: Category; items: Item[]; clauses: Quote[] };
+export type Analysis = { words: number; clauses: number; sections: Section[] };
+
+type Clause = { section: string; paragraph: number; units: string[]; context: string };
+
+const MAX_WORDS = 150;
+const count = (s: string) => s.split(/\s+/).filter(Boolean).length;
+
+/** Splits a paragraph into sentences, keeping abbreviations such as "e.g." and "U.S." whole. */
+export function sentences(text: string): string[] {
+  const out: string[] = [];
+  for (const part of text.split(/(?<=[.!?]["”)]?)\s+(?=["“(]?[A-Z])/)) {
+    if (out.length && /\b(e\.g|i\.e|etc|inc|ltd|llc|corp|co|no|art|vs|u\.s|u\.k|dr|mr|ms)\.$/i.test(out[out.length - 1])) out[out.length - 1] += ` ${part}`;
+    else out.push(part);
+  }
+  return out;
+}
+
+/** Groups blocks into clauses: a paragraph, or a list together with the sentence that introduces it. */
+export function toClauses(blocks: Block[]): Clause[] {
+  const clauses: Clause[] = [];
+  let section = "";
+  let paragraph = 0;
+  let previous: Block["kind"] = "heading";
+  let context = ""; // the sentence that introduces the current list
+  for (const { kind, text } of blocks) {
+    if (kind === "heading") {
+      section = text;
+      paragraph = 0;
+      context = "";
+    } else {
+      paragraph++;
+      const last = clauses[clauses.length - 1];
+      const listGoesOn = kind === "item" && last && (previous === "item" || (previous === "text" && context));
+      if (listGoesOn && count(last.units.join(" ")) + count(text) <= MAX_WORDS) last.units.push(...sentences(text));
+      else {
+        let units: string[] = [];
+        for (const s of sentences(text)) {
+          if (units.length && count(units.join(" ")) + count(s) > MAX_WORDS) {
+            clauses.push({ section, paragraph, units, context: "" });
+            units = [];
+          }
+          units.push(s);
+        }
+        clauses.push({ section, paragraph, units, context: listGoesOn ? context : "" });
+      }
+      if (kind === "text") context = /:$/.test(text) ? sentences(text).at(-1)! : "";
+    }
+    previous = kind;
+  }
+  return clauses.filter((c) => count(c.units.join(" ")) >= 4);
+}
+
+// The words right before a match deny it: "we do not sell", "never shared with". "Not only" and "not limited to" don't.
+const DENIAL = /\b(?:do not|don['’]t|does not|doesn['’]t|did not|never|will not|won['’]t|are not|is not|aren['’]t|isn['’]t|not be|nor|cannot|neither)\b(?! (?:only|limited|just|necessarily))[^.;]{0,70}$/i;
+// A "but" or "unless" in between turns it back: "we do not sell data but we share it with partners".
+const TURN = /\b(?:but|however|unless|except|although|other than|instead|if you)\b/i;
+
+export function denied(sentence: string, at: number) {
+  const hit = sentence.slice(0, at).match(DENIAL);
+  if (hit) return !TURN.test(hit[0]);
+  // "no marketing", "without advertising": only right before the match.
+  return /\b(?:no|without)(?: [\w-]+){0,2} $/i.test(sentence.slice(0, at)) && !/\bno (?:longer|later|matter)\b/i.test(sentence.slice(0, at).slice(-30));
+}
+
+// The network saw few retention clauses (72 sentences in OPP-115), so this rule adds the ones it misses.
+const RETENTION = /\b(?:retain|keep|store|retention|delete)\w*\b[^.;]{0,120}\b(?:(?:as|so) long as|for (?:a|the) (?:period|duration)|no longer (?:needed|necessary|required)|until|(?:within|for|after|up to)\b[^.;]{0,20}\b(?:day|week|month|year)s?)\b/i;
+
+const ENGLISH = new Set("the of and to in that for it with as on be by this are have from we you your our or".split(" "));
+/** Share of very common English words: about 0.35 in English policies, under 0.1 in other languages. */
+export function isEnglish(text: string) {
+  const words = text.toLowerCase().match(/\p{L}+/gu)?.slice(0, 3000) ?? [];
+  return words.filter((w) => ENGLISH.has(w)).length / Math.max(words.length, 1) > 0.18;
+}
+
+export async function analyze(blocks: Block[]): Promise<Analysis> {
+  const clauses = toClauses(blocks);
+  const full = clauses.map((c) => `${c.context} ${c.units.join(" ")}`.trim());
+  const { scores, thresholds } = await classify(full);
+  const byRule = full.map((text) => RETENTION.test(text));
+  const has = (i: number, c: Category) => scores[i][c] >= thresholds[c] || (c === "retention" && byRule[i]);
+
+  // Every sentence that matches a template inside a clause of that template's category can be its quote.
+  type Candidate = { topic: (typeof TOPICS)[number]; clause: number; unit: string; match: RegExpMatchArray; no: boolean };
+  const candidates: Candidate[] = [];
+  for (const topic of TOPICS) {
+    // Surest clauses first, and only a few quotes per topic: each one costs a run of the network.
+    const left = { yes: 5, no: 5 };
+    const order = clauses.map((_, i) => i).filter((i) => has(i, topic.category)).sort((a, b) => scores[b][topic.category] - scores[a][topic.category]);
+    for (const i of order) {
+      const clause = clauses[i];
+      for (const unit of clause.units) {
+        const match = unit.match(topic.re);
+        if (!match) continue;
+        // A time counts as retention only next to words about keeping or deleting: not "13 years old".
+        if (topic.re === DURATION && !/\b(retain|retention|keep|kept|stor(e|ed|age)|delet|eras|remov|expir|anonymi)/i.test(unit)) continue;
+        // For a list item the denial may sit in the sentence that introduces it.
+        const no = denied(`${clause.context} ${unit}`, clause.context.length + 1 + match.index!);
+        if ((!no || topic.no) && left[no ? "no" : "yes"]-- > 0) candidates.push({ topic, clause: i, unit, match, no });
+      }
+    }
+  }
+
+  // The quote is the candidate whose sentence, read on its own, the network finds clearest for that category.
+  const units = [...new Set(candidates.map((c) => c.unit))];
+  const unitScores = new Map((await classify(units)).scores.map((s, i) => [units[i], s]));
+  const rank = (c: Candidate) => {
+    const length = count(c.unit);
+    return unitScores.get(c.unit)![c.topic.category] + scores[c.clause][c.topic.category] - (length < 6 || length > 70 ? 0.5 : 0);
+  };
+  const quote = (i: number, text: string, category: Category): Quote => ({
+    text, section: clauses[i].section, paragraph: clauses[i].paragraph, confidence: scores[i][category], byRule: scores[i][category] < thresholds[category],
+  });
+
+  const sections = CATEGORIES.map((id): Section => {
+    const items: Item[] = [];
+    for (const topic of TOPICS.filter((t) => t.category === id)) {
+      for (const no of [false, true]) {
+        const best = candidates.filter((c) => c.topic === topic && c.no === no).sort((a, b) => rank(b) - rank(a))[0];
+        if (!best) continue;
+        const fill = (s: string) => (topic.re === DURATION ? s.replace("{match}", duration(best.match)) : s);
+        items.push({
+          id: no ? `${topic.id}-no` : topic.id, denied: no, short: fill(topic.short),
+          title: no ? topic.no!.title : topic.title, text: no ? topic.no!.text : fill(topic.text),
+          quote: quote(best.clause, best.unit, id),
+        });
+      }
+    }
+    const found = clauses.map((_, i) => i).filter((i) => has(i, id)).sort((a, b) => scores[b][id] - scores[a][id]);
+    // The network recognized the category but no template covers the wording: the clause speaks for itself.
+    if (!items.length && found.length)
+      items.push({ id: "other", denied: false, short: "", title: CATEGORY_TEXT[id].title, text: "The policy mentions this, but in words we can't sum up. Read the original clause.", quote: quote(found[0], clauses[found[0]].units.join(" "), id) });
+    return { id, items, clauses: found.map((i) => quote(i, clauses[i].units.join(" "), id)) };
+  });
+
+  return { words: count(full.join(" ")), clauses: clauses.length, sections };
+}

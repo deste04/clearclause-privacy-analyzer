@@ -1,0 +1,64 @@
+// Run: npx tsx lib/analyze.check.ts
+import assert from "node:assert";
+import { readFileSync } from "node:fs";
+import { parseHTML } from "linkedom";
+import { analyze, denied, isEnglish, sentences, toClauses } from "./analyze";
+import { robotsReserves as r, textToBlocks, toBlocks } from "./fetchPolicy";
+import { classify } from "./model";
+import { sectionScore, totalScore } from "./score";
+import { analysisPath, urlOfSlug } from "./sites";
+import { DURATION, duration } from "./topics";
+
+assert(r("User-agent: GPTBot\nDisallow: /", "/privacy"));
+assert(!r("User-agent: Googlebot\nDisallow: /\n\nUser-agent: GPTBot\nAllow: /", "/x"));
+assert(!r("User-agent: *\nDisallow: /*.html$", "/a/b.html?x"));
+
+const html = `<html><body><nav>Menu</nav><h2>What we <b>collect</b></h2><p>We collect:</p><ul><li>your name</li><li>your <i>email</i> address</li></ul><div>Loose text.</div></body></html>`;
+assert.deepEqual(toBlocks(parseHTML(html).document.body), [
+  { kind: "heading", text: "What we collect" }, { kind: "text", text: "We collect:" },
+  { kind: "item", text: "your name" }, { kind: "item", text: "your email address" }, { kind: "text", text: "Loose text." },
+]);
+assert.deepEqual(sentences("We share data, e.g. Your name. We use U.S. Servers. Done."), ["We share data, e.g. Your name.", "We use U.S. Servers.", "Done."]);
+const [list] = toClauses(textToBlocks("Data\nWe collect the following:\n- your name\n- your email"));
+assert.deepEqual([list.section, list.units], ["Data", ["We collect the following:", "your name", "your email"]]);
+
+const no = (s: string, word: string) => denied(s, s.indexOf(word));
+assert(no("We do not sell your data", "sell"));
+assert(no("Your data is never shared with advertisers", "advertisers"));
+assert(no("That's right: no marketing", "marketing"));
+assert(!no("Data no longer needed for marketing", "marketing"));
+assert(!no("We do not sell data but we share it with partners", "partners"));
+assert(!no("This includes, but is not limited to, advertisers", "advertisers"));
+assert.equal(duration("within thirty (30) days".match(DURATION)!), "30 days");
+assert.equal(duration("for 1 year".match(DURATION)!), "1 year");
+assert(isEnglish("We collect the data that you give to us and we use it for the service"));
+assert(!isEnglish("Raccogliamo i dati che ci fornisci e li usiamo per il servizio in conformità alla legge"));
+
+assert.equal(analysisPath("https://help.netflix.com/legal/privacy"), "/analysis/netflix");
+assert.equal(urlOfSlug("netflix"), "https://help.netflix.com/legal/privacy");
+assert.equal(analysisPath("https://www.x.org/a/privacy?l=en#top"), "/analysis/www.x.org/a/privacy?l=en");
+assert.equal(urlOfSlug("www.x.org/a/privacy", "l=en"), "https://www.x.org/a/privacy?l=en");
+assert.equal(urlOfSlug("boh"), "");
+
+async function main() {
+  // TensorFlow.js must give the scores Python gave for the same texts.
+  const parity: { text: string; scores: number[] }[] = JSON.parse(readFileSync("public/model/parity.json", "utf8"));
+  const { scores } = await classify(parity.map((p) => p.text));
+  parity.forEach((p, i) => Object.values(scores[i]).forEach((v, j) => assert(Math.abs(v - p.scores[j]) < 1e-3, `${p.text}: ${v} != ${p.scores[j]}`)));
+
+  const text = "Sharing\nWe do not sell your personal information to anyone.\nWe share your personal information with service providers who host our website on our behalf.\nRetention\nWe retain your account information for 90 days after you close your account, then we delete it.";
+  const result = await analyze(textToBlocks(text));
+  const ids = result.sections.flatMap((s) => s.items.map((i) => `${s.id}/${i.id}`));
+  for (const want of ["sharing/sale-no", "sharing/providers", "retention/period"]) assert(ids.includes(want), `${want} missing from ${ids}`);
+  assert(!ids.includes("sharing/sale"));
+  // 10 + 1 (no sale) - 0.5 (providers), capped at 10; 3 + 5 (stated time) + 2 (deletion); silent on security and rights: 0.
+  assert.equal(sectionScore(result.sections[2]), 10);
+  assert.equal(sectionScore(result.sections[3]), 10);
+  assert.equal(sectionScore({ id: "security", items: [] }), 0);
+  assert.equal(sectionScore({ id: "profiling", items: [] }), undefined);
+  assert.equal(totalScore([{ id: "security", items: [] }, result.sections[3]]), 50);
+  // Every explanation quotes the original, word for word.
+  for (const s of result.sections) for (const i of s.items) assert(text.includes(i.quote.text));
+  console.log("ok");
+}
+main();
