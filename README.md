@@ -19,7 +19,7 @@ Each analysis has its own address: `/analysis/netflix` for the sites on `/browse
 1. `lib/fetchPolicy.ts` downloads the page and turns it into headings, paragraphs and list items. Private addresses are blocked. Sites that reserve text and data mining (robots.txt, `tdm-reservation`) are not read: paste the text instead.
 2. `lib/analyze.ts` groups them into clauses and `lib/model.ts` runs the BiLSTM on each one (TensorFlow.js, WASM).
 3. `lib/topics.ts` holds the templates: in the clauses of each category it looks for set topics and gives each its prewritten explanation. Denials ("we do not sell") get their own. The quote is the sentence the network finds clearest.
-4. `lib/score.ts` holds the points. Change them there.
+4. `lib/score.ts` holds the points. Change them there. With any category under 3 the verdict stops at "Some reservations", whatever the total.
 
 ```sh
 curl -X POST localhost:3000/api/analyze -H 'content-type: application/json' -d '{"url":"https://telegram.org/privacy"}'   # or {"text":"..."}

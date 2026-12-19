@@ -39,3 +39,9 @@ export function band(score: number) {
   if (score >= 45) return { label: "Some reservations", tone: "mid" } as const;
   return { label: "Read with care", tone: "bad" } as const;
 }
+
+/** The band of the total, which the mean can push up over one very bad category: with any under 3 it stops at "Some reservations". */
+export function verdict(sections: Pick<Section, "id" | "items">[]) {
+  const weak = sections.some((s) => (sectionScore(s) ?? 10) < 3);
+  return band(Math.min(totalScore(sections), weak ? 69 : 100));
+}

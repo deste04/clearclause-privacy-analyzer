@@ -5,7 +5,7 @@ import { parseHTML } from "linkedom";
 import { analyze, denied, isEnglish, sentences, toClauses } from "./analyze";
 import { robotsReserves as r, textToBlocks, toBlocks } from "./fetchPolicy";
 import { classify } from "./model";
-import { sectionScore, totalScore } from "./score";
+import { sectionScore, totalScore, verdict } from "./score";
 import { SITES, analysisPath, slugOf, urlOfSlug } from "./sites";
 import { DURATION, duration } from "./topics";
 
@@ -61,6 +61,10 @@ async function main() {
   assert.equal(sectionScore({ id: "security", items: [] }), 0);
   assert.equal(sectionScore({ id: "profiling", items: [] }), undefined);
   assert.equal(totalScore([{ id: "security", items: [] }, result.sections[3]]), 50);
+  const good = result.sections[3]; // 10 out of 10
+  assert.equal(verdict([good]).tone, "good");
+  assert.equal(totalScore([good, good, good, { id: "security", items: [] }]), 75);
+  assert.equal(verdict([good, good, good, { id: "security", items: [] }]).tone, "mid");
   // Every explanation quotes the original, word for word.
   for (const s of result.sections) for (const i of s.items) assert(text.includes(i.quote.text));
   console.log("ok");
