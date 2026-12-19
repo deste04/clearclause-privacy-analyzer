@@ -79,6 +79,17 @@ export function isEnglish(text: string) {
   return words.filter((w) => ENGLISH.has(w)).length / Math.max(words.length, 1) > 0.18;
 }
 
+/**
+ * The network only knows policies and would find categories in any text, a recipe included. A policy talks about personal data
+ * all along and in the first person: the 87 of lib/sites.json read on 2026-12-19 have at least 5 such words and 14 "we" per thousand.
+ * API docs, terms of service and encyclopedia entries fall short on one of the two.
+ * ponytail: a policy that never says "we" is refused, and a page where a company talks about privacy at length still passes.
+ */
+export function isPolicy(text: string) {
+  const perThousand = (re: RegExp) => ((text.match(re)?.length ?? 0) / count(text)) * 1000;
+  return perThousand(/\bprivacy\b|\b(personal|your) (data|information)\b|\bGDPR\b|\bthird part(y|ies)\b/gi) >= 4 && perThousand(/\b(we|us|our)\b/gi) >= 10;
+}
+
 export async function analyze(blocks: Block[]): Promise<Analysis> {
   const clauses = toClauses(blocks);
   const full = clauses.map((c) => `${c.context} ${c.units.join(" ")}`.trim());

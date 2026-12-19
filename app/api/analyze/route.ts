@@ -1,4 +1,4 @@
-import { analyze, isEnglish } from "@/lib/analyze";
+import { analyze, isEnglish, isPolicy } from "@/lib/analyze";
 import { fetchPolicy, readHtml, textToBlocks, type Block } from "@/lib/fetchPolicy";
 
 const MIN_WORDS = 100;
@@ -34,8 +34,7 @@ export async function POST(request: Request) {
   if (text.split(/\s+/).length < MIN_WORDS) return fail("There is too little text on this page");
   if (!isEnglish(text)) return fail("We only read policies in English for now");
 
-  // The network only knows policies and would find categories in any text, a recipe included.
-  if ((`${title} ${text}`.match(/\bprivacy\b|\b(personal|your) (data|information)\b|\bGDPR\b|\bthird part(y|ies)\b/gi)?.length ?? 0) < 3) return fail("This doesn't look like a privacy policy");
+  if (!isPolicy(`${title} ${text}`)) return fail("This doesn't look like a privacy policy");
 
   const result = await analyze(blocks);
   return Response.json({ title, truncated: chars > MAX_CHARS, ...result });

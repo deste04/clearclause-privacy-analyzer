@@ -1,8 +1,9 @@
 // Run: npx tsx lib/analyze.check.ts
 import assert from "node:assert";
-import { existsSync, readFileSync } from "node:fs";
+import { execFileSync } from "node:child_process";
+import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { parseHTML } from "linkedom";
-import { analyze, denied, isEnglish, sentences, toClauses } from "./analyze";
+import { analyze, denied, isEnglish, isPolicy, sentences, toClauses } from "./analyze";
 import { readHtml, robotsReserves as r, textToBlocks, toBlocks } from "./fetchPolicy";
 import { classify } from "./model";
 import { pointsOf, scoreExplained, sectionScore, totalScore } from "./score";
@@ -25,6 +26,10 @@ assert.deepEqual(sentences("We share data, e.g. Your name. We use U.S. Servers. 
 const [list] = toClauses(textToBlocks("Data\nWe collect the following:\n- your name\n- your email"));
 assert.deepEqual([list.section, list.units], ["Data", ["We collect the following:", "your name", "your email"]]);
 
+// The zip offered on /extension holds the current extension.
+for (const file of readdirSync("extension").filter((f) => !f.startsWith(".")))
+  assert(execFileSync("unzip", ["-p", "public/clearclause-extension.zip", `clearclause-extension/${file}`]).equals(readFileSync(`extension/${file}`)), `${file}: run npm run extension`);
+
 const no = (s: string, word: string) => denied(s, s.indexOf(word));
 assert(no("We do not sell your data", "sell"));
 assert(no("Your data is never shared with advertisers", "advertisers"));
@@ -36,6 +41,11 @@ assert.equal(duration("within thirty (30) days".match(DURATION)!), "30 days");
 assert.equal(duration("for 1 year".match(DURATION)!), "1 year");
 assert(isEnglish("We collect the data that you give to us and we use it for the service"));
 assert(!isEnglish("Raccogliamo i dati che ci fornisci e li usiamo per il servizio in conformità alla legge"));
+
+const filler = "The method returns a list of messages and the client stores them. ".repeat(40);
+assert(isPolicy("We collect your personal data and our partners receive it. ".repeat(20)));
+assert(!isPolicy(`Privacy. ${filler} Privacy settings. ${filler} Privacy.`)); // API docs that name it three times
+assert(!isPolicy("The GDPR protects personal data and the privacy of people. ".repeat(20))); // about privacy, but nobody's policy
 
 assert.equal(analysisPath("https://help.netflix.com/legal/privacy"), "/analysis/netflix");
 assert.equal(urlOfSlug("netflix"), "https://help.netflix.com/legal/privacy");
