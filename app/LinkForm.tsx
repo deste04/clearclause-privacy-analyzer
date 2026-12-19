@@ -1,6 +1,6 @@
 "use client";
 
-import { startTransition, useEffect, useLayoutEffect, useState, type CSSProperties } from "react";
+import { startTransition, useLayoutEffect, useState, type CSSProperties } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@astryxdesign/core/Button";
 import { Collapsible } from "@astryxdesign/core/Collapsible";
@@ -14,6 +14,7 @@ import { VStack } from "@astryxdesign/core/VStack";
 import { Link2, ScanSearch } from "lucide-react";
 import { analysisPath } from "@/lib/sites";
 import { PasteBox } from "./PasteBox";
+import { useFocusKey } from "./useFocusKey";
 
 const PLACEHOLDER = "Paste a privacy policy link";
 const focusInput = () => document.getElementById("policy-link-input")?.focus();
@@ -49,18 +50,7 @@ export function LinkForm() {
     setPasteOpen(false);
   }, []);
 
-  // F focuses the link field. Skipped while typing or with modifiers.
-  useEffect(() => {
-    function onKey(e: KeyboardEvent) {
-      const t = e.target as HTMLElement;
-      if (e.metaKey || e.ctrlKey || e.altKey || t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)) return;
-      if (e.key.toLowerCase() !== "f") return;
-      e.preventDefault();
-      focusInput();
-    }
-    addEventListener("keydown", onKey);
-    return () => removeEventListener("keydown", onKey);
-  }, []);
+  useFocusKey("policy-link-input");
 
   return (
     <VStack gap={3}>

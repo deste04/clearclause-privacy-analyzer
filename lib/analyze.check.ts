@@ -6,7 +6,7 @@ import { analyze, denied, isEnglish, sentences, toClauses } from "./analyze";
 import { robotsReserves as r, textToBlocks, toBlocks } from "./fetchPolicy";
 import { classify } from "./model";
 import { pointsOf, scoreExplained, sectionScore, totalScore } from "./score";
-import { SITES, analysisPath, slugOf, urlOfSlug } from "./sites";
+import { SITES, analysisPath, nameOfSlug, searchSites, slugOf, urlOfSlug } from "./sites";
 import { DURATION, TOPICS, duration, notFound } from "./topics";
 
 assert(r("User-agent: GPTBot\nDisallow: /", "/privacy"));
@@ -39,6 +39,10 @@ assert.equal(urlOfSlug("netflix"), "https://help.netflix.com/legal/privacy");
 assert.equal(analysisPath("https://www.x.org/a/privacy?l=en#top"), "/analysis/www.x.org/a/privacy?l=en");
 assert.equal(urlOfSlug("www.x.org/a/privacy", "l=en"), "https://www.x.org/a/privacy?l=en");
 assert.equal(urlOfSlug("boh"), "");
+assert.deepEqual(["netflix", "www.x.org/a/privacy", "text-1"].map(nameOfSlug), ["Netflix", "x.org", undefined]);
+assert.equal(searchSites("").length, SITES.length);
+assert.equal(searchSites("?!").length, 0);
+for (const q of ["netf", "STACKOVERFLOW", "stack over", "https://www.netflix.com"]) assert.match(searchSites(q)[0]?.name ?? "", /^(Netflix|Stack Overflow)$/, q);
 for (const { name, url } of SITES) {
   assert.equal(urlOfSlug(slugOf(name)), url, `${name}: slug not unique`);
   assert(existsSync(`public/sites/${slugOf(name)}.png`), `${name}: icon missing`);

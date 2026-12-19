@@ -15,7 +15,7 @@ import { VStack } from "@astryxdesign/core/VStack";
 import { RotateCcw, SquareArrowOutUpRight } from "lucide-react";
 import { Scan } from "loading-dev";
 import type { Analysis, Item, Quote, Section } from "@/lib/analyze";
-import { hostOf, siteBySlug, urlOfSlug } from "@/lib/sites";
+import { nameOfSlug, siteBySlug, urlOfSlug } from "@/lib/sites";
 import { band, pointsOf, scoreExplained, sectionScore, totalScore } from "@/lib/score";
 import { CATEGORIES, CATEGORY_TEXT, notFound, type Category } from "@/lib/topics";
 import { ICONS } from "../../categoryIcons";
@@ -235,8 +235,7 @@ export function Report() {
     return () => { stale = true; };
   }, [key, url, pasted]);
 
-  const name = siteBySlug(slug)?.name ?? (url ? hostOf(url) : pasted ? "Pasted text" : "Analysis");
-  useEffect(() => { document.title = `${name} privacy policy explained | ClearClause`; }, [name]);
+  const name = nameOfSlug(slug) ?? (pasted ? "Pasted text" : "Analysis");
   // An outcome for another address is an old one: still loading.
   const { result, error } = outcome?.key === key ? outcome : {};
 

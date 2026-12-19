@@ -39,9 +39,22 @@
   white-space: pre;
 }
 
+/* Browse: the key badge at the end of the empty search field. */
+.site-search { position: relative; }
+.site-search > .kbd-hint {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: 14px;
+  display: flex;
+  align-items: center;
+  pointer-events: none;
+  z-index: 1;
+}
+.site-search:focus-within > .kbd-hint { visibility: hidden; }
+
 /* Touch devices and phones have no Enter key to press. Some phones don't report a coarse pointer, so width and hover count too. Kept after .placeholder-kbd so its display: flex doesn't win. */
 @media (pointer: coarse), (hover: none), (max-width: 640px) {
-  .kbd-hint { display: none; }
+  .kbd-hint, .site-search > .kbd-hint { display: none; }
 }
 
 /* The header stays on one row on phones, whatever the text size: same-page anchors go first, then Privacy (both are in

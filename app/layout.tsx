@@ -26,8 +26,9 @@ export const metadata: Metadata = {
   appleWebApp: { title: "ClearClause" },
   keywords: ["privacy policy", "privacy policy analyzer", "personal data", "GDPR", "neural network"],
   alternates: { canonical: "/" },
-  openGraph: { type: "website", siteName: "ClearClause", url: "/", title, description },
-  twitter: { card: "summary_large_image", title, description },
+  // No title, description or url here: each page shares its own.
+  openGraph: { type: "website", siteName: "ClearClause" },
+  twitter: { card: "summary_large_image" },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

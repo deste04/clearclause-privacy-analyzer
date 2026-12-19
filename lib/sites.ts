@@ -26,4 +26,22 @@ export function urlOfSlug(slug: string, search = "") {
   return site ? site.url : slug.split("/")[0].includes(".") ? `https://${slug}${search && `?${search}`}` : "";
 }
 
+/** What to call the subject of an analysis: "Netflix", "example.com", or undefined for a pasted text. */
+export function nameOfSlug(slug: string) {
+  const url = urlOfSlug(slug);
+  return siteBySlug(slug)?.name ?? (url ? hostOf(url) : undefined);
+}
+
 export const hostOf = (url: string) => (URL.canParse(url) ? new URL(url).hostname.replace(/^www\./, "") : url);
+
+const SORTED = [...SITES].sort((a, b) => a.name.localeCompare(b.name, "en"));
+const plain = (text: string) => text.toLowerCase().replace(/^https?:\/\/(www\.)?|[^a-z0-9]/g, "");
+
+/** The sites matching a search by name or address, names that start with it first. Spaces, case and punctuation don't count. */
+export function searchSites(query: string) {
+  const q = plain(query.trim());
+  if (!q) return query.trim() ? [] : SORTED;
+  const found = SORTED.filter(({ name, url }) => plain(name).includes(q) || plain(hostOf(url)).includes(q));
+  const first = (s: Site) => plain(s.name).startsWith(q);
+  return [...found.filter(first), ...found.filter((s) => !first(s))];
+}

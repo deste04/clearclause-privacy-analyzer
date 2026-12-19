@@ -1,32 +1,66 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { Button } from "@astryxdesign/core/Button";
 import { EmptyState } from "@astryxdesign/core/EmptyState";
 import { Grid } from "@astryxdesign/core/Grid";
+import { HStack } from "@astryxdesign/core/HStack";
+import { Kbd } from "@astryxdesign/core/Kbd";
 import { Text } from "@astryxdesign/core/Text";
 import { TextInput } from "@astryxdesign/core/TextInput";
 import { VStack } from "@astryxdesign/core/VStack";
-import { Search } from "lucide-react";
-import { SITES, hostOf } from "@/lib/sites";
+import { Link2, Search } from "lucide-react";
+import { analysisPath, searchSites } from "@/lib/sites";
 import { SiteCard } from "../SiteCard";
-
-const SORTED = [...SITES].sort((a, b) => a.name.localeCompare(b.name, "en"));
+import { useFocusKey } from "../useFocusKey";
 
 export function SiteList() {
   const [query, setQuery] = useState("");
-  const q = query.trim().toLowerCase();
-  const found = SORTED.filter(({ name, url }) => `${name} ${hostOf(url)}`.toLowerCase().includes(q));
+  const router = useRouter();
+  useFocusKey("site-search-input");
+  const found = searchSites(query);
+  const first = query.trim() ? found[0] : undefined;
 
   return (
     <VStack gap={4}>
-      <TextInput label="Search sites" isLabelHidden placeholder="Search sites" size="lg" startIcon={<Search size={18} />} value={query} onChange={setQuery} hasClear />
-      <Text type="supporting" color="secondary" role="status">{found.length} {found.length === 1 ? "site" : "sites"}</Text>
+      <div className="site-search">
+        <TextInput
+          id="site-search-input"
+          label="Search sites"
+          isLabelHidden
+          placeholder="Search by name or address"
+          size="lg"
+          startIcon={<Search size={18} />}
+          value={query}
+          onChange={setQuery}
+          onEnter={() => first && router.push(analysisPath(first.url))}
+          onKeyDown={(e) => e.key === "Escape" && (query ? setQuery("") : e.currentTarget.blur())}
+          autoComplete="off"
+          hasSpellCheck={false}
+          hasClear
+        />
+        {!query && <span className="kbd-hint" aria-hidden><Kbd keys="f" /></span>}
+      </div>
+      <HStack vAlign="center" gap={4} style={{ minHeight: 24 }}>
+        <Text type="supporting" color="secondary" role="status">{found.length} {found.length === 1 ? "site" : "sites"}</Text>
+        {first && (
+          <span className="kbd-hint">
+            <Text type="supporting" color="secondary"><Kbd keys="enter" /> opens {first.name}</Text>
+          </span>
+        )}
+      </HStack>
       {found.length ? (
         <Grid columns={{ minWidth: 220, max: 4 }} gap={3}>
           {found.map((site) => <SiteCard key={site.url} {...site} />)}
         </Grid>
       ) : (
-        <EmptyState headingLevel={2} title="No site found" description="Paste the link to its privacy policy on the home page instead." />
+        <EmptyState
+          headingLevel={2}
+          title="No site found"
+          description="You can still analyze it: paste the link to its privacy policy on the home page."
+          actions={<Button label="Paste a link" icon={<Link2 size={16} />} href="/" />}
+        />
       )}
     </VStack>
   );
