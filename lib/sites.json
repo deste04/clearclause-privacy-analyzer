@@ -12,8 +12,6 @@
   {"name": "Telegram", "url": "https://telegram.org/privacy"},
   {"name": "Wikipedia", "url": "https://foundation.wikimedia.org/wiki/Policy:Privacy_policy"},
   {"name": "1Password", "url": "https://1password.com/legal/privacy"},
-  {"name": "23andMe", "url": "https://www.23andme.com/legal/privacy/full-version/"},
-  {"name": "Adobe", "url": "https://www.adobe.com/privacy/policy.html"},
   {"name": "Airtable", "url": "https://www.airtable.com/company/privacy"},
   {"name": "Anthropic", "url": "https://www.anthropic.com/legal/privacy"},
   {"name": "Asana", "url": "https://asana.com/terms/privacy-statement"},
@@ -30,7 +28,6 @@
   {"name": "Docker", "url": "https://www.docker.com/legal/docker-privacy-policy/"},
   {"name": "DoorDash", "url": "https://help.doordash.com/legal/document?type=cx-privacy-policy&region=US&locale=en-US"},
   {"name": "DuckDuckGo", "url": "https://duckduckgo.com/privacy"},
-  {"name": "Epic Games", "url": "https://www.epicgames.com/site/en-US/privacypolicy"},
   {"name": "Fitbit", "url": "https://www.fitbit.com/global/us/legal/privacy-policy"},
   {"name": "GitLab", "url": "https://about.gitlab.com/privacy/"},
   {"name": "Grammarly", "url": "https://www.grammarly.com/privacy-policy"},
@@ -42,7 +39,6 @@
   {"name": "Hugging Face", "url": "https://huggingface.co/privacy"},
   {"name": "IBM", "url": "https://www.ibm.com/us-en/privacy"},
   {"name": "IKEA", "url": "https://www.ikea.com/us/en/customer-service/privacy-policy/"},
-  {"name": "Intel", "url": "https://www.intel.com/content/www/us/en/privacy/intel-privacy-notice.html"},
   {"name": "Intuit", "url": "https://www.intuit.com/privacy/statement/"},
   {"name": "LastPass", "url": "https://www.lastpass.com/legal-center/privacy-policy"},
   {"name": "Linear", "url": "https://linear.app/privacy"},
@@ -66,7 +62,6 @@
   {"name": "Shopify", "url": "https://www.shopify.com/legal/privacy"},
   {"name": "Signal", "url": "https://signal.org/legal/"},
   {"name": "Slack", "url": "https://slack.com/trust/privacy/privacy-policy"},
-  {"name": "Sony", "url": "https://electronics.sony.com/privacy-policy"},
   {"name": "Squarespace", "url": "https://www.squarespace.com/privacy"},
   {"name": "Stack Overflow", "url": "https://stackoverflow.com/legal/privacy-policy"},
   {"name": "Starbucks", "url": "https://www.starbucks.com/terms/privacy-policy/"},
@@ -76,7 +71,6 @@
   {"name": "Target", "url": "https://www.target.com/c/target-privacy-policy/-/N-4sr7p"},
   {"name": "Tinder", "url": "https://policies.tinder.com/privacy/intl/en/"},
   {"name": "Trello", "url": "https://trello.com/privacy"},
-  {"name": "Tripadvisor", "url": "https://tripadvisor.mediaroom.com/us-privacy-policy"},
   {"name": "Tuta", "url": "https://tuta.com/privacy-policy"},
   {"name": "Typeform", "url": "https://www.typeform.com/legal/privacy-policy"},
   {"name": "Ubisoft", "url": "https://legal.ubi.com/privacypolicy/en-INTL"},
@@ -85,6 +79,5 @@
   {"name": "Walmart", "url": "https://corporate.walmart.com/privacy-security/walmart-privacy-notice"},
   {"name": "Wix", "url": "https://www.wix.com/about/privacy"},
   {"name": "WordPress", "url": "https://automattic.com/privacy/"},
-  {"name": "Yahoo", "url": "https://legal.yahoo.com/us/en/yahoo/privacy/index.html"},
-  {"name": "Zalando", "url": "https://en.zalando.de/zalando-privacy-policy/"}
+  {"name": "Yahoo", "url": "https://legal.yahoo.com/us/en/yahoo/privacy/index.html"}
 ]

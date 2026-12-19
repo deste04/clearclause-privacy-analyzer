@@ -81,7 +81,7 @@ export function isEnglish(text: string) {
 
 /**
  * The network only knows policies and would find categories in any text, a recipe included. A policy talks about personal data
- * all along and in the first person: the 87 of lib/sites.json read on 2026-12-19 have at least 5 such words and 14 "we" per thousand.
+ * all along and in the first person: 87 well known ones read on 2026-12-19 have at least 5 such words and 14 "we" per thousand.
  * API docs, terms of service and encyclopedia entries fall short on one of the two.
  * ponytail: a policy that never says "we" is refused, and a page where a company talks about privacy at length still passes.
  */

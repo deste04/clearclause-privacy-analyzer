@@ -3,6 +3,7 @@ import sites from "./sites.json";
 // Well known policies, all on /browse; the first 12 are also on the home page. Checked on 2026-12-19: all in English,
 // readable without JavaScript and open to automated reading. Facebook, Instagram, WhatsApp, TikTok, Amazon, X, LinkedIn
 // and Reddit reserve or hide theirs; PayPal, Booking and The Guardian answer once, then block.
+// Adobe, Epic Games, Intel, Sony, Tripadvisor and Zalando refuse the production server, and 23andMe reserves its US texts: try a new site online, not only here.
 // A new site also needs its icon in public/sites/<slug>.png.
 export type Site = { name: string; url: string };
 export const SITES: Site[] = sites;

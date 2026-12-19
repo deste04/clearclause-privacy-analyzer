@@ -23,7 +23,7 @@ import { CountUp } from "../../CountUp";
 import { PasteBox } from "../../PasteBox";
 
 type Result = Analysis & { title: string; truncated: boolean };
-type Outcome = { key: string; result?: Result; error?: string };
+type Outcome = { key: string; result?: Result; error?: string; unread?: boolean };
 
 // Results seen in this tab: going back to one shows it at once.
 const seen = new Map<string, Result>();
@@ -37,7 +37,7 @@ async function load(key: string, url: string, pasted: boolean, isHtml: boolean):
   try {
     const res = await fetch("/api/analyze", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(isHtml ? { html: text } : { url, text }) });
     const data = await res.json();
-    if (!res.ok) return { key, error: data.error };
+    if (!res.ok) return { key, error: data.error, unread: data.unread };
     seen.set(key, data);
     return { key, result: data };
   } catch {
@@ -240,14 +240,16 @@ export function Report() {
 
   const name = nameOfSlug(slug) ?? (from ? hostOf(`https://${from}`) : "Analysis");
   // An outcome for another address is an old one: still loading.
-  const { result, error } = outcome?.key === key ? outcome : {};
+  const { result, error, unread } = outcome?.key === key ? outcome : {};
 
   if (error) {
     return (
       <VStack gap={6}>
         <Text as="h1" type="display-2">{name}</Text>
         <div className="paste-banner">
-          <Banner status="error" title={error} description="You can copy the policy's text from your browser and paste it below." collapsible={false}>
+          <Banner status="error" title={error} description={unread && url
+            ? <>On a computer, our <Link href="/extension" type="inherit" color="inherit" hasUnderline>Chrome extension</Link> can read the page you have open, or you can paste the policy&rsquo;s text below.</>
+            : "You can copy the policy's text from your browser and paste it below."} collapsible={false}>
             <PasteBox />
           </Banner>
         </div>
