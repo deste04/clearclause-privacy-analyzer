@@ -15,7 +15,7 @@ import { VStack } from "@astryxdesign/core/VStack";
 import { RotateCcw, SquareArrowOutUpRight } from "lucide-react";
 import { Scan } from "loading-dev";
 import type { Analysis, Item, Quote, Section } from "@/lib/analyze";
-import { nameOfSlug, siteBySlug, urlOfSlug } from "@/lib/sites";
+import { hostOf, nameOfSlug, siteBySlug, urlOfSlug } from "@/lib/sites";
 import { band, pointsOf, scoreExplained, sectionScore, totalScore } from "@/lib/score";
 import { CATEGORIES, CATEGORY_TEXT, notFound, type Category } from "@/lib/topics";
 import { ICONS } from "../../categoryIcons";
@@ -28,14 +28,14 @@ type Outcome = { key: string; result?: Result; error?: string };
 // Results seen in this tab: going back to one shows it at once.
 const seen = new Map<string, Result>();
 
-async function load(key: string, url: string, pasted: boolean): Promise<Outcome> {
+async function load(key: string, url: string, pasted: boolean, isHtml: boolean): Promise<Outcome> {
   const hit = seen.get(key);
   if (hit) return { key, result: hit };
   const text = pasted ? sessionStorage.getItem(key) : undefined;
   if (pasted && !text) return { key, error: "The pasted text is no longer available" };
   if (!url && !text) return { key, error: "The policy link is missing" };
   try {
-    const res = await fetch("/api/analyze", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ url, text }) });
+    const res = await fetch("/api/analyze", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(isHtml ? { html: text } : { url, text }) });
     const data = await res.json();
     if (!res.ok) return { key, error: data.error };
     seen.set(key, data);
@@ -220,10 +220,13 @@ function Chapter({ section, url, isOpen, onOpenChange }: ChapterProps) {
 
 export function Report() {
   const slug = usePathname().replace(/^\/analysis\//, "");
-  const search = useSearchParams().toString();
+  const params = useSearchParams();
+  const search = params.toString();
   const pasted = slug.startsWith("text-");
   const url = urlOfSlug(slug, search);
   const key = pasted ? slug : url;
+  // The Chrome extension hands over the page's HTML and says which site it comes from.
+  const from = pasted ? params.get("site") : null;
   const [outcome, setOutcome] = useState<Outcome>();
   // Closed at first, apart from one that shows what is inside: seven summaries fit in a glance.
   const [open, setOpen] = useState<Category[]>(["collection"]);
@@ -231,11 +234,11 @@ export function Report() {
 
   useEffect(() => {
     let stale = false;
-    load(key, url, pasted).then((o) => { if (!stale) startTransition(() => setOutcome(o)); });
+    load(key, url, pasted, !!from).then((o) => { if (!stale) startTransition(() => setOutcome(o)); });
     return () => { stale = true; };
-  }, [key, url, pasted]);
+  }, [key, url, pasted, from]);
 
-  const name = nameOfSlug(slug) ?? (pasted ? "Pasted text" : "Analysis");
+  const name = nameOfSlug(slug) ?? (from ? hostOf(`https://${from}`) : "Analysis");
   // An outcome for another address is an old one: still loading.
   const { result, error } = outcome?.key === key ? outcome : {};
 

@@ -13,7 +13,7 @@ export async function generateMetadata({ params }: PageProps<"/analysis/[...slug
   const slug = (await params).slug.map(decodeURIComponent).join("/");
   const name = nameOfSlug(slug);
   const base: Metadata = { alternates: { canonical: null }, robots: { index: false } };
-  if (!name) return { ...base, title: "Analysis of a pasted text" };
+  if (!name) return { ...base, title: "Privacy policy analysis" };
   const image = { url: `/og/${siteBySlug(slug) ? slug : name}`, width: 1200, height: 630, alt: `${name} privacy policy, explained by ClearClause` };
   return {
     ...base,

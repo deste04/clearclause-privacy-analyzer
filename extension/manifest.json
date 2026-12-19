@@ -1,0 +1,15 @@
+{
+  "manifest_version": 3,
+  "name": "ClearClause",
+  "version": "1.0",
+  "description": "Explains the privacy policy on the page you are reading.",
+  "minimum_chrome_version": "116",
+  "icons": { "128": "icon.png" },
+  "action": { "default_title": "Analyze this privacy policy", "default_icon": "icon.png" },
+  "background": { "service_worker": "background.js" },
+  "permissions": ["activeTab", "scripting", "sidePanel"],
+  "host_permissions": ["https://clearclause-app.vercel.app/*"],
+  "content_scripts": [
+    { "matches": ["https://clearclause-app.vercel.app/analysis/text-*"], "js": ["handover.js"], "run_at": "document_start", "all_frames": true }
+  ]
+}

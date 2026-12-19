@@ -14,6 +14,10 @@ npx tsx lib/analyze.check.ts       # self-check, includes Python and TensorFlow.
 
 Each analysis has its own address: `/analysis/netflix` for the sites on `/browse` (`lib/sites.json`, the first 12 are also on the home page), `/analysis/example.com/privacy` for any other.
 
+## Chrome extension
+
+`extension/` analyzes the policy open in the current tab: one click reads the page and shows its report in Chrome's side panel, also where downloads are blocked. Load it from `chrome://extensions` (Developer mode, Load unpacked). To use another server, change the address in `panel.js` and `manifest.json`.
+
 ## How it works
 
 1. `lib/fetchPolicy.ts` downloads the page and turns it into headings, paragraphs and list items. Private addresses are blocked. Sites that reserve text and data mining (robots.txt, `tdm-reservation`) are not read: paste the text instead.
@@ -22,7 +26,7 @@ Each analysis has its own address: `/analysis/netflix` for the sites on `/browse
 4. `lib/score.ts` holds the points. Change them there.
 
 ```sh
-curl -X POST localhost:3000/api/analyze -H 'content-type: application/json' -d '{"url":"https://telegram.org/privacy"}'   # or {"text":"..."}
+curl -X POST localhost:3000/api/analyze -H 'content-type: application/json' -d '{"url":"https://telegram.org/privacy"}'   # or {"text":"..."}, {"html":"..."}
 ```
 
 ## Datasets

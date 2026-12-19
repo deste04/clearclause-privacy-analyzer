@@ -3,7 +3,7 @@ import assert from "node:assert";
 import { existsSync, readFileSync } from "node:fs";
 import { parseHTML } from "linkedom";
 import { analyze, denied, isEnglish, sentences, toClauses } from "./analyze";
-import { robotsReserves as r, textToBlocks, toBlocks } from "./fetchPolicy";
+import { readHtml, robotsReserves as r, textToBlocks, toBlocks } from "./fetchPolicy";
 import { classify } from "./model";
 import { pointsOf, scoreExplained, sectionScore, totalScore } from "./score";
 import { SITES, analysisPath, nameOfSlug, searchSites, slugOf, urlOfSlug } from "./sites";
@@ -18,6 +18,9 @@ assert.deepEqual(toBlocks(parseHTML(html).document.body), [
   { kind: "heading", text: "What we collect" }, { kind: "text", text: "We collect:" },
   { kind: "item", text: "your name" }, { kind: "item", text: "your email address" }, { kind: "text", text: "Loose text." },
 ]);
+assert.deepEqual(readHtml(`<html><head><title>My  policy</title></head><body><script>x()</script><main><h2>Data</h2><ul><li>your name</li></ul></main></body></html>`), {
+  title: "My policy", blocks: [{ kind: "heading", text: "Data" }, { kind: "item", text: "your name" }],
+});
 assert.deepEqual(sentences("We share data, e.g. Your name. We use U.S. Servers. Done."), ["We share data, e.g. Your name.", "We use U.S. Servers.", "Done."]);
 const [list] = toClauses(textToBlocks("Data\nWe collect the following:\n- your name\n- your email"));
 assert.deepEqual([list.section, list.units], ["Data", ["We collect the following:", "your name", "your email"]]);

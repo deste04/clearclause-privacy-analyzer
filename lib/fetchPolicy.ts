@@ -115,6 +115,18 @@ export function textToBlocks(text: string): Block[] {
 
 const length = (blocks: Block[]) => blocks.reduce((n, b) => n + b.text.length, 0);
 
+/** The title and the blocks of a page's HTML, downloaded here or sent by the Chrome extension. */
+export function readHtml(raw: string): { title: string; blocks: Block[] } {
+  const html = raw.slice(0, 5_000_000).replace(/<(script|style|noscript|template)\b[\s\S]*?<\/\1>/gi, "");
+  const { document } = parseHTML(html);
+  const title = (document.querySelector("title")?.textContent ?? "").replace(/\s+/g, " ").trim();
+  const page = document.body ? toBlocks(document.querySelector("main") ?? document.body) : [];
+  // Readability drops banners and menus, but on long policies it also drops whole sections (Google's on retention): then the full page is used.
+  const content = new Readability(document).parse()?.content;
+  const article = content ? toBlocks(parseHTML(`<html><body>${content}</body></html>`).document.body) : [];
+  return { title, blocks: length(article) > length(page) * 0.9 ? article : page };
+}
+
 /** Downloads a privacy policy and returns its title and its blocks. Pages that reserve text and data mining are refused. */
 export async function fetchPolicy(raw: string): Promise<{ title: string; blocks: Block[] }> {
   let url = URL.canParse(raw) ? new URL(raw) : undefined;
@@ -130,16 +142,10 @@ export async function fetchPolicy(raw: string): Promise<{ title: string; blocks:
     // TDMRep reservation, as an HTTP header or a meta tag: the page is dropped unread.
     if (res.headers.get("tdm-reservation")?.trim() === "1") throw new Error(TDM_ERROR);
     if (!/html|text\/plain/i.test(res.headers.get("content-type") ?? "html")) throw new Error("This link is not a web page");
-    const html = (await res.text()).slice(0, 5_000_000).replace(/<(script|style|noscript|template)\b[\s\S]*?<\/\1>/gi, "");
+    const html = (await res.text()).slice(0, 5_000_000);
     const tdmMeta = html.match(/<meta[^>]+name=["']tdm-reservation["'][^>]*>/i)?.[0].match(/content=["']\s*1\s*["']/i);
     if (tdmMeta) throw new Error(TDM_ERROR);
-    const { document } = parseHTML(html);
-    const title = (document.querySelector("title")?.textContent ?? "").replace(/\s+/g, " ").trim();
-    const page = document.body ? toBlocks(document.querySelector("main") ?? document.body) : [];
-    // Readability drops banners and menus, but on long policies it also drops whole sections (Google's on retention): then the full page is used.
-    const content = new Readability(document).parse()?.content;
-    const article = content ? toBlocks(parseHTML(`<html><body>${content}</body></html>`).document.body) : [];
-    const blocks = length(article) > length(page) * 0.9 ? article : page;
+    const { title, blocks } = readHtml(html);
     if (length(blocks) < 1500 && BOT_WALL.test(`${title} ${blocks.map((b) => b.text).join(" ")}`))
       throw new Error("This site blocks automated downloads");
     return { title, blocks };

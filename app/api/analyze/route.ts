@@ -1,5 +1,5 @@
 import { analyze, isEnglish } from "@/lib/analyze";
-import { fetchPolicy, textToBlocks, type Block } from "@/lib/fetchPolicy";
+import { fetchPolicy, readHtml, textToBlocks, type Block } from "@/lib/fetchPolicy";
 
 const MIN_WORDS = 100;
 const MAX_CHARS = 300_000;
@@ -10,10 +10,17 @@ export async function POST(request: Request) {
   const body = await request.json().catch(() => null);
   const url = typeof body?.url === "string" ? body.url.trim() : "";
   const pasted = typeof body?.text === "string" ? body.text.slice(0, MAX_CHARS) : "";
+  const html = typeof body?.html === "string" ? body.html : "";
   let title = "";
   let blocks: Block[];
   if (pasted.trim()) blocks = textToBlocks(pasted);
-  else if (url) {
+  else if (html.trim()) {
+    try {
+      ({ title, blocks } = readHtml(html));
+    } catch {
+      return fail("We could not read this page");
+    }
+  } else if (url) {
     try {
       ({ title, blocks } = await fetchPolicy(url));
     } catch (e) {
