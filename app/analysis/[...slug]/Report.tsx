@@ -17,7 +17,7 @@ import { Clock, Database, Lock, Megaphone, RotateCcw, Share2, SquareArrowOutUpRi
 import { Scan } from "loading-dev";
 import type { Analysis, Item, Quote, Section } from "@/lib/analyze";
 import { hostOf, siteBySlug, urlOfSlug } from "@/lib/sites";
-import { band, pointsOf, sectionScore, totalScore, verdict as verdictOf } from "@/lib/score";
+import { band, pointsOf, sectionScore, totalScore } from "@/lib/score";
 import { CATEGORY_TEXT, type Category } from "@/lib/topics";
 import { CountUp } from "../../CountUp";
 import { PasteBox } from "../../PasteBox";
@@ -241,7 +241,7 @@ export function Report() {
   }
 
   const total = totalScore(result.sections);
-  const verdict = verdictOf(result.sections);
+  const verdict = band(total);
   return (
     <>
       <VStack gap={2} className="rise">
