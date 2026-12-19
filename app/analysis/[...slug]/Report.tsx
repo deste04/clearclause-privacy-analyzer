@@ -10,22 +10,20 @@ import { Collapsible } from "@astryxdesign/core/Collapsible";
 import { Heading } from "@astryxdesign/core/Heading";
 import { HStack } from "@astryxdesign/core/HStack";
 import { Link } from "@astryxdesign/core/Link";
-import { ProgressBar } from "@astryxdesign/core/ProgressBar";
 import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
-import { Clock, Database, Lock, Megaphone, RotateCcw, Share2, SquareArrowOutUpRight, Target, UserCheck, type LucideIcon } from "lucide-react";
+import { RotateCcw, SquareArrowOutUpRight } from "lucide-react";
 import { Scan } from "loading-dev";
 import type { Analysis, Item, Quote, Section } from "@/lib/analyze";
 import { hostOf, siteBySlug, urlOfSlug } from "@/lib/sites";
-import { band, pointsOf, sectionScore, totalScore } from "@/lib/score";
-import { CATEGORY_TEXT, notFound, type Category } from "@/lib/topics";
+import { band, pointsOf, scoreExplained, sectionScore, totalScore } from "@/lib/score";
+import { CATEGORIES, CATEGORY_TEXT, notFound, type Category } from "@/lib/topics";
+import { ICONS } from "../../categoryIcons";
 import { CountUp } from "../../CountUp";
 import { PasteBox } from "../../PasteBox";
 
 type Result = Analysis & { title: string; truncated: boolean };
 type Outcome = { key: string; result?: Result; error?: string };
-
-const ICONS: Record<Category, LucideIcon> = { collection: Database, usage: Target, sharing: Share2, retention: Clock, security: Lock, rights: UserCheck, profiling: Megaphone };
 
 // Results seen in this tab: going back to one shows it at once.
 const seen = new Map<string, Result>();
@@ -129,6 +127,19 @@ function Ring({ value, tone }: { value: number; tone: string }) {
   );
 }
 
+/** The same ring while the policy is being read: an arc goes round, with no number, since we don't know how far along it is. */
+function ReadingRing() {
+  return (
+    <div className="ring is-reading" aria-hidden>
+      <svg viewBox="0 0 120 120">
+        <circle cx="60" cy="60" r="52" className="ring-track" />
+        <circle cx="60" cy="60" r="52" pathLength={100} strokeDasharray="22 100" className="ring-value" />
+      </svg>
+      <div className="ring-label"><Scan size={44} /></div>
+    </div>
+  );
+}
+
 /** "Best on security, weakest on data collected." */
 function highlights(sections: Section[]) {
   const rated = sections.flatMap((s) => { const score = sectionScore(s); return score === undefined ? [] : [{ name: CATEGORY_TEXT[s.id].title.toLowerCase(), score }]; })
@@ -148,7 +159,7 @@ function Absent({ topic, category }: { topic: ReturnType<typeof notFound>[number
         <span className="pill pill-absent">Not found</span>
       </VStack>
       <div className="absent">
-        <Text type="supporting" color="secondary" textWrap="pretty">No clause to show. The policy may not say it, or we may have missed it. It would be worth {signed(points)} {points === 1 ? "point" : "points"}.</Text>
+        <Text type="supporting" color="secondary" textWrap="pretty">There is no clause to show: the policy may not say it, or we may have missed it. If it were there, it would add {points} {points === 1 ? "point" : "points"}.</Text>
       </div>
     </div>
   );
@@ -181,6 +192,7 @@ function Chapter({ section, url, isOpen, onOpenChange }: ChapterProps) {
               chevronPosition="start"
               trigger={<Text weight="medium">{!items.length ? "What we looked for" : `${items.length === 1 ? "Explanation and original clause" : `${items.length} explanations and original clauses`}${absent.length ? `, ${absent.length} not found` : ""}`}</Text>}
             >
+              {score !== undefined && <Text type="supporting" color="secondary" display="block" textWrap="pretty" className="score-explained">{scoreExplained(section)}</Text>}
               <div className="explanations">{items.map((item) => <Explained key={item.id} item={item} category={section.id} url={url} />)}{absent.map((a) => <Absent key={a.id} topic={a} category={section.id} />)}</div>
               {clauses.length > 0 && <Collapsible
                 defaultIsOpen={false}
@@ -242,25 +254,9 @@ export function Report() {
     );
   }
 
-  if (!result) {
-    return (
-      <Card elevation="med" padding={6} aria-live="polite" className="result-card loading-card">
-        <VStack gap={6}>
-          <VStack gap={2}>
-            <HStack gap={3} vAlign="center">
-              <Scan size={32} />
-              <Text as="h1" type="display-3" weight="semibold">Reading the policy</Text>
-            </HStack>
-            <Text color="secondary">{name}, usually takes a few seconds</Text>
-          </VStack>
-          <ProgressBar label="Analysis in progress" isLabelHidden isIndeterminate value={0} variant="neutral" />
-        </VStack>
-      </Card>
-    );
-  }
-
-  const total = totalScore(result.sections);
-  const verdict = band(total);
+  // Loading and result share one layout, so React keeps the page in place and the scores fill it in.
+  const total = result && totalScore(result.sections);
+  const verdict = total === undefined ? undefined : band(total);
   return (
     <>
       <VStack gap={2} className="rise">
@@ -269,33 +265,34 @@ export function Report() {
           {/* A long domain breaks after its dots on phones. */}
           <Text as="h1" type="display-2" textWrap="balance" style={{ minWidth: 0, overflowWrap: "anywhere" }}>{name.split(/(?<=\.)/).map((part, i) => <Fragment key={i}>{i > 0 && <wbr />}{part}</Fragment>)}</Text>
         </HStack>
-        <HStack gap={3} vAlign="center" wrap="wrap">
-          <Text color="secondary" hasTabularNumbers>{result.words.toLocaleString("en-US")} words read, {result.clauses} clauses</Text>
+        <HStack gap={3} vAlign="center" wrap="wrap" className="report-meta">
+          <Text color="secondary" hasTabularNumbers>{result ? `${result.words.toLocaleString("en-US")} words read, ${result.clauses} clauses` : "Usually takes a few seconds"}</Text>
           {url && <Button label="Open the original" variant="secondary" size="sm" href={url} target="_blank" rel="noreferrer" endContent={<SquareArrowOutUpRight size={14} aria-hidden />} />}
         </HStack>
       </VStack>
-      {result.truncated && <Banner status="warning" title="Very long text" description="We only read the first part." collapsible={false} />}
+      {result?.truncated && <Banner status="warning" title="Very long text" description="We only read the first part." collapsible={false} />}
 
       <Card elevation="med" padding={6} className="result-card rise" style={{ "--i": 1 } as CSSProperties}>
         <div className="overview">
           <div className="overview-total">
-            <Ring value={total} tone={verdict.tone} />
-            <VStack gap={2}>
-              <Text as="h2" type="display-3" weight="semibold" textWrap="balance">{verdict.label}</Text>
-              <Text textWrap="pretty">{highlights(result.sections)}</Text>
-              <Text type="supporting" color="secondary" textWrap="pretty">Fixed points for what the policy declares. Not a verdict on GDPR compliance.</Text>
+            {verdict ? <Ring value={total!} tone={verdict.tone} /> : <ReadingRing />}
+            <VStack gap={2} aria-live="polite">
+              <Text as="h2" type="display-3" weight="semibold" textWrap="balance">{verdict ? verdict.label : "Reading the policy"}</Text>
+              <Text textWrap="pretty">{result ? highlights(result.sections) : "We sort its clauses into these categories."}</Text>
+              <Text type="supporting" color="secondary" textWrap="pretty">The score adds up fixed points for what the policy declares and is not a verdict on GDPR compliance.</Text>
             </VStack>
           </div>
-          <nav aria-label="Scores by category" className="scores">
-            {result.sections.map((s) => {
-              const Icon = ICONS[s.id];
-              const score = sectionScore(s);
+          <nav aria-label="Scores by category" aria-busy={!result} className="scores">
+            {CATEGORIES.map((id, i) => {
+              const Icon = ICONS[id];
+              const section = result?.sections.find((s) => s.id === id);
+              const score = section && sectionScore(section);
               return (
-                <a key={s.id} href={`#${s.id}`} onClick={() => toggle(s.id, true)} className="score-row" data-tone={score === undefined ? undefined : band(score * 10).tone}>
+                <a key={id} href={section && `#${id}`} onClick={section && (() => toggle(id, true))} className="score-row" style={{ "--i": i } as CSSProperties} data-tone={score === undefined ? undefined : band(score * 10).tone}>
                   <Icon size={18} aria-hidden />
-                  <Text weight="medium">{CATEGORY_TEXT[s.id].title}</Text>
-                  <span className="bar" aria-hidden><span style={{ width: `${(score ?? 0) * 10}%` }} /></span>
-                  <span className="score-value">{score === undefined ? "Not rated" : <CountUp value={score} />}</span>
+                  <Text weight="medium">{CATEGORY_TEXT[id].title}</Text>
+                  <span className={section ? "bar" : "bar is-reading"} aria-hidden><span style={section && { width: `${(score ?? 0) * 10}%` }} /></span>
+                  <span className="score-value">{section && (score === undefined ? "Not rated" : <CountUp value={score} />)}</span>
                 </a>
               );
             })}
@@ -303,14 +300,18 @@ export function Report() {
         </div>
       </Card>
 
-      <VStack gap={4} className="rise" style={{ "--i": 2 } as CSSProperties}>
-        {result.sections.map((s) => <Chapter key={s.id} section={s} url={url} isOpen={open.includes(s.id)} onOpenChange={(o) => toggle(s.id, o)} />)}
-      </VStack>
+      {result && (
+        <>
+          <VStack gap={4} className="rise" style={{ "--i": 2 } as CSSProperties}>
+            {result.sections.map((s) => <Chapter key={s.id} section={s} url={url} isOpen={open.includes(s.id)} onOpenChange={(o) => toggle(s.id, o)} />)}
+          </VStack>
 
-      <HStack gap={3} vAlign="center" wrap="wrap" className="result-actions">
-        <Button label="Analyze another policy" variant="secondary" icon={<RotateCcw size={16} />} href="/" />
-        <Text type="supporting" color="secondary">An automated reading that can be wrong. Not legal advice</Text>
-      </HStack>
+          <HStack gap={3} vAlign="center" wrap="wrap" className="result-actions">
+            <Button label="Analyze another policy" variant="secondary" icon={<RotateCcw size={16} />} href="/" />
+            <Text type="supporting" color="secondary">An automated reading that can be wrong and is not legal advice</Text>
+          </HStack>
+        </>
+      )}
     </>
   );
 }

@@ -1,40 +1,49 @@
 import type { Metadata } from "next";
 import { Center } from "@astryxdesign/core/Center";
 import { Heading } from "@astryxdesign/core/Heading";
+import { Link } from "@astryxdesign/core/Link";
 import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
 
 export const metadata: Metadata = {
   title: "Privacy",
-  description: "ClearClause saves nothing about the links and texts you analyze: no accounts, no history, no tracking.",
+  description: "ClearClause does not store the links and texts you analyze, and has no accounts, cookies or tracking.",
   alternates: { canonical: "/privacy" },
 };
 
-// Before going online: add who is responsible for the site, a contact address and the hosting provider (GDPR art. 13).
+// Still to add: the name and a private contact of who is responsible for the site and how long Vercel keeps the logs (GDPR art. 13).
 const SECTIONS: [string, string][] = [
-  ["In short", "ClearClause saves nothing. There is no database, no account and no cookie. The link or text you analyze is used to compute the result and then discarded."],
-  ["What happens to the link", "Our server downloads the page, so that site sees a request from our server, not from you. The text is analyzed in memory, never written to disk and never sent to other services."],
-  ["What happens to pasted text", "It stays in your browser tab until you close it. The server receives it to analyze it and does not keep it."],
-  ["Technical logs", "Whoever hosts the site may record IP address, time and page requested for a short time, to keep it secure and running."],
-  ["Cookies and tracking", "No cookies, no analytics, no advertising, no third party scripts."],
-  ["Your rights", "You can ask to access, correct or delete your data, to restrict or object to its use, and to receive it in a portable format (GDPR arts. 15 to 21). Since ClearClause keeps nothing, there is usually nothing to hand over."],
+  ["In short", "ClearClause has no accounts, no database and no cookies. We use the link or the text you give us only to prepare the analysis, and we don't store it."],
+  ["When you analyze a link", "Our server downloads the page for you, so the site receives a request from our server and not from your device. The policy is analyzed in memory, is never written to disk and is not passed on to other companies. To avoid asking twice, we keep in memory for about ten minutes a copy of the file where each site lists its rules for automatic reading, without any information about you."],
+  ["When you paste a text", "The text stays in your browser tab, so that you can reload the page, and disappears when you close it. Our server receives it to prepare the analysis and does not keep it, so it is better to leave out personal details that are not part of the policy."],
+  ["Technical logs", "Like any website, Vercel, the company that hosts ClearClause, may record for a short time your IP address, the time and the page you open, to keep the site secure and working. The address of an analysis contains the link of the policy, so these records can show which policy you looked at. They do not contain the texts you paste."],
+  ["Cookies and tracking", "We use no cookies, no analytics, no ads and no scripts from other companies, so we don't follow you here or on other sites."],
+  ["Links to other sites", "When you open an original policy or our page on GitHub you leave ClearClause, and the privacy policy of that site applies."],
+  ["Your rights", "Under the GDPR you can ask to see, correct or delete your personal data, to limit or object to its use and to receive a copy you can take elsewhere. Since we don't store links or texts, the only data there may be is in the technical logs. You can also complain to the data protection authority of your country."],
 ];
 
 export default function Privacy() {
   return (
     <Center axis="horizontal" padding={6}>
-      <VStack gap={8} width="100%" maxWidth={1040}>
+      <VStack gap={8} width="100%" maxWidth={720}>
         <VStack gap={2}>
           <Text as="h1" type="display-2">Privacy</Text>
-          <Text color="secondary">Last updated 18 December 2026</Text>
+          <Text color="secondary">Last updated 19 December 2026</Text>
         </VStack>
 
         {SECTIONS.map(([title, body]) => (
           <VStack key={title} gap={2}>
             <Heading level={2}>{title}</Heading>
-            <Text textWrap="pretty">{body}</Text>
+            <Text textWrap="pretty" className="prose">{body}</Text>
           </VStack>
         ))}
+
+        <VStack gap={2}>
+          <Heading level={2}>Contact</Heading>
+          <Text textWrap="pretty" className="prose">
+            ClearClause is made by <Link href="https://github.com/deste04" isExternalLink>deste04</Link>. For questions about this page you can <Link href="https://github.com/deste04/clearclause-privacy-analyzer/issues" isExternalLink>write on GitHub</Link>, where messages are public, so please don&rsquo;t include personal details.
+          </Text>
+        </VStack>
       </VStack>
     </Center>
   );

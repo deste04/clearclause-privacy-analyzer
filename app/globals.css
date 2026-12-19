@@ -149,11 +149,6 @@ html[data-scrolled] .site-nav {
   }
 }
 
-/* "Reading the policy" fits one line on phones, and stays tight if larger text wraps it. */
-@media (max-width: 480px) {
-  .loading-card { --text-display-3-size: 1.375rem; --text-display-3-leading: 1.2; }
-}
-
 /* On phones the hint wraps under the label: the gap stays between them side by side, not between the lines. */
 .paste-trigger.paste-trigger { row-gap: 0; }
 /* On phones the open box gets air under the two-line trigger. */
@@ -188,6 +183,10 @@ html[data-scrolled] .site-nav {
 .original { margin: 0; overflow-wrap: anywhere; }
 .original blockquote { margin: 0; }
 .original figcaption { margin-block-start: var(--spacing-2); font-size: 0.8125rem; }
+/* On phones the button always sits under the words count: beside it or not would depend on the text, and the page would jump when the result comes. */
+@media (max-width: 480px) {
+  .report-meta > :first-child { flex-basis: 100%; }
+}
 /* Anchors land below the sticky header. */
 .chapter { scroll-margin-block-start: 80px; }
 /* Long texts on a narrow column: more air between the lines than the theme's 1.43. */
@@ -195,6 +194,31 @@ html[data-scrolled] .site-nav {
   .chapter { --text-body-leading: 1.65; }
   .original figcaption { line-height: 1.5; }
 }
+/* Pages of plain text, such as Privacy. */
+.prose.prose { line-height: 1.65; }
+/* Home: three steps side by side, one under the other on narrow windows. */
+.steps, .questions, .bands { list-style: none; margin: 0; padding: 0; }
+.steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--spacing-6); }
+.steps li { display: flex; gap: var(--spacing-3); align-items: flex-start; }
+.step-number {
+  flex: none; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%;
+  font-size: 0.875rem; font-weight: 600; background: color-mix(in srgb, var(--color-text-primary) 12%, transparent);
+}
+.findings { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: var(--spacing-6) var(--spacing-10); align-items: center; }
+.questions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--spacing-4) var(--spacing-6); }
+.questions li { display: flex; align-items: center; gap: var(--spacing-3); }
+.questions svg { flex: none; }
+.bands { display: grid; grid-template-columns: max-content 1fr; gap: var(--spacing-3); }
+.bands li { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; align-items: center; }
+.bands .pill { text-align: center; }
+@media (max-width: 768px) {
+  .steps, .findings { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 480px) {
+  .questions { grid-template-columns: minmax(0, 1fr); }
+}
+/* Home sections reached from the header land below it. */
+#how-it-works, #good-to-know { scroll-margin-block-start: 80px; }
 /* Under the site cards: centred, full width on phones. */
 .browse-all { display: flex; justify-content: center; }
 @media (max-width: 480px) {
@@ -241,8 +265,8 @@ html[data-scrolled] .site-nav {
 }
 
 .ring { position: relative; flex: none; width: 152px; height: 152px; color: var(--tone); }
-.ring svg { width: 100%; height: 100%; transform: rotate(-90deg); }
-.ring circle { fill: none; stroke-width: 9; }
+.ring > svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+.ring > svg circle { fill: none; stroke-width: 9; }
 .ring-track { stroke: color-mix(in srgb, var(--color-text-primary) 12%, transparent); }
 .ring-value { stroke: var(--fill); stroke-linecap: round; animation: ring-fill 900ms cubic-bezier(0.2, 0, 0, 1) both; }
 @keyframes ring-fill { from { stroke-dasharray: 0 100; } }
@@ -260,11 +284,12 @@ html[data-scrolled] .site-nav {
   color: inherit;
   text-decoration: none;
 }
-.score-row:hover { background: color-mix(in srgb, var(--color-text-primary) 7%, transparent); }
+.score-row[href]:hover { background: color-mix(in srgb, var(--color-text-primary) 7%, transparent); }
 .score-row:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
 /* On phones the names keep one line and the bars take what is left; subgrid keeps the bars lined up. */
 @media (max-width: 480px) {
   .scores { display: grid; grid-template-columns: 18px max-content minmax(0, 1fr) max-content; column-gap: var(--spacing-3); }
+  .score-value { min-width: 1.75em; }
   .score-row { grid-column: 1 / -1; grid-template-columns: subgrid; padding-inline: 0; }
 }
 .score-value { text-align: end; font-size: 0.875rem; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--tone, var(--color-text-secondary)); }
@@ -274,4 +299,25 @@ html[data-scrolled] .site-nav {
 @media (prefers-reduced-motion: reduce) {
   .ring-value, .bar > span { animation: none; }
 }
+
+/* While the policy is being read: an arc goes round the ring and a light runs along each bar, one row after the other.
+   No percentage: the server answers once, at the end. */
+.ring.is-reading { color: var(--color-text-primary); }
+.ring.is-reading > svg { animation: ring-spin 1.6s linear infinite; }
+.ring.is-reading .ring-value { stroke: currentColor; animation: none; }
+@keyframes ring-spin { from { transform: rotate(-90deg); } to { transform: rotate(270deg); } }
+.bar.is-reading > span {
+  width: 45%;
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--color-text-primary) 70%, transparent), transparent);
+  animation: bar-read 1.8s cubic-bezier(0.4, 0, 0.6, 1) calc(var(--i, 0) * 140ms) infinite backwards;
+}
+@keyframes bar-read { from { transform: translateX(-100%); } to { transform: translateX(225%); } }
+/* The scores come in row by row too, carrying on from the lights. */
+.bar:not(.is-reading) > span { animation-delay: calc(var(--i, 0) * 60ms); }
+@media (prefers-reduced-motion: reduce) {
+  .ring.is-reading > svg, .bar.is-reading > span { animation: none; }
+  .ring.is-reading > svg { transform: rotate(-90deg); }
+  .bar.is-reading > span { background: none; }
+}
+.score-explained { padding-block-start: var(--spacing-3); }
 .explanations { padding-block-start: var(--spacing-3); }

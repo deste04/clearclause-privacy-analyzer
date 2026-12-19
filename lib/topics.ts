@@ -96,11 +96,11 @@ export const TOPICS: Topic[] = [
   t("profiling", "automated", "Automated decisions", "automated decisions", "It mentions decisions made by an automated system.", /\bautomated (decision|individual|processing)/i, { title: "No automated decisions", text: "It says it does not make important decisions by automated means alone." }),
 ];
 
-/** What a reader would expect in the categories where silence leaves them without an answer, by topic id. */
+/** The topics worth points in the categories where silence leaves the reader without an answer (the self-check keeps them in step with lib/score.ts). */
 const EXPECTED: Partial<Record<Category, Record<string, string>>> = {
   retention: { period: "an exact time", delete: "when data is deleted" },
-  security: { encryption: "encryption", access: "limited staff access" },
-  rights: { access: "seeing your data", correct: "correcting it", delete: "deleting it", portability: "taking it elsewhere", object: "objecting to its use", consent: "withdrawing consent", complaint: "complaining to the authority" },
+  security: { encryption: "encryption", access: "limited staff access", login: "account protection", measures: "general security measures" },
+  rights: { access: "seeing your data", correct: "correcting it", delete: "deleting it", portability: "taking it elsewhere", object: "objecting to its use", optout: "opting out", consent: "withdrawing consent", complaint: "complaining to the authority", cookies: "blocking cookies", settings: "changing your settings" },
 };
 
 /** The expected topics that weren't found. Empty when the category was recognized but can't be summed up: they may well be in there. */

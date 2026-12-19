@@ -18,7 +18,7 @@ Each analysis has its own address: `/analysis/netflix` for the sites on `/browse
 
 1. `lib/fetchPolicy.ts` downloads the page and turns it into headings, paragraphs and list items. Private addresses are blocked. Sites that reserve text and data mining (robots.txt, `tdm-reservation`) are not read: paste the text instead.
 2. `lib/analyze.ts` groups them into clauses and `lib/model.ts` runs the BiLSTM on each one (TensorFlow.js, WASM).
-3. `lib/topics.ts` holds the templates: in the clauses of each category it looks for set topics and gives each its prewritten explanation. Denials ("we do not sell") get their own. The quote is the sentence the network finds clearest. For retention, security and rights the report also lists the expected topics it did not find.
+3. `lib/topics.ts` holds the templates: in the clauses of each category it looks for set topics and gives each its prewritten explanation. Denials ("we do not sell") get their own. The quote is the sentence the network finds clearest. For retention, security and rights the report also lists the topics worth points that it did not find.
 4. `lib/score.ts` holds the points. Change them there.
 
 ```sh
@@ -32,6 +32,8 @@ curl -X POST localhost:3000/api/analyze -H 'content-type: application/json' -d '
 | [OPP-115](https://usableprivacy.org/data) | 115 website policies, one CSV each | 10 categories with attributes and highlighted spans, three annotators | Training, thresholds and test |
 | [APP-350](https://usableprivacy.org/data) | 350 app policies, YAML | 58 practices, first or third party | Extra training for collection and sharing, recall on apps |
 | [PrivacyQA](https://github.com/AbhilashaRavichander/PrivacyQA_EMNLP) | 1,750 questions, TSV | Relevant sentences, OPP-115 category of each question | Recall test only |
+
+Papers: Wilson et al., OPP-115, ACL 2016. Zimmeck et al., APP-350, PETS 2019. Ravichander et al., PrivacyQA, EMNLP 2019.
 
 OPP-115 and APP-350 are for research, teaching and scholarship, non commercial. The PrivacyQA repository carries an MIT licence file. The weights in `public/model/` follow the stricter terms (see LICENSE).
 

@@ -5,7 +5,7 @@ import { parseHTML } from "linkedom";
 import { analyze, denied, isEnglish, sentences, toClauses } from "./analyze";
 import { robotsReserves as r, textToBlocks, toBlocks } from "./fetchPolicy";
 import { classify } from "./model";
-import { sectionScore, totalScore } from "./score";
+import { pointsOf, scoreExplained, sectionScore, totalScore } from "./score";
 import { SITES, analysisPath, slugOf, urlOfSlug } from "./sites";
 import { DURATION, TOPICS, duration, notFound } from "./topics";
 
@@ -44,11 +44,19 @@ for (const { name, url } of SITES) {
   assert(existsSync(`public/sites/${slugOf(name)}.png`), `${name}: icon missing`);
 }
 
-assert.deepEqual(notFound("security", ["access", "measures"]), [{ id: "encryption", name: "encryption", title: "Encryption" }]);
-assert.equal(notFound("security", []).length, 2);
+assert.deepEqual(notFound("security", ["access", "measures"]), [{ id: "encryption", name: "encryption", title: "Encryption" }, { id: "login", name: "account protection", title: "Account protection" }]);
 assert.deepEqual([notFound("security", ["other"]), notFound("usage", ["service"])], [[], []]);
 // Every expected topic exists: with all of a category's topics found, nothing is left to report.
 for (const { category } of TOPICS) assert.deepEqual(notFound(category, TOPICS.filter((t) => t.category === category).map((t) => t.id)), []);
+
+// Where silence scores 0, the report lists every topic worth points: together with the start they reach 10.
+for (const [category, start] of [["retention", 3], ["security", 2], ["rights", 0]] as const) {
+  const gains = TOPICS.filter((t) => t.category === category && pointsOf(category, t.id) > 0).map((t) => t.id);
+  assert.deepEqual(notFound(category, []).map((t) => t.id).sort(), gains.sort());
+  assert(start + gains.reduce((sum, id) => sum + pointsOf(category, id), 0) >= 10);
+}
+assert(scoreExplained({ id: "retention", items: [] }).endsWith("gives 3 points to start with, and finding them all gives 10 (3 + 5 + 2)."));
+assert(scoreExplained({ id: "security", items: [] }).endsWith("gives 2 points to start with, and finding them all gives 10 (2 + 3 + 2.5 + 1.5 + 1)."));
 
 async function main() {
   // TensorFlow.js must give the scores Python gave for the same texts.
@@ -67,6 +75,8 @@ async function main() {
   assert.equal(sectionScore({ id: "security", items: [] }), 0);
   assert.equal(sectionScore({ id: "profiling", items: [] }), undefined);
   assert.equal(totalScore([{ id: "security", items: [] }, result.sections[3]]), 50);
+  assert.equal(scoreExplained(result.sections[2]), "The score starts from 10 points, gains 1 point and loses 0.5 points for what we found and stops at 10, the maximum.");
+  assert.equal(scoreExplained(result.sections[3]), "The score starts from 3 points, gains 7 points for what we found and ends at 10.");
   // Every explanation quotes the original, word for word.
   for (const s of result.sections) for (const i of s.items) assert(text.includes(i.quote.text));
   console.log("ok");

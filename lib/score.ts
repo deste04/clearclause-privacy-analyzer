@@ -27,6 +27,26 @@ export function sectionScore({ id, items }: Pick<Section, "id" | "items">): numb
   return Math.min(10, Math.max(0, items.reduce((sum, i) => sum + pointsOf(id, i.id), start)));
 }
 
+const points = (n: number) => `${n.toLocaleString("en-US")} ${n === 1 ? "point" : "points"}`;
+
+/** How the score of a category comes out, in words. Empty when it isn't rated. */
+export function scoreExplained(section: Pick<Section, "id" | "items">) {
+  const score = sectionScore(section);
+  const { start } = RULES[section.id];
+  if (score === undefined) return "";
+  if (!section.items.length) {
+    const sum = [start, ...Object.values(RULES[section.id].points).filter((p) => p > 0)].join(" + ");
+    return `The score is 0 because we found none of these. ${start ? `Finding at least one gives ${points(start)} to start with, and finding them all gives 10 (${sum}).` : "Each one would add its own points, up to 10."}`;
+  }
+  const all = section.items.map((i) => pointsOf(section.id, i.id));
+  const gained = all.filter((p) => p > 0).reduce((a, b) => a + b, 0);
+  const lost = -all.filter((p) => p < 0).reduce((a, b) => a + b, 0);
+  if (!gained && !lost) return `The score starts from ${points(start)} and nothing we found changes it.`;
+  const changes = [gained && `gains ${points(gained)}`, lost && `loses ${points(lost)}`].filter(Boolean).join(" and ");
+  const raw = start + gained - lost;
+  return `The score starts from ${points(start)}, ${changes} for what we found and ${raw > 10 ? "stops at 10, the maximum" : raw < 0 ? "stops at 0, the minimum" : `ends at ${score.toLocaleString("en-US")}`}.`;
+}
+
 /** 0 to 100: the mean of the categories that can be judged. */
 export function totalScore(sections: Pick<Section, "id" | "items">[]) {
   const scores = sections.map(sectionScore).filter((s) => s !== undefined);
