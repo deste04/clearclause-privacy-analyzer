@@ -95,3 +95,16 @@ export const TOPICS: Topic[] = [
   t("profiling", "dnt", "Do Not Track signal", "respect for the Do Not Track signal", "It says how it responds to your browser's Do Not Track signal.", /\b(respond|honou?r|recogni[sz]e|support|comply)\b[^.;]{0,60}\b(do[- ]not[- ]track|dnt|global privacy control|gpc)\b/i, { title: "Ignores Do Not Track", text: "It says it does not act on your browser's Do Not Track signal." }),
   t("profiling", "automated", "Automated decisions", "automated decisions", "It mentions decisions made by an automated system.", /\bautomated (decision|individual|processing)/i, { title: "No automated decisions", text: "It says it does not make important decisions by automated means alone." }),
 ];
+
+/** What a reader would expect in the categories where silence leaves them without an answer, by topic id. */
+const EXPECTED: Partial<Record<Category, Record<string, string>>> = {
+  retention: { period: "an exact time", delete: "when data is deleted" },
+  security: { encryption: "encryption", access: "limited staff access" },
+  rights: { access: "seeing your data", correct: "correcting it", delete: "deleting it", portability: "taking it elsewhere", object: "objecting to its use", consent: "withdrawing consent", complaint: "complaining to the authority" },
+};
+
+/** The expected topics that weren't found. Empty when the category was recognized but can't be summed up: they may well be in there. */
+export function notFound(category: Category, found: string[]) {
+  if (found[0] === "other") return [];
+  return Object.entries(EXPECTED[category] ?? {}).flatMap(([id, name]) => (found.includes(id) ? [] : [{ id, name, title: TOPICS.find((t) => t.category === category && t.id === id)!.title }]));
+}

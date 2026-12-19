@@ -195,6 +195,11 @@ html[data-scrolled] .site-nav {
   .chapter { --text-body-leading: 1.65; }
   .original figcaption { line-height: 1.5; }
 }
+/* Under the site cards: centred, full width on phones. */
+.browse-all { display: flex; justify-content: center; }
+@media (max-width: 480px) {
+  .browse-all > * { flex: 1; }
+}
 /* Logos come in any shape and colour: a white tile keeps the dark ones readable on the dark theme. */
 .site-icon { flex: none; border-radius: 8px; background: #fff; padding: 3px; object-fit: contain; }
 
@@ -215,6 +220,10 @@ html[data-scrolled] .site-nav {
   color: var(--tone); background: color-mix(in srgb, var(--tone) 12%, transparent);
 }
 .pill-lg { align-self: center; margin: 0; padding: 4px 12px; font-size: 0.875rem; }
+
+/* A topic we looked for and didn't find: no tone, and a dashed empty box instead of the quote. */
+.pill-absent { color: var(--color-text-secondary); background: none; border: 1px dashed currentColor; }
+.absent { padding: var(--spacing-4); border: 1px dashed var(--color-border); border-radius: var(--radius-container); }
 
 /* Overview: the total on the left, the seven categories on the right; stacked on narrow windows. */
 .overview {

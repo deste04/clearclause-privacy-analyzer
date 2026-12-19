@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { Fragment, startTransition, useEffect, useState } from "react";
+import { Fragment, startTransition, useEffect, useState, type CSSProperties } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
 import { Banner } from "@astryxdesign/core/Banner";
 import { Button } from "@astryxdesign/core/Button";
@@ -18,7 +18,7 @@ import { Scan } from "loading-dev";
 import type { Analysis, Item, Quote, Section } from "@/lib/analyze";
 import { hostOf, siteBySlug, urlOfSlug } from "@/lib/sites";
 import { band, pointsOf, sectionScore, totalScore } from "@/lib/score";
-import { CATEGORY_TEXT, type Category } from "@/lib/topics";
+import { CATEGORY_TEXT, notFound, type Category } from "@/lib/topics";
 import { CountUp } from "../../CountUp";
 import { PasteBox } from "../../PasteBox";
 
@@ -137,6 +137,23 @@ function highlights(sections: Section[]) {
   return !best || best.score === worst.score ? "" : `Best on ${best.name}, weakest on ${worst.name}.`;
 }
 
+/** An expected topic with no clause: same row as the found ones, greyed out, with an empty box where the quote would be. */
+function Absent({ topic, category }: { topic: ReturnType<typeof notFound>[number]; category: Category }) {
+  const points = pointsOf(category, topic.id);
+  return (
+    <div className="explained">
+      <VStack gap={1}>
+        <Heading level={3} color="secondary">{topic.title}</Heading>
+        <Text color="secondary" textWrap="pretty">We found no mention of {topic.name}.</Text>
+        <span className="pill pill-absent">Not found</span>
+      </VStack>
+      <div className="absent">
+        <Text type="supporting" color="secondary" textWrap="pretty">No clause to show. The policy may not say it, or we may have missed it. It would be worth {signed(points)} {points === 1 ? "point" : "points"}.</Text>
+      </div>
+    </div>
+  );
+}
+
 type ChapterProps = { section: Section; url: string; isOpen: boolean; onOpenChange: (open: boolean) => void };
 
 function Chapter({ section, url, isOpen, onOpenChange }: ChapterProps) {
@@ -144,6 +161,7 @@ function Chapter({ section, url, isOpen, onOpenChange }: ChapterProps) {
   const { title, missing } = CATEGORY_TEXT[section.id];
   const score = sectionScore(section);
   const { items, clauses } = section;
+  const absent = notFound(section.id, items.map((i) => i.id));
   return (
     <section id={section.id} className="chapter">
       <Card padding={6} className="result-card">
@@ -155,15 +173,16 @@ function Chapter({ section, url, isOpen, onOpenChange }: ChapterProps) {
               : <span className="pill pill-lg" data-tone={band(score * 10).tone}>{score.toLocaleString("en-US")}/10</span>}
           </HStack>
           <Text textWrap="pretty">{items.length ? summary(section) : `${missing}. It may be missing, or we may not have recognized it.`}</Text>
-          {items.length > 0 && (
+          {items.length > 0 && absent.length > 0 && <Text type="supporting" color="secondary" textWrap="pretty">Not found: {absent.map((a) => a.name).join(", ")}.</Text>}
+          {items.length + absent.length > 0 && (
             <Collapsible
               isOpen={isOpen}
               onOpenChange={onOpenChange}
               chevronPosition="start"
-              trigger={<Text weight="medium">{items.length === 1 ? "Explanation and original clause" : `${items.length} explanations and original clauses`}</Text>}
+              trigger={<Text weight="medium">{!items.length ? "What we looked for" : `${items.length === 1 ? "Explanation and original clause" : `${items.length} explanations and original clauses`}${absent.length ? `, ${absent.length} not found` : ""}`}</Text>}
             >
-              <div className="explanations">{items.map((item) => <Explained key={item.id} item={item} category={section.id} url={url} />)}</div>
-              <Collapsible
+              <div className="explanations">{items.map((item) => <Explained key={item.id} item={item} category={section.id} url={url} />)}{absent.map((a) => <Absent key={a.id} topic={a} category={section.id} />)}</div>
+              {clauses.length > 0 && <Collapsible
                 defaultIsOpen={false}
                 chevronPosition="start"
                 trigger={<Text weight="medium">{clauses.length === 1 ? "The recognized clause" : `All ${clauses.length} recognized clauses`}</Text>}
@@ -178,7 +197,7 @@ function Chapter({ section, url, isOpen, onOpenChange }: ChapterProps) {
                     </VStack>
                   ))}
                 </VStack>
-              </Collapsible>
+              </Collapsible>}
             </Collapsible>
           )}
         </VStack>
@@ -252,12 +271,12 @@ export function Report() {
         </HStack>
         <HStack gap={3} vAlign="center" wrap="wrap">
           <Text color="secondary" hasTabularNumbers>{result.words.toLocaleString("en-US")} words read, {result.clauses} clauses</Text>
-          {url && <Link href={url} target="_blank" rel="noreferrer">Open the original</Link>}
+          {url && <Button label="Open the original" variant="secondary" size="sm" href={url} target="_blank" rel="noreferrer" endContent={<SquareArrowOutUpRight size={14} aria-hidden />} />}
         </HStack>
       </VStack>
       {result.truncated && <Banner status="warning" title="Very long text" description="We only read the first part." collapsible={false} />}
 
-      <Card elevation="med" padding={6} className="result-card rise">
+      <Card elevation="med" padding={6} className="result-card rise" style={{ "--i": 1 } as CSSProperties}>
         <div className="overview">
           <div className="overview-total">
             <Ring value={total} tone={verdict.tone} />
@@ -284,7 +303,7 @@ export function Report() {
         </div>
       </Card>
 
-      <VStack gap={4}>
+      <VStack gap={4} className="rise" style={{ "--i": 2 } as CSSProperties}>
         {result.sections.map((s) => <Chapter key={s.id} section={s} url={url} isOpen={open.includes(s.id)} onOpenChange={(o) => toggle(s.id, o)} />)}
       </VStack>
 

@@ -7,7 +7,7 @@ import { robotsReserves as r, textToBlocks, toBlocks } from "./fetchPolicy";
 import { classify } from "./model";
 import { sectionScore, totalScore } from "./score";
 import { SITES, analysisPath, slugOf, urlOfSlug } from "./sites";
-import { DURATION, duration } from "./topics";
+import { DURATION, TOPICS, duration, notFound } from "./topics";
 
 assert(r("User-agent: GPTBot\nDisallow: /", "/privacy"));
 assert(!r("User-agent: Googlebot\nDisallow: /\n\nUser-agent: GPTBot\nAllow: /", "/x"));
@@ -43,6 +43,12 @@ for (const { name, url } of SITES) {
   assert.equal(urlOfSlug(slugOf(name)), url, `${name}: slug not unique`);
   assert(existsSync(`public/sites/${slugOf(name)}.png`), `${name}: icon missing`);
 }
+
+assert.deepEqual(notFound("security", ["access", "measures"]), [{ id: "encryption", name: "encryption", title: "Encryption" }]);
+assert.equal(notFound("security", []).length, 2);
+assert.deepEqual([notFound("security", ["other"]), notFound("usage", ["service"])], [[], []]);
+// Every expected topic exists: with all of a category's topics found, nothing is left to report.
+for (const { category } of TOPICS) assert.deepEqual(notFound(category, TOPICS.filter((t) => t.category === category).map((t) => t.id)), []);
 
 async function main() {
   // TensorFlow.js must give the scores Python gave for the same texts.

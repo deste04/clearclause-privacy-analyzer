@@ -1,4 +1,5 @@
 import type { CSSProperties } from "react";
+import { Button } from "@astryxdesign/core/Button";
 import { Card } from "@astryxdesign/core/Card";
 import { Center } from "@astryxdesign/core/Center";
 import { Divider } from "@astryxdesign/core/Divider";
@@ -11,6 +12,7 @@ import { MetadataList, MetadataListItem } from "@astryxdesign/core/MetadataList"
 import { Section } from "@astryxdesign/core/Section";
 import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
+import { ArrowRight } from "lucide-react";
 import metrics from "@/public/model/metrics.json";
 import { HOME_SITES, SITES } from "@/lib/sites";
 import { CATEGORY_TEXT, CATEGORIES } from "@/lib/topics";
@@ -51,13 +53,13 @@ export default function Home() {
         <div className="rise" style={{ "--i": 2 } as CSSProperties}>
           <Section id="sites" variant="transparent" padding={0}>
             <VStack gap={4}>
-              <HStack gap={3} vAlign="center" hAlign="between" wrap="wrap">
-                <Heading level={2}>Policies of well known sites</Heading>
-                <Link href="/browse">Browse all {SITES.length}</Link>
-              </HStack>
+              <Heading level={2}>Policies of well known sites</Heading>
               <Grid columns={{ minWidth: 220, max: 4 }} gap={3}>
                 {HOME_SITES.map((site) => <SiteCard key={site.url} {...site} />)}
               </Grid>
+              <div className="browse-all">
+                <Button label={`Browse all ${SITES.length} sites`} variant="secondary" size="lg" href="/browse" endContent={<ArrowRight size={18} aria-hidden />} />
+              </div>
             </VStack>
           </Section>
         </div>
