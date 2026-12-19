@@ -28,7 +28,7 @@ export async function POST(request: Request) {
   if (!isEnglish(text)) return fail("We only read policies in English for now");
 
   // The network only knows policies and would find categories in any text, a recipe included.
-  if ((text.match(/\bprivacy\b|\bpersonal (data|information)\b/gi)?.length ?? 0) < 3) return fail("This doesn't look like a privacy policy");
+  if ((`${title} ${text}`.match(/\bprivacy\b|\b(personal|your) (data|information)\b|\bGDPR\b|\bthird part(y|ies)\b/gi)?.length ?? 0) < 3) return fail("This doesn't look like a privacy policy");
 
   const result = await analyze(blocks);
   return Response.json({ title, truncated: chars > MAX_CHARS, ...result });
