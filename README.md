@@ -12,7 +12,7 @@ npm run dev                        # http://localhost:3000
 npx tsx lib/analyze.check.ts       # self-check, includes Python and TensorFlow.js giving the same scores
 ```
 
-Each analysis has its own address: `/analysis/netflix` for the sites on the home page (`lib/sites.ts`), `/analysis/example.com/privacy` for any other.
+Each analysis has its own address: `/analysis/netflix` for the sites on `/browse` (`lib/sites.json`, the first 12 are also on the home page), `/analysis/example.com/privacy` for any other.
 
 ## How it works
 

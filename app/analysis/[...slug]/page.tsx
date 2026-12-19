@@ -5,7 +5,7 @@ import { VStack } from "@astryxdesign/core/VStack";
 import { SITES, analysisPath } from "@/lib/sites";
 import { Report } from "./Report";
 
-export const generateStaticParams = () => SITES.map(([, url]) => ({ slug: [analysisPath(url).split("/").at(-1)!] }));
+export const generateStaticParams = () => SITES.map(({ url }) => ({ slug: [analysisPath(url).split("/").at(-1)!] }));
 
 // Not indexed: any address typed by anyone would become a page. Report sets the title, which depends on the slug.
 export const metadata: Metadata = { title: "Analysis", alternates: { canonical: null }, robots: { index: false } };

@@ -51,6 +51,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             }
             startContent={
               <>
+                <TopNavItem label="Browse" href="/browse" />
                 <TopNavItem label="How it works" href="/#how-it-works" className="nav-anchor" />
                 <TopNavItem label="Limits" href="/#limits" className="nav-anchor" />
                 <TopNavItem label="Privacy" href="/privacy" />

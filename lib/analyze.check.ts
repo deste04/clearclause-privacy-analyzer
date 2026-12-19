@@ -1,12 +1,12 @@
 // Run: npx tsx lib/analyze.check.ts
 import assert from "node:assert";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { parseHTML } from "linkedom";
 import { analyze, denied, isEnglish, sentences, toClauses } from "./analyze";
 import { robotsReserves as r, textToBlocks, toBlocks } from "./fetchPolicy";
 import { classify } from "./model";
 import { sectionScore, totalScore } from "./score";
-import { analysisPath, urlOfSlug } from "./sites";
+import { SITES, analysisPath, slugOf, urlOfSlug } from "./sites";
 import { DURATION, duration } from "./topics";
 
 assert(r("User-agent: GPTBot\nDisallow: /", "/privacy"));
@@ -39,6 +39,10 @@ assert.equal(urlOfSlug("netflix"), "https://help.netflix.com/legal/privacy");
 assert.equal(analysisPath("https://www.x.org/a/privacy?l=en#top"), "/analysis/www.x.org/a/privacy?l=en");
 assert.equal(urlOfSlug("www.x.org/a/privacy", "l=en"), "https://www.x.org/a/privacy?l=en");
 assert.equal(urlOfSlug("boh"), "");
+for (const { name, url } of SITES) {
+  assert.equal(urlOfSlug(slugOf(name)), url, `${name}: slug not unique`);
+  assert(existsSync(`public/sites/${slugOf(name)}.png`), `${name}: icon missing`);
+}
 
 async function main() {
   // TensorFlow.js must give the scores Python gave for the same texts.

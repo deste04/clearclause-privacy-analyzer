@@ -1,8 +1,6 @@
 import type { CSSProperties } from "react";
-import Image from "next/image";
 import { Card } from "@astryxdesign/core/Card";
 import { Center } from "@astryxdesign/core/Center";
-import { ClickableCard } from "@astryxdesign/core/ClickableCard";
 import { Divider } from "@astryxdesign/core/Divider";
 import { Grid } from "@astryxdesign/core/Grid";
 import { Heading } from "@astryxdesign/core/Heading";
@@ -13,11 +11,11 @@ import { MetadataList, MetadataListItem } from "@astryxdesign/core/MetadataList"
 import { Section } from "@astryxdesign/core/Section";
 import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
-import { ChevronRight } from "lucide-react";
 import metrics from "@/public/model/metrics.json";
-import { SITES, analysisPath, hostOf } from "@/lib/sites";
+import { HOME_SITES, SITES } from "@/lib/sites";
 import { CATEGORY_TEXT, CATEGORIES } from "@/lib/topics";
 import { LinkForm } from "./LinkForm";
+import { SiteCard } from "./SiteCard";
 
 const percent = (n: number) => `${Math.round(n * 100)}%`;
 const { labels } = metrics.paragraph;
@@ -53,22 +51,12 @@ export default function Home() {
         <div className="rise" style={{ "--i": 2 } as CSSProperties}>
           <Section id="sites" variant="transparent" padding={0}>
             <VStack gap={4}>
-              <Heading level={2}>Policies of well known sites</Heading>
+              <HStack gap={3} vAlign="center" hAlign="between" wrap="wrap">
+                <Heading level={2}>Policies of well known sites</Heading>
+                <Link href="/browse">Browse all {SITES.length}</Link>
+              </HStack>
               <Grid columns={{ minWidth: 220, max: 4 }} gap={3}>
-                {SITES.map(([name, url]) => (
-                  <ClickableCard key={url} label={`Analyze the ${name} privacy policy`} href={analysisPath(url)} padding={4}>
-                    <HStack gap={2} vAlign="center" hAlign="between">
-                      <HStack gap={3} vAlign="center" style={{ minWidth: 0 }}>
-                      <Image src={`/sites/${name.toLowerCase()}.png`} alt="" width={32} height={32} className="site-icon" unoptimized />
-                      <VStack gap={0} style={{ minWidth: 0 }}>
-                        <Text weight="semibold">{name}</Text>
-                        <Text type="supporting" color="secondary" maxLines={1}>{hostOf(url)}</Text>
-                      </VStack>
-                      </HStack>
-                      <ChevronRight size={16} color="var(--color-text-secondary)" aria-hidden style={{ flex: "none" }} />
-                    </HStack>
-                  </ClickableCard>
-                ))}
+                {HOME_SITES.map((site) => <SiteCard key={site.url} {...site} />)}
               </Grid>
             </VStack>
           </Section>

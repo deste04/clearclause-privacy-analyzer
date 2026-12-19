@@ -204,7 +204,7 @@ export function Report() {
     return () => { stale = true; };
   }, [key, url, pasted]);
 
-  const name = siteBySlug(slug)?.[0] ?? (url ? hostOf(url) : pasted ? "Pasted text" : "Analysis");
+  const name = siteBySlug(slug)?.name ?? (url ? hostOf(url) : pasted ? "Pasted text" : "Analysis");
   useEffect(() => { document.title = `${name} privacy policy explained | ClearClause`; }, [name]);
   // An outcome for another address is an old one: still loading.
   const { result, error } = outcome?.key === key ? outcome : {};
