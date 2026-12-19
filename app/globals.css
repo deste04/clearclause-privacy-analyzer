@@ -57,10 +57,10 @@
   .kbd-hint, .site-search > .kbd-hint { display: none; }
 }
 
-/* The header stays on one row on phones, whatever the text size: same-page anchors go first, then Privacy (both are in
+/* The header stays on one row on phones, whatever the text size: the download (Chrome on computers only) and the same-page anchors go first, then Privacy (both are in
    the home footer), and nothing wraps. !important: the theme's own flex-wrap wins otherwise. */
-@media (max-width: 640px) {
-  .nav-anchor { display: none; }
+@media (max-width: 768px) {
+  .nav-anchor, .nav-download.nav-download { display: none; }
   .site-nav, .site-nav > div, .site-nav > div > div { flex-wrap: nowrap !important; }
 }
 @media (max-width: 480px) {
@@ -75,6 +75,11 @@
   z-index: 1000;
   transition: background-color 0.2s, backdrop-filter 0.2s;
 }
+
+/* Same 28px between what you see on the right as between the links on the left, and 16px from the edge as the logo.
+   The icon buttons bring 8px of their own padding on each side, a filled one does not. */
+.site-nav.site-nav > div:last-child { gap: 12px; }
+.nav-download.nav-download { margin-inline: 8px; }
 
 html[data-scrolled] {
   --nav-blur: blur(12px);
@@ -334,3 +339,52 @@ html[data-scrolled] .site-nav {
 }
 .score-explained { padding-block-start: var(--spacing-3); }
 .explanations { padding-block-start: var(--spacing-3); }
+/* Extension page. The window joins two real captures under a plain toolbar: the icon is pressed, then the panel opens, once. */
+.ext-hero { display: grid; justify-items: center; gap: var(--spacing-5); text-align: center; padding-block-start: var(--spacing-8); }
+.window { margin: 0; overflow: hidden; border: 1px solid var(--color-border); border-radius: 16px; background: var(--color-background-card); box-shadow: 0 32px 80px -32px rgb(0 0 0 / 0.5); }
+.window-bar { display: flex; align-items: center; gap: var(--spacing-3); padding: 10px 14px; border-block-end: 1px solid var(--color-border); }
+.window-address { flex: 1; padding: 6px 14px; border-radius: 99px; font-size: 0.8125rem; color: var(--color-text-secondary); background: color-mix(in srgb, var(--color-text-primary) 8%, transparent); }
+.window-icon { flex: none; display: block; border-radius: 7px; outline: 2px solid var(--color-text-primary); outline-offset: 2px; animation: icon-press 400ms 500ms ease-out backwards; }
+.window-body { position: relative; display: flex; aspect-ratio: 1300 / 760; overflow: hidden; background: #fff; }
+.window-body img { display: block; flex: none; height: 100%; width: auto; max-width: none; }
+.window-body img:last-child { position: absolute; inset-block: 0; inset-inline-end: 0; animation: panel-in 700ms 1000ms cubic-bezier(0.2, 0, 0, 1) backwards; }
+@keyframes icon-press { from { outline-color: transparent; transform: scale(0.8); } }
+@media (scripting: enabled) {
+  .window:not([data-playing]) :is(.window-icon, .window-body img:last-child) { animation-play-state: paused; }
+}
+/* A little past the edge, so its shadow on phones stays out too. */
+@keyframes panel-in { from { transform: translateX(120%); } }
+.install { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--spacing-5); }
+.install li { display: grid; grid-template-rows: 208px auto; overflow: hidden; border: 1px solid var(--color-border); border-radius: 16px; background: var(--color-background-card); }
+/* Lit from above, so what there is to click stands out from the text below. */
+.install-stage { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--spacing-5); overflow: hidden; padding-inline: var(--spacing-5); background: radial-gradient(ellipse 80% 100% at 50% 0, color-mix(in srgb, var(--color-text-primary) 9%, transparent), transparent); }
+.install-icon { display: block; border-radius: 16px; box-shadow: 0 12px 32px -8px rgb(0 0 0 / 0.5); }
+.install-text { display: flex; align-items: flex-start; gap: var(--spacing-4); padding: var(--spacing-5); }
+.copy-address { display: flex; align-items: center; justify-content: space-between; gap: var(--spacing-3); width: 100%; max-width: 320px; box-sizing: border-box; padding: 8px 8px 8px 18px; border: 1px solid var(--color-border); border-radius: var(--radius-container); background: var(--color-background-card); box-shadow: 0 12px 32px -12px rgb(0 0 0 / 0.4); }
+/* Chrome's page runs past the bottom of its box, as a detail of a larger window. */
+.sketch { --faint: color-mix(in srgb, var(--color-text-primary) 10%, transparent); align-self: center; box-sizing: border-box; width: 100%; max-width: 360px; height: 100%; margin-block: 36px -24px; display: grid; grid-template-rows: 26px 32px 1fr; gap: 16px; padding: 18px; border: 1px solid var(--color-border); border-radius: 14px; background: var(--color-background-card); box-shadow: 0 12px 32px -12px rgb(0 0 0 / 0.4); mask-image: linear-gradient(#000 55%, transparent 86%); font-size: 0.8125rem; font-weight: 600; }
+.sketch-row { display: flex; align-items: center; gap: 10px; white-space: nowrap; }
+.sketch-title { flex: 0 1 88px; height: 10px; margin-inline-end: auto; border-radius: 5px; background: var(--faint); }
+.sketch-switch { flex: none; width: 46px; height: 26px; border-radius: 13px; background: radial-gradient(circle at 33px 50%, var(--color-background-card) 9px, transparent 9.5px) var(--faint); }
+.sketch-button, .sketch-other { min-width: 104px; height: 32px; border-radius: 16px; background: var(--faint); }
+.sketch-other { min-width: 76px; }
+.sketch-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.sketch-cards > span { border-radius: 10px 10px 0 0; background: color-mix(in srgb, var(--color-text-primary) 5%, transparent); }
+.sketch[data-target="switch"] .sketch-switch { background-color: var(--color-text-primary); }
+.sketch[data-target="button"] .sketch-button { padding-inline: 16px; line-height: 32px; color: var(--color-background-card); background: var(--color-text-primary); }
+.sketch[data-target="switch"] .sketch-switch, .sketch[data-target="button"] .sketch-button { outline: 4px solid color-mix(in srgb, var(--color-text-primary) 18%, transparent); }
+#install { scroll-margin-block-start: 80px; }
+@media (max-width: 768px) {
+  .ext-hero { justify-items: start; text-align: start; padding-block-start: 0; }
+  .install { grid-template-columns: minmax(0, 1fr); }
+}
+/* On phones the panel opens over the policy, large enough to read, with a strip of the page still in sight. */
+@media (max-width: 560px) {
+  .window-body { aspect-ratio: 100 / 148; }
+  .window-body img:first-child { margin-inline-start: -15%; }
+  /* It crosses most of a small screen: slower, or it is over before it is noticed. */
+  .window-body img:last-child { animation-duration: 1100ms; animation-timing-function: cubic-bezier(0.4, 0, 0.1, 1); box-shadow: -16px 0 32px rgb(0 0 0 / 0.25); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .window-icon, .window-body img:last-child { animation: none; }
+}

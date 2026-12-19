@@ -18,6 +18,8 @@ Each analysis has its own address: `/analysis/netflix` for the sites on `/browse
 
 `extension/` analyzes the policy open in the current tab: one click reads the page and shows its report in Chrome's side panel, also where downloads are blocked. Load it from `chrome://extensions` (Developer mode, Load unpacked). To use another server, change the address in `panel.js` and `manifest.json`.
 
+The page `/extension` offers it as a zip: after committing a change to the extension, run `npm run extension` to update it.
+
 ## How it works
 
 1. `lib/fetchPolicy.ts` downloads the page and turns it into headings, paragraphs and list items. Private addresses are blocked. Sites that reserve text and data mining (robots.txt, `tdm-reservation`) are not read: paste the text instead.

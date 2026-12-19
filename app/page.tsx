@@ -133,6 +133,7 @@ export default function Home() {
                 <HStack gap={4} vAlign="center" wrap="wrap">
                   <Link href="/#how-it-works">How it works</Link>
                   <Link href="/#good-to-know">Good to know</Link>
+                  <Link href="/extension">Chrome extension</Link>
                   <Link href="/privacy">Privacy</Link>
                   <Link href="https://github.com/deste04/clearclause-privacy-analyzer#readme" isExternalLink>Technical details</Link>
                 </HStack>

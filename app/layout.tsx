@@ -5,10 +5,11 @@ import { NextLinks } from "./NextLinks";
 import { ScrollFlag } from "./ScrollFlag";
 import { GitHubButton } from "./GitHubButton";
 import { ShareButton } from "./ShareButton";
+import { Button } from "@astryxdesign/core/Button";
 import { Theme } from "@astryxdesign/core/theme";
 import { TopNav, TopNavHeading, TopNavItem } from "@astryxdesign/core/TopNav";
 import { themes, defaultThemeSlug } from "@/astryx-themes";
-import { Signature } from "lucide-react";
+import { Download, Signature } from "lucide-react";
 import { site } from "./sitemap";
 import "./globals.css";
 
@@ -59,7 +60,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
                 <TopNavItem label="Privacy" href="/privacy" className="nav-privacy" />
               </>
             }
-            endContent={<><GitHubButton /><ShareButton /></>}
+            endContent={<><GitHubButton /><ShareButton /><Button label="Download" tooltip="ClearClause for Chrome" variant="primary" icon={<Download size={16} aria-hidden />} href="/extension" className="nav-download" /></>}
           />
           {children}
           </NextLinks>

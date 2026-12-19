@@ -4,5 +4,5 @@ import type { MetadataRoute } from "next";
 export const site = process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : "http://localhost:3000";
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  return [{ url: site, priority: 1 }, { url: `${site}/browse`, priority: 0.8 }, { url: `${site}/privacy`, priority: 0.3 }];
+  return [{ url: site, priority: 1 }, { url: `${site}/browse`, priority: 0.8 }, { url: `${site}/extension`, priority: 0.6 }, { url: `${site}/privacy`, priority: 0.3 }];
 }
