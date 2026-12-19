@@ -8,9 +8,7 @@ import { VStack } from "@astryxdesign/core/VStack";
 import { Download } from "lucide-react";
 import icon from "@/extension/icon.png";
 import { CopyAddress } from "./CopyAddress";
-import { PlayWhenSeen } from "./PlayWhenSeen";
-import panel from "./panel.png";
-import policy from "./policy.png";
+import { Demo } from "./Demo";
 
 export const metadata: Metadata = {
   title: "Chrome extension",
@@ -77,16 +75,7 @@ export default function Extension() {
           <Button label="Download for Chrome" variant="primary" size="lg" icon={<Download size={18} aria-hidden />} href="/clearclause-extension.zip" {...DOWNLOAD} />
         </div>
 
-        <PlayWhenSeen>
-          <div className="window-bar" aria-hidden>
-            <span className="window-address">telegram.org/privacy</span>
-            <Image src={icon} alt="" width={26} height={26} className="window-icon" />
-          </div>
-          <div className="window-body">
-            <Image src={policy} alt="Telegram's privacy policy open in Chrome" sizes="(max-width: 560px) 620px, 900px" loading="eager" />
-            <Image src={panel} alt="The ClearClause panel next to it: 64 out of 100, with a score for each category" sizes="400px" loading="eager" />
-          </div>
-        </PlayWhenSeen>
+        <Demo />
 
         <section id="install">
           <VStack gap={6}>

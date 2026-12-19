@@ -339,21 +339,63 @@ html[data-scrolled] .site-nav {
 }
 .score-explained { padding-block-start: var(--spacing-3); }
 .explanations { padding-block-start: var(--spacing-3); }
-/* Extension page. The window joins two real captures under a plain toolbar: the icon is pressed, then the panel opens, once. */
+/* Extension page. The window acts out one click: pointer, icon, panel, score. Its times add up from --open, when the panel starts. */
 .ext-hero { display: grid; justify-items: center; gap: var(--spacing-5); text-align: center; padding-block-start: var(--spacing-8); }
-.window { margin: 0; overflow: hidden; border: 1px solid var(--color-border); border-radius: 16px; background: var(--color-background-card); box-shadow: 0 32px 80px -32px rgb(0 0 0 / 0.5); }
-.window-bar { display: flex; align-items: center; gap: var(--spacing-3); padding: 10px 14px; border-block-end: 1px solid var(--color-border); }
-.window-address { flex: 1; padding: 6px 14px; border-radius: 99px; font-size: 0.8125rem; color: var(--color-text-secondary); background: color-mix(in srgb, var(--color-text-primary) 8%, transparent); }
-.window-icon { flex: none; display: block; border-radius: 7px; outline: 2px solid var(--color-text-primary); outline-offset: 2px; animation: icon-press 400ms 500ms ease-out backwards; }
-.window-body { position: relative; display: flex; aspect-ratio: 1300 / 760; overflow: hidden; background: #fff; }
-.window-body img { display: block; flex: none; height: 100%; width: auto; max-width: none; }
-.window-body img:last-child { position: absolute; inset-block: 0; inset-inline-end: 0; animation: panel-in 700ms 1000ms cubic-bezier(0.2, 0, 0, 1) backwards; }
-@keyframes icon-press { from { outline-color: transparent; transform: scale(0.8); } }
-@media (scripting: enabled) {
-  .window:not([data-playing]) :is(.window-icon, .window-body img:last-child) { animation-play-state: paused; }
+.window { --open: 1300ms; --out: cubic-bezier(0.2, 0, 0, 1); position: relative; overflow: hidden; border: 1px solid var(--color-border); border-radius: 18px; background: var(--color-background-card); box-shadow: 0 40px 100px -40px rgb(0 0 0 / 0.55), inset 0 1px 0 rgb(255 255 255 / 0.06); }
+.window :where(p, ul, li) { margin: 0; padding: 0; list-style: none; font: inherit; color: inherit; }
+.window-bar { display: flex; align-items: center; gap: var(--spacing-4); padding: 12px 16px; border-block-end: 1px solid var(--color-border); }
+.window-address { flex: 1; display: flex; align-items: center; gap: 8px; padding: 7px 14px; border-radius: 99px; font-size: 0.8125rem; color: var(--color-text-secondary); background: color-mix(in srgb, var(--color-text-primary) 7%, transparent); }
+.window-icon { flex: none; display: block; border-radius: 8px; animation: icon-press 420ms calc(var(--open) - 220ms) ease-out backwards; }
+@keyframes icon-press { 35% { transform: scale(0.82); box-shadow: 0 0 0 0 color-mix(in srgb, var(--color-text-primary) 35%, transparent); } to { box-shadow: 0 0 0 14px transparent; } }
+.window-body { position: relative; height: 480px; overflow: hidden; }
+/* Centred on its own, then in the space the panel leaves, as Chrome does. A transition: an animation would start over when the window is resized past 860px. */
+.demo-page { position: relative; height: 100%; overflow: hidden; }
+.demo-page::after { content: ""; position: absolute; inset: 60% 0 0; background: linear-gradient(transparent, var(--color-background-card) 92%); }
+.demo-text { box-sizing: border-box; width: calc(100% - 372px); padding: 40px 48px 0; font-size: 0.9375rem; line-height: 1.65; color: var(--color-text-secondary); transition: transform 700ms var(--open) var(--out); }
+.window .demo-title { font-size: 1.5rem; font-weight: 600; line-height: 1.3; color: var(--color-text-primary); }
+.window .demo-heading { margin-block: 20px 4px; font-weight: 600; color: var(--color-text-primary); }
+.window .demo-text ul { margin-block-start: 8px; padding-inline-start: 20px; }
+.window .demo-text li { list-style: disc; }
+.demo-panel { position: absolute; inset-block: 0; inset-inline-end: 0; box-sizing: border-box; width: 372px; padding: 18px 24px; display: flex; flex-direction: column; border-inline-start: 1px solid var(--color-border); background: color-mix(in srgb, var(--color-text-primary) 4%, var(--color-background-card)); box-shadow: -24px 0 48px -24px rgb(0 0 0 / 0.35); animation: panel-in 700ms var(--open) var(--out) backwards; }
+/* A little past the edge, so its shadow stays out too. */
+@keyframes panel-in { from { transform: translateX(115%); } }
+.window .demo-brand { display: flex; align-items: center; gap: 8px; font-size: 0.9375rem; font-weight: 600; }
+.demo-total { display: flex; align-items: center; gap: 20px; margin-block: 18px 14px; }
+.demo-total .ring { width: 108px; height: 108px; }
+.demo-total .ring-value { animation-delay: calc(var(--open) + 450ms); }
+@property --number { syntax: "<integer>"; inherits: false; initial-value: 0; }
+.demo-number { font-size: 2.25rem; font-weight: 600; line-height: 1; font-variant-numeric: tabular-nums; counter-reset: score var(--number); animation: count-up 900ms calc(var(--open) + 450ms) var(--out) backwards; }
+.demo-number::after { content: counter(score); }
+@keyframes count-up { from { --number: 0; } }
+.window .demo-site { font-size: 0.875rem; color: var(--color-text-secondary); }
+.window .demo-verdict { font-size: 1.375rem; font-weight: 600; line-height: 1.25; }
+.demo-scores { display: grid; }
+.window .demo-scores li { display: grid; grid-template-columns: 16px minmax(0, 1fr) 88px 28px; align-items: center; gap: 12px; height: 38px; font-size: 0.875rem; animation: row-in 420ms calc(var(--open) + 500ms + var(--i) * 60ms) ease-out backwards; }
+.demo-scores .score-value { order: 1; }
+.demo-scores .bar > span { animation-delay: calc(var(--open) + 600ms + var(--i) * 60ms); }
+@keyframes row-in { from { opacity: 0; transform: translateY(8px); } }
+/* Comes up to the icon in a curve (across on the span, up on the arrow, each with its own pace), presses it and moves off: the still picture has no pointer. */
+.demo-pointer { position: absolute; inset-block-start: 26px; inset-inline-end: 7px; pointer-events: none; animation: pointer-across 2100ms both; }
+.demo-pointer svg { display: block; opacity: 0; transform-origin: 23% 12%; fill: #111; stroke: #fff; stroke-width: 1.6; stroke-linejoin: round; filter: drop-shadow(0 3px 6px rgb(0 0 0 / 0.4)); animation: pointer-up 2100ms both; }
+@keyframes pointer-across {
+  0% { transform: translateX(-320px); animation-timing-function: cubic-bezier(0.45, 0, 0.15, 1); }
+  48%, 72% { transform: none; animation-timing-function: ease-in-out; }
+  100% { transform: translateX(-36px); }
 }
-/* A little past the edge, so its shadow on phones stays out too. */
-@keyframes panel-in { from { transform: translateX(120%); } }
+@keyframes pointer-up {
+  0% { opacity: 0; transform: translateY(240px); animation-timing-function: cubic-bezier(0.2, 0, 0.2, 1); }
+  12% { opacity: 1; }
+  48% { transform: none; }
+  54% { transform: scale(0.8); animation-timing-function: cubic-bezier(0.3, 1.6, 0.6, 1); }
+  64%, 72% { opacity: 1; transform: none; animation-timing-function: ease-in-out; }
+  100% { opacity: 0; transform: translateY(44px); }
+}
+@media (scripting: enabled) and (min-width: 861px) {
+  .window:not([data-playing]) .demo-text { transform: translateX(186px); }
+}
+@media (scripting: enabled) {
+  .window:not([data-playing]), .window:not([data-playing]) * { animation-play-state: paused; }
+}
 .install { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--spacing-5); }
 .install li { display: grid; grid-template-rows: 208px auto; overflow: hidden; border: 1px solid var(--color-border); border-radius: 16px; background: var(--color-background-card); }
 /* Lit from above, so what there is to click stands out from the text below. */
@@ -378,13 +420,18 @@ html[data-scrolled] .site-nav {
   .ext-hero { justify-items: start; text-align: start; padding-block-start: 0; }
   .install { grid-template-columns: minmax(0, 1fr); }
 }
-/* On phones the panel opens over the policy, large enough to read, with a strip of the page still in sight. */
-@media (max-width: 560px) {
-  .window-body { aspect-ratio: 100 / 148; }
-  .window-body img:first-child { margin-inline-start: -15%; }
-  /* It crosses most of a small screen: slower, or it is over before it is noticed. */
-  .window-body img:last-child { animation-duration: 1100ms; animation-timing-function: cubic-bezier(0.4, 0, 0.1, 1); box-shadow: -16px 0 32px rgb(0 0 0 / 0.25); }
+/* On narrow windows the panel opens over the policy, large enough to read, with a strip of the page still in sight. */
+@media (max-width: 860px) {
+  .demo-text { width: 100%; padding: 28px 24px 0; }
+  .demo-panel { width: min(372px, 88%); padding: 18px 20px; animation-duration: 900ms; }
+  .window .demo-scores li { grid-template-columns: 16px minmax(0, 1fr) 56px 26px; }
+}
+@media (max-width: 400px) {
+  .demo-total { gap: 14px; }
+  .demo-total .ring { width: 92px; height: 92px; }
+  .window .demo-verdict { font-size: 1.1875rem; }
+  .window .demo-scores li { grid-template-columns: 16px minmax(0, 1fr) 40px 26px; gap: 10px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .window-icon, .window-body img:last-child { animation: none; }
+  .window * { animation: none !important; transition: none !important; }
 }

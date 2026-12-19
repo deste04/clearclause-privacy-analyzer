@@ -2,9 +2,9 @@
 
 import { useEffect, useRef } from "react";
 
-/** The frame of the demo. Its animation waits (see .window in globals.css) for the images to be ready and for a good part of it to be on screen. */
-export function PlayWhenSeen({ children }: { children: React.ReactNode }) {
-  const ref = useRef<HTMLElement>(null);
+/** The frame of the demo, one picture for screen readers. Its animation waits (see .window in globals.css) for a good part of it to be on screen. */
+export function PlayWhenSeen({ label, children }: { label: string; children: React.ReactNode }) {
+  const ref = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const el = ref.current!;
@@ -13,10 +13,9 @@ export function PlayWhenSeen({ children }: { children: React.ReactNode }) {
       el.dataset.playing = "";
       observer.disconnect();
     }, { threshold: 0.4 });
-    const ready = [...el.querySelectorAll("img")].map((img) => img.decode().catch(() => {}));
-    Promise.all(ready).then(() => observer.observe(el));
+    observer.observe(el);
     return () => observer.disconnect();
   }, []);
 
-  return <figure ref={ref} className="window">{children}</figure>;
+  return <div ref={ref} role="img" aria-label={label} className="window">{children}</div>;
 }
