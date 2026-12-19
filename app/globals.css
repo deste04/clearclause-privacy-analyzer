@@ -51,6 +51,11 @@
   }
 }
 
+/* The narrowest phones: Privacy stays in the home footer. */
+@media (max-width: 385px) {
+  .nav-privacy { display: none; }
+}
+
 /* Header stays on screen; it gets a tinted, blurred backdrop only once the page scrolls (see ScrollFlag).
    The blur goes through --nav-blur, applied inline in layout.tsx: the CSS build drops backdrop-filter here. */
 .site-nav {
@@ -182,6 +187,11 @@ html[data-scrolled] .site-nav {
 .original figcaption { margin-block-start: var(--spacing-2); font-size: 0.8125rem; }
 /* Anchors land below the sticky header. */
 .chapter { scroll-margin-block-start: 80px; }
+/* Long texts on a narrow column: more air between the lines than the theme's 1.43. */
+@media (max-width: 768px) {
+  .chapter { --text-body-leading: 1.65; }
+  .original figcaption { line-height: 1.5; }
+}
 /* Logos come in any shape and colour: a white tile keeps the dark ones readable on the dark theme. */
 .site-icon { flex: none; border-radius: 8px; background: #fff; padding: 3px; object-fit: contain; }
 
@@ -240,6 +250,11 @@ html[data-scrolled] .site-nav {
 }
 .score-row:hover { background: color-mix(in srgb, var(--color-text-primary) 7%, transparent); }
 .score-row:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+/* On phones the names keep one line and the bars take what is left; subgrid keeps the bars lined up. */
+@media (max-width: 480px) {
+  .scores { display: grid; grid-template-columns: 18px max-content minmax(0, 1fr) max-content; column-gap: var(--spacing-3); }
+  .score-row { grid-column: 1 / -1; grid-template-columns: subgrid; padding-inline: 0; }
+}
 .score-value { text-align: end; font-size: 0.875rem; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--tone, var(--color-text-secondary)); }
 .bar { height: 6px; border-radius: 3px; overflow: hidden; background: color-mix(in srgb, var(--color-text-primary) 12%, transparent); }
 .bar > span { display: block; height: 100%; border-radius: inherit; background: var(--fill); transform-origin: left; animation: bar-fill 700ms cubic-bezier(0.2, 0, 0, 1) both; }

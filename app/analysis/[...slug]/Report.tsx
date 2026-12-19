@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { startTransition, useEffect, useState } from "react";
+import { Fragment, startTransition, useEffect, useState } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
 import { Banner } from "@astryxdesign/core/Banner";
 import { Button } from "@astryxdesign/core/Button";
@@ -152,7 +152,7 @@ function Chapter({ section, url, isOpen, onOpenChange }: ChapterProps) {
             <HStack gap={3} vAlign="center"><Icon size={22} aria-hidden style={{ flex: "none" }} /><Heading level={2}>{title}</Heading></HStack>
             {score === undefined
               ? <Text type="supporting" color="secondary">Not rated</Text>
-              : <span className="pill pill-lg" data-tone={band(score * 10).tone}>{score.toLocaleString("en-US")} out of 10</span>}
+              : <span className="pill pill-lg" data-tone={band(score * 10).tone}>{score.toLocaleString("en-US")}/10</span>}
           </HStack>
           <Text textWrap="pretty">{items.length ? summary(section) : `${missing}. It may be missing, or we may not have recognized it.`}</Text>
           {items.length > 0 && (
@@ -247,7 +247,8 @@ export function Report() {
       <VStack gap={2} className="rise">
         <HStack gap={3} vAlign="center">
           {siteBySlug(slug) && <Image src={`/sites/${slug}.png`} alt="" width={40} height={40} className="site-icon" unoptimized />}
-          <Text as="h1" type="display-2" textWrap="balance">{name}</Text>
+          {/* A long domain breaks after its dots on phones. */}
+          <Text as="h1" type="display-2" textWrap="balance" style={{ minWidth: 0, overflowWrap: "anywhere" }}>{name.split(/(?<=\.)/).map((part, i) => <Fragment key={i}>{i > 0 && <wbr />}{part}</Fragment>)}</Text>
         </HStack>
         <HStack gap={3} vAlign="center" wrap="wrap">
           <Text color="secondary" hasTabularNumbers>{result.words.toLocaleString("en-US")} words read, {result.clauses} clauses</Text>

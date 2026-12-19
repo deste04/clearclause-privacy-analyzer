@@ -3,6 +3,7 @@ import { worldMap } from "./worldMap";
 import NextTopLoader from "nextjs-toploader";
 import { NextLinks } from "./NextLinks";
 import { ScrollFlag } from "./ScrollFlag";
+import { GitHubButton } from "./GitHubButton";
 import { ShareButton } from "./ShareButton";
 import { Theme } from "@astryxdesign/core/theme";
 import { TopNav, TopNavHeading, TopNavItem } from "@astryxdesign/core/TopNav";
@@ -54,10 +55,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
                 <TopNavItem label="Browse" href="/browse" />
                 <TopNavItem label="How it works" href="/#how-it-works" className="nav-anchor" />
                 <TopNavItem label="Limits" href="/#limits" className="nav-anchor" />
-                <TopNavItem label="Privacy" href="/privacy" />
+                <TopNavItem label="Privacy" href="/privacy" className="nav-privacy" />
               </>
             }
-            endContent={<ShareButton />}
+            endContent={<><GitHubButton /><ShareButton /></>}
           />
           {children}
           </NextLinks>
