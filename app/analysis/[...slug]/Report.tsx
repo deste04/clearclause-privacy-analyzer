@@ -225,7 +225,7 @@ export function Report() {
 
   if (!result) {
     return (
-      <Card elevation="med" padding={6} aria-live="polite">
+      <Card elevation="med" padding={6} aria-live="polite" className="result-card loading-card">
         <VStack gap={6}>
           <VStack gap={2}>
             <HStack gap={3} vAlign="center">

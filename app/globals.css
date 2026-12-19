@@ -44,15 +44,13 @@
   .kbd-hint { display: none; }
 }
 
-/* Same-page anchors drop on narrow phones so Share and GitHub fit on the nav row. */
-@media (max-width: 560px) {
-  .nav-anchor {
-    display: none;
-  }
+/* The header stays on one row on phones, whatever the text size: same-page anchors go first, then Privacy (both are in
+   the home footer), and nothing wraps. !important: the theme's own flex-wrap wins otherwise. */
+@media (max-width: 640px) {
+  .nav-anchor { display: none; }
+  .site-nav, .site-nav > div, .site-nav > div > div { flex-wrap: nowrap !important; }
 }
-
-/* The narrowest phones: Privacy stays in the home footer. */
-@media (max-width: 385px) {
+@media (max-width: 480px) {
   .nav-privacy { display: none; }
 }
 
@@ -149,6 +147,11 @@ html[data-scrolled] .site-nav {
   .result-actions button {
     flex: 1 1 100%;
   }
+}
+
+/* "Reading the policy" fits one line on phones, and stays tight if larger text wraps it. */
+@media (max-width: 480px) {
+  .loading-card { --text-display-3-size: 1.375rem; --text-display-3-leading: 1.2; }
 }
 
 /* On phones the hint wraps under the label: the gap stays between them side by side, not between the lines. */
