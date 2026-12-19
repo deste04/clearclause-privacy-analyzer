@@ -1,6 +1,6 @@
 "use client";
 
-import { startTransition, useEffect, useState, type CSSProperties } from "react";
+import { startTransition, useEffect, useLayoutEffect, useState, type CSSProperties } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@astryxdesign/core/Button";
 import { Collapsible } from "@astryxdesign/core/Collapsible";
@@ -42,6 +42,12 @@ export function LinkForm() {
     if (!urlOk) return focusInput();
     router.push(analysisPath(url.trim()));
   }
+
+  // Next keeps the state of pages left behind: coming back home, the fields start empty. Closing the paste box drops its text.
+  useLayoutEffect(() => () => {
+    setUrl("");
+    setPasteOpen(false);
+  }, []);
 
   // F focuses the link field. Skipped while typing or with modifiers.
   useEffect(() => {
