@@ -18,27 +18,27 @@
 
 Every practice adds or takes away a fixed number of points, shown next to each explanation, and every explanation links to the sentence it comes from.
 
-| | Question | For example |
-|---|---|---|
-| 🗄️ | **What does it collect?** | contact details, location, device data, what you do |
-| 🎯 | **Why does it use it?** | running the service, ads, personalization |
-| 🔗 | **Who gets it?** | advertisers, analytics services, authorities |
-| ⏳ | **How long does it keep it?** | and whether it gives a deadline at all |
-| 🔒 | **How does it protect it?** | encryption, access limits |
-| 🙋 | **What can you ask for?** | a copy, a correction, deletion |
-| 📣 | **Does it profile you?** | targeted ads, tracking on other sites |
+| Question | For example |
+|---|---|
+| **What does it collect?** | contact details, location, device data, what you do |
+| **Why does it use it?** | running the service, ads, personalization |
+| **Who gets it?** | advertisers, analytics services, authorities |
+| **How long does it keep it?** | and whether it gives a deadline at all |
+| **How does it protect it?** | encryption, access limits |
+| **What can you ask for?** | a copy, a correction, deletion |
+| **Does it profile you?** | targeted ads, tracking on other sites |
 
 ## Three ways to use it
 
-| 🔗 **Paste a link** | 📋 **Paste the text** | 🧩 **Use the extension** |
+| **Paste a link** | **Paste the text** | **Use the extension** |
 |---|---|---|
 | Any privacy policy in English, on the [home page](https://clearclause-app.vercel.app/). | For sites that block automatic reading, such as Facebook, Amazon and TikTok. | One click on the policy open in the current tab, in [Chrome](https://clearclause-app.vercel.app/extension). |
 
 ## Good to know
 
-- 🙈 **Nothing about you is saved.** No accounts, no cookies, no analytics, the texts you paste are not stored, and the report of a link stays in the server's cache for a day at most. See the [privacy page](https://clearclause-app.vercel.app/privacy).
-- ⚖️ **It reads, it doesn't judge.** It reports what a policy says, not what the company actually does or whether it follows the law, and it is not legal advice.
-- 🔍 **It can miss things**, so open the original clause when it matters to you. For now it only reads English.
+- **Nothing about you is saved.** No accounts, no cookies, no analytics, the texts you paste are not stored, and the report of a link stays in the server's cache for a day at most. See the [privacy page](https://clearclause-app.vercel.app/privacy).
+- **It reads, it doesn't judge.** It reports what a policy says, not what the company actually does or whether it follows the law, and it is not legal advice.
+- **It can miss things**, so open the original clause when it matters to you. For now it only reads English.
 
 ---
 
