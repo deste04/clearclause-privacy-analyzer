@@ -16,17 +16,33 @@ function subject() {
   };
 }
 
+// Inside the extension's side panel the site is a frame of another origin, where Chrome refuses the share sheet and the
+// clipboard API unless the panel allows them, and older installs don't.
+// ponytail: execCommand is deprecated but is the one copy that works in such a frame; drop it once old installs are gone.
+async function copy(text: string) {
+  try {
+    await navigator.clipboard.writeText(text);
+  } catch {
+    const area = document.createElement("textarea");
+    area.value = text;
+    document.body.append(area);
+    area.select();
+    document.execCommand("copy");
+    area.remove();
+  }
+}
+
 // Native share sheet where available (mobile), otherwise copy the link.
 export function ShareButton() {
   const [copied, setCopied] = useState(false);
 
   async function share() {
     const { url, text } = subject();
-    if (navigator.share) {
+    if (navigator.share && window.self === window.top) {
       await navigator.share({ title: "ClearClause", text, url }).catch(() => {});
       return;
     }
-    await navigator.clipboard.writeText(url);
+    await copy(url);
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
   }

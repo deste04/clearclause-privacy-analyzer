@@ -27,6 +27,7 @@ async function show() {
   }
   const frame = document.createElement("iframe");
   frame.title = "ClearClause report";
+  frame.allow = "clipboard-write; web-share";
   frame.name = html;
   frame.src = `${SITE}/analysis/text-${params.get("time")}?site=${encodeURIComponent(site)}`;
   document.body.append(frame);
