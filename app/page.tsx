@@ -37,10 +37,10 @@ export default function Home() {
   return (
     <Center axis="horizontal" padding={6}>
       <VStack gap={10} width="100%" maxWidth={1040}>
-        <VStack gap={6} hAlign="center" paddingBlockStart={10}>
+        <VStack gap={6} hAlign="center" className="hero">
           <VStack gap={3} hAlign="center" maxWidth={720} className="rise" style={{ "--i": 0 } as CSSProperties}>
             <Text as="h1" type="display-1" justify="center" textWrap="balance">You clicked “I agree”, here’s what you agreed to</Text>
-            <Text color="secondary" justify="center" textWrap="balance">
+            <Text color="secondary" justify="center" textWrap="pretty">
               Paste a privacy policy link and see in plain words what the site collects, who gets it and for how long.
             </Text>
           </VStack>

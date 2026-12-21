@@ -520,9 +520,9 @@ export const inkTheme = {
         },
         "value": {
           "tokens": {
-            "--text-display-1-size": "var(--font-size-3xl)",
-            "--text-display-2-size": "var(--font-size-3xl)",
-            "--text-display-3-size": "var(--font-size-2xl)"
+            "--text-display-1-size": "var(--font-size-2xl)",
+            "--text-display-2-size": "var(--font-size-2xl)",
+            "--text-display-3-size": "var(--font-size-xl)"
           }
         }
       }
