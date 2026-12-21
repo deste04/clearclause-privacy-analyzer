@@ -39,9 +39,9 @@ export default function Home() {
       <VStack gap={10} width="100%" maxWidth={1040}>
         <VStack gap={6} hAlign="center" paddingBlockStart={10}>
           <VStack gap={3} hAlign="center" maxWidth={720} className="rise" style={{ "--i": 0 } as CSSProperties}>
-            <Text as="h1" type="display-1" justify="center" textWrap="balance">What does a site do with your data?</Text>
+            <Text as="h1" type="display-1" justify="center" textWrap="balance">You clicked “I agree”, here’s what you agreed to</Text>
             <Text color="secondary" justify="center" textWrap="balance">
-              Paste a privacy policy link and we explain it in plain words, with a score and the original clauses next to it.
+              Paste the link to any privacy policy and see in plain words what the site collects, who gets it and for how long, with a score and the original clause next to each point.
             </Text>
           </VStack>
           <div className="rise" style={{ "--i": 1, width: "100%", maxWidth: 640 } as CSSProperties}><LinkForm /></div>
@@ -50,7 +50,7 @@ export default function Home() {
         <div className="rise" style={{ "--i": 2 } as CSSProperties}>
           <Section id="sites" variant="transparent" padding={0}>
             <VStack gap={4}>
-              <Heading level={2} type="display-3" justify="center">Policies of well known sites</Heading>
+              <Heading level={2} type="display-3" justify="center">What big sites do with your data</Heading>
               <Grid columns={{ minWidth: 220, max: 4 }} gap={3}>
                 {HOME_SITES.map((site) => <SiteCard key={site.url} {...site} />)}
               </Grid>
@@ -81,7 +81,7 @@ export default function Home() {
 
           <Section id="what-you-find" variant="transparent" padding={0}>
             <VStack gap={5}>
-              <Heading level={2} type="display-3" justify="center">What you find out</Heading>
+              <Heading level={2} type="display-3" justify="center">Seven questions every policy should answer</Heading>
               <Card padding={6} className="result-card">
                 <div className="findings">
                   <ul className="questions">
