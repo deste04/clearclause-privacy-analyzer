@@ -24,7 +24,7 @@ export function SiteList() {
 
   return (
     <VStack gap={4}>
-      <div className="site-search">
+      <div className="site-search" style={{ width: "100%", maxWidth: 640, marginInline: "auto" }}>
         <TextInput
           id="site-search-input"
           label="Search sites"
@@ -42,8 +42,8 @@ export function SiteList() {
         />
         {!query && <span className="kbd-hint" aria-hidden><Kbd keys="f" /></span>}
       </div>
-      <HStack vAlign="center" gap={4} style={{ minHeight: 24 }}>
-        <Text type="supporting" color="secondary" role="status">{found.length} {found.length === 1 ? "site" : "sites"}</Text>
+      <HStack vAlign="center" hAlign="center" gap={4} style={{ minHeight: 24 }}>
+        <Text type="supporting" color="secondary" role="status">{query.trim() && `${found.length} ${found.length === 1 ? "site" : "sites"}`}</Text>
         {first && (
           <span className="kbd-hint">
             <Text type="supporting" color="secondary"><Kbd keys="enter" /> opens {first.name}</Text>

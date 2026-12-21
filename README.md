@@ -1,8 +1,42 @@
 # ClearClause
 
-Paste a privacy policy link and see what the site does with your data: what it collects, why, who gets it, for how long, how it is protected, what you can ask for and whether it profiles you. Every explanation sits next to the original clause it comes from, and every practice adds or takes fixed points from a score.
+**You clicked “I agree”, here’s what you agreed to.**
 
-It reports what a site declares. It does not judge GDPR compliance and is not legal advice.
+ClearClause reads a privacy policy for you and explains in plain words what the site does with your data, with a score from 0 to 100 and the original clause next to each point, so you can always check it yourself.
+
+**[Try it at clearclause-app.vercel.app](https://clearclause-app.vercel.app/)** or open one of the [81 policies already read](https://clearclause-app.vercel.app/browse).
+
+## What you find out
+
+For each policy ClearClause answers seven questions:
+
+- **What it collects**, such as contact details, location, device data or what you do on the service
+- **Why it uses it**, from running the service to personalization
+- **Who gets it**, such as advertisers, analytics services, group companies or authorities
+- **How long it keeps it**, and whether the policy gives a deadline at all
+- **How it protects it**
+- **What you can ask for**, such as a copy, a correction or deletion
+- **Whether it profiles you**, with targeted ads or tracking on other sites
+
+Every practice adds or takes away a fixed number of points, shown next to each explanation, and what the policy doesn't mention is marked as not found.
+
+## How to use it
+
+- **Paste a link** to any privacy policy in English on the [home page](https://clearclause-app.vercel.app/).
+- **Paste the text** when a site doesn't allow automatic reading, as Facebook, Amazon and TikTok do.
+- **Use the [Chrome extension](https://clearclause-app.vercel.app/extension)** to analyze the policy open in the current tab with one click.
+
+## Your privacy
+
+There are no accounts, no cookies and no analytics. The texts you paste are not stored, and the report of a link stays in the server's cache for a day at most, without anything about you. Details are on the [privacy page](https://clearclause-app.vercel.app/privacy).
+
+## Limits
+
+ClearClause reports what a policy says, not what the company actually does, and it doesn't judge whether the policy follows the law. It is an automated reading that can miss things or be wrong, so open the original clause when it matters to you, and it is not legal advice. For now it only reads policies in English.
+
+---
+
+The rest of this page is for developers.
 
 ## Run it
 

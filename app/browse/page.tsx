@@ -14,10 +14,10 @@ export const metadata: Metadata = {
 export default function Browse() {
   return (
     <Center axis="horizontal" padding={6}>
-      <VStack gap={6} width="100%" maxWidth={1040}>
-        <VStack gap={2}>
-          <Text as="h1" type="display-2">Browse privacy policies</Text>
-          <Text color="secondary" textWrap="pretty">Pick a site to see its policy scored and explained in plain words.</Text>
+      <VStack gap={8} width="100%" maxWidth={1040}>
+        <VStack gap={3} hAlign="center" paddingBlockStart={10}>
+          <Text as="h1" type="display-1" justify="center" textWrap="balance">{SITES.length} privacy policies, already read for you</Text>
+          <Text color="secondary" justify="center" textWrap="balance">Pick a site to see what it collects, who gets it and how it scores, with the original clause next to each point.</Text>
         </VStack>
         <SiteList />
       </VStack>
