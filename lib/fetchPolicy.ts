@@ -77,6 +77,19 @@ export type Block = { kind: "heading" | "item" | "text"; text: string };
 const SKIP = /^(script|style|noscript|template|svg|button|select|form|iframe|nav|header|footer|aside)$/i;
 const BLOCK = /^(p|div|section|article|main|ul|ol|li|dl|dt|dd|table|thead|tbody|tr|td|th|h[1-6]|blockquote|pre|br|hr|details|summary|figure|address|body)$/i;
 
+// Page controls that are not part of the text.
+const JUNK = /^(back to top|print|skip to (main )?content)$/i;
+const NUMBERED = /^(\d{1,2}(\.\d+)*\.?|[IVXL]+\.|[A-Z]\.)\s+\S/;
+
+/** A paragraph used as a title: short, without final punctuation, and numbered ("IV. Your rights") or all in bold. */
+function looksLikeHeading(el: Element) {
+  const text = (el.textContent ?? "").replace(/\s+/g, " ").trim();
+  if (!text || text.split(" ").length > 12 || /[.;:,]$/.test(text)) return false;
+  if (NUMBERED.test(text)) return true;
+  const bold = [...el.querySelectorAll("b, strong")].filter((b) => !b.parentElement?.closest("b, strong")).map((b) => b.textContent).join("");
+  return bold.replace(/\s+/g, "") === text.replace(/\s+/g, "");
+}
+
 /** The page as headings, list items and paragraphs, in reading order. */
 export function toBlocks(root: Node): Block[] {
   const out: Block[] = [];
@@ -84,7 +97,7 @@ export function toBlocks(root: Node): Block[] {
   function flush(kind: Block["kind"]) {
     const text = buffer.replace(/\s+/g, " ").trim();
     buffer = "";
-    if (text) out.push({ kind, text });
+    if (text && !JUNK.test(text)) out.push({ kind, text });
   }
   function walk(node: Node, kind: Block["kind"]) {
     for (const child of node.childNodes) {
@@ -93,7 +106,8 @@ export function toBlocks(root: Node): Block[] {
       const name = child.nodeName.toLowerCase();
       if (!BLOCK.test(name)) { walk(child, kind); continue; }
       flush(kind);
-      const own = /^(h[1-6]|summary)$/.test(name) ? "heading" : name === "li" ? "item" : kind;
+      const own = /^(h[1-6]|summary)$/.test(name) || (kind === "text" && /^(p|div)$/.test(name) && looksLikeHeading(child as Element))
+        ? "heading" : name === "li" ? "item" : kind;
       walk(child, own);
       flush(own);
     }
@@ -114,6 +128,7 @@ export function textToBlocks(text: string): Block[] {
 }
 
 const length = (blocks: Block[]) => blocks.reduce((n, b) => n + b.text.length, 0);
+const headings = (blocks: Block[]) => blocks.filter((b) => b.kind === "heading").length;
 
 /** The title and the blocks of a page's HTML, downloaded here or sent by the Chrome extension. */
 export function readHtml(raw: string): { title: string; blocks: Block[] } {
@@ -121,10 +136,12 @@ export function readHtml(raw: string): { title: string; blocks: Block[] } {
   const { document } = parseHTML(html);
   const title = (document.querySelector("title")?.textContent ?? "").replace(/\s+/g, " ").trim();
   const page = document.body ? toBlocks(document.querySelector("main") ?? document.body) : [];
-  // Readability drops banners and menus, but on long policies it also drops whole sections (Google's on retention): then the full page is used.
+  // Readability drops banners and menus, but on long policies it also drops whole sections (Google's on retention)
+  // or every section title (OpenAI's): then the full page is used.
   const content = new Readability(document).parse()?.content;
   const article = content ? toBlocks(parseHTML(`<html><body>${content}</body></html>`).document.body) : [];
-  return { title, blocks: length(article) > length(page) * 0.9 ? article : page };
+  const keeps = length(article) > length(page) * 0.9 && headings(article) >= headings(page) / 2 - 1;
+  return { title, blocks: keeps ? article : page };
 }
 
 /** Downloads a privacy policy and returns its title and its blocks. Pages that reserve text and data mining are refused. */
