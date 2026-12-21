@@ -12,6 +12,12 @@
 
 <p align="center"><a href="https://clearclause-app.vercel.app/"><img src="https://clearclause-app.vercel.app/opengraph-image" alt="ClearClause: you clicked I agree, here’s what you agreed to" width="900"></a></p>
 
+## See it in 30 seconds
+
+<p align="center"><a href="public/demo.mp4"><img src="docs/demo.jpg" alt="Demo video: searching for Spotify, opening its report with a score of 58 out of 100 and reading the clauses behind a category. Click to play." width="900"></a></p>
+
+Search a site, open its report and read the clauses behind each score. Click the picture to play the video.
+
 ## A score you can check
 
 <p align="center"><a href="https://clearclause-app.vercel.app/analysis/yahoo"><img src="docs/report.png" alt="Yahoo's privacy policy scored 38 out of 100, with a bar for each of the seven categories" width="900"></a></p>
