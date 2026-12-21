@@ -1,8 +1,6 @@
-/* eslint-disable @next/next/no-img-element -- drawn into a PNG, next/image doesn't apply */
 import { analyze } from "@/lib/analyze";
 import { fetchPolicy } from "@/lib/fetchPolicy";
 import { band, totalScore } from "@/lib/score";
-import { iconOf } from "@/lib/logo";
 import { siteBySlug } from "@/lib/sites";
 import { ogFrame } from "../../ogFrame";
 
@@ -25,8 +23,8 @@ export async function GET(_: Request, { params }: RouteContext<"/og/[name]">) {
   const site = siteBySlug(name);
   if (!site && !/^[a-z0-9-]+(\.[a-z0-9-]+)+$/i.test(name)) return new Response("Not found", { status: 404 });
 
-  const [score, icon] = site ? await Promise.all([scoreOf(site.url), iconOf(site.url)]) : [];
-  const logo = icon && `data:${icon.type};base64,${Buffer.from(icon.bytes).toString("base64")}`;
+  // No logo: Brandfetch's Logo API only serves browsers.
+  const score = site && (await scoreOf(site.url));
   const title = site?.name ?? name.replace(/^www\./, "");
   const verdict = score === undefined ? undefined : band(score);
   // Without its score a listed site is asked again after a minute.
@@ -36,7 +34,6 @@ export async function GET(_: Request, { params }: RouteContext<"/og/[name]">) {
     <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-end", gap: 60 }}>
       <div style={{ display: "flex", flexDirection: "column", gap: 20, flex: 1 }}>
         <div style={{ display: "flex", alignItems: "center", gap: 28 }}>
-          {logo && <img src={logo} width={96} height={96} style={{ borderRadius: 20, background: "#fff", padding: 8, objectFit: "contain" }} alt="" />}
           <div style={{ fontSize: title.length > 24 ? 48 : 80, fontWeight: 700, lineHeight: 1.1, wordBreak: "break-all" }}>{title.length > 60 ? `${title.slice(0, 59)}…` : title}</div>
         </div>
         {verdict && <div style={{ fontSize: 44, color: COLORS[verdict.tone] }}>{verdict.label}</div>}

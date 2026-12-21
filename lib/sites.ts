@@ -34,9 +34,10 @@ export function nameOfSlug(slug: string) {
 
 export const hostOf = (url: string) => (URL.canParse(url) ? new URL(url).hostname.replace(/^www\./, "") : url);
 
-/** The domain Brandfetch knows a site by: policies.google.com → google.com. */
+/** The site's icon from Brandfetch's Logo API, by its domain: policies.google.com → google.com. Only browsers may load it. */
 // ponytail: last two labels of the host, wrong for hosts like example.co.uk; add a domain to sites.json if one appears.
-export const domainOf = (url: string) => hostOf(url).split(".").slice(-2).join(".");
+export const logoOf = (url: string) =>
+  `https://cdn.brandfetch.io/${hostOf(url).split(".").slice(-2).join(".")}/w/128/h/128/type/icon?c=${process.env.NEXT_PUBLIC_BRANDFETCH_CLIENT_ID}`;
 
 const SORTED = [...SITES].sort((a, b) => a.name.localeCompare(b.name, "en"));
 const plain = (text: string) => text.toLowerCase().replace(/^https?:\/\/(www\.)?|[^a-z0-9]/g, "");

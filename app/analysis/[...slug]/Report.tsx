@@ -15,7 +15,7 @@ import { VStack } from "@astryxdesign/core/VStack";
 import { RotateCcw, SquareArrowOutUpRight } from "lucide-react";
 import { Scan } from "loading-dev";
 import type { Analysis, Item, Quote, Section } from "@/lib/analyze";
-import { hostOf, nameOfSlug, siteBySlug, urlOfSlug } from "@/lib/sites";
+import { hostOf, logoOf, nameOfSlug, siteBySlug, urlOfSlug } from "@/lib/sites";
 import { band, pointsOf, scoreExplained, sectionScore, totalScore } from "@/lib/score";
 import { CATEGORIES, CATEGORY_TEXT, notFound, type Category } from "@/lib/topics";
 import { ICONS } from "../../categoryIcons";
@@ -265,7 +265,7 @@ export function Report() {
     <>
       <VStack gap={2} className="rise">
         <HStack gap={3} vAlign="center">
-          {siteBySlug(slug) && <Image src={`/logo/${slug}`} alt="" width={40} height={40} className="site-icon" unoptimized />}
+          {siteBySlug(slug) && <Image src={logoOf(urlOfSlug(slug))} alt="" width={40} height={40} className="site-icon" unoptimized />}
           {/* A long domain breaks after its dots on phones. */}
           <Text as="h1" type="display-2" textWrap="balance" style={{ minWidth: 0, overflowWrap: "anywhere" }}>{name.split(/(?<=\.)/).map((part, i) => <Fragment key={i}>{i > 0 && <wbr />}{part}</Fragment>)}</Text>
         </HStack>
