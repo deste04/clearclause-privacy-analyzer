@@ -37,10 +37,10 @@ export function Demo() {
         <div className="demo-panel">
           <p className="demo-brand"><Signature size={18} />ClearClause</p>
           <div className="demo-total" data-tone={tone}>
-            <div className="ring">
+            <div className="ring" style={{ "--v": TOTAL } as CSSProperties}>
               <svg viewBox="0 0 120 120">
-                <circle cx="60" cy="60" r="52" className="ring-track" />
-                <circle cx="60" cy="60" r="52" pathLength={100} strokeDasharray={`${TOTAL} 100`} className="ring-value" />
+                <circle cx="60" cy="60" r="52" pathLength={100} className="ring-track" />
+                <circle cx="60" cy="60" r="52" pathLength={100} className="ring-value" />
               </svg>
               <div className="ring-label"><span className="demo-number" style={{ "--number": TOTAL } as CSSProperties} /></div>
             </div>

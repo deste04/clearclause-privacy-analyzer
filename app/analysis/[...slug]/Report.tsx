@@ -113,11 +113,11 @@ function Explained({ item, category, url }: { item: Item; category: Category; ur
 /** The total as a ring that fills up; the number in the middle says the same, so the drawing is hidden from screen readers. */
 function Ring({ value, tone }: { value: number; tone: string }) {
   return (
-    <div className="ring" data-tone={tone}>
+    <div className="ring" data-tone={tone} style={{ "--v": value } as CSSProperties}>
       <svg viewBox="0 0 120 120" aria-hidden>
-        <circle cx="60" cy="60" r="52" className="ring-track" />
-        {/* pathLength makes the circle 100 long, so the score is the dash. */}
-        <circle cx="60" cy="60" r="52" pathLength={100} strokeDasharray={`${value} 100`} className="ring-value" />
+        {/* pathLength makes the circle 100 long, so the score is the dash; the CSS draws both arcs from --v. */}
+        <circle cx="60" cy="60" r="52" pathLength={100} className="ring-track" />
+        <circle cx="60" cy="60" r="52" pathLength={100} className="ring-value" />
       </svg>
       <div className="ring-label">
         <Text type="display-1" weight="semibold" display="block" hasTabularNumbers color="inherit"><CountUp value={value} /></Text>
@@ -130,10 +130,10 @@ function Ring({ value, tone }: { value: number; tone: string }) {
 /** The same ring while the policy is being read: an arc goes round, with no number, since we don't know how far along it is. */
 function ReadingRing() {
   return (
-    <div className="ring is-reading" aria-hidden>
+    <div className="ring is-reading" aria-hidden style={{ "--v": 22 } as CSSProperties}>
       <svg viewBox="0 0 120 120">
-        <circle cx="60" cy="60" r="52" className="ring-track" />
-        <circle cx="60" cy="60" r="52" pathLength={100} strokeDasharray="22 100" className="ring-value" />
+        <circle cx="60" cy="60" r="52" pathLength={100} className="ring-track" />
+        <circle cx="60" cy="60" r="52" pathLength={100} className="ring-value" />
       </svg>
       <div className="ring-label"><Scan size={44} /></div>
     </div>
