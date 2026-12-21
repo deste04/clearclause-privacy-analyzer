@@ -14,7 +14,7 @@
 
 ## A score you can check
 
-<p align="center"><a href="https://clearclause-app.vercel.app/analysis/yahoo"><img src="docs/report.png" alt="Yahoo's privacy policy scored 36 out of 100, with a bar for each of the seven categories" width="900"></a></p>
+<p align="center"><a href="https://clearclause-app.vercel.app/analysis/yahoo"><img src="docs/report.png" alt="Yahoo's privacy policy scored 38 out of 100, with a bar for each of the seven categories" width="900"></a></p>
 
 Every practice adds or takes away a fixed number of points, shown next to each explanation, and every explanation links to the sentence it comes from.
 
