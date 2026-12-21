@@ -265,7 +265,7 @@ export function Report() {
     <>
       <VStack gap={2} className="rise">
         <HStack gap={3} vAlign="center">
-          {siteBySlug(slug) && <Image src={`/sites/${slug}.png`} alt="" width={40} height={40} className="site-icon" unoptimized />}
+          {siteBySlug(slug) && <Image src={`/logo/${slug}`} alt="" width={40} height={40} className="site-icon" unoptimized />}
           {/* A long domain breaks after its dots on phones. */}
           <Text as="h1" type="display-2" textWrap="balance" style={{ minWidth: 0, overflowWrap: "anywhere" }}>{name.split(/(?<=\.)/).map((part, i) => <Fragment key={i}>{i > 0 && <wbr />}{part}</Fragment>)}</Text>
         </HStack>

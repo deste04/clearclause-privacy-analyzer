@@ -4,7 +4,6 @@ import sites from "./sites.json";
 // readable without JavaScript and open to automated reading. Facebook, Instagram, WhatsApp, TikTok, Amazon, X, LinkedIn
 // and Reddit reserve or hide theirs; PayPal, Booking and The Guardian answer once, then block.
 // Adobe, Epic Games, Intel, Sony, Tripadvisor and Zalando refuse the production server, and 23andMe reserves its US texts: try a new site online, not only here.
-// A new site also needs its icon in public/sites/<slug>.png.
 export type Site = { name: string; url: string };
 export const SITES: Site[] = sites;
 export const HOME_SITES = SITES.slice(0, 12);
@@ -34,6 +33,10 @@ export function nameOfSlug(slug: string) {
 }
 
 export const hostOf = (url: string) => (URL.canParse(url) ? new URL(url).hostname.replace(/^www\./, "") : url);
+
+/** The domain Brandfetch knows a site by: policies.google.com → google.com. */
+// ponytail: last two labels of the host, wrong for hosts like example.co.uk; add a domain to sites.json if one appears.
+export const domainOf = (url: string) => hostOf(url).split(".").slice(-2).join(".");
 
 const SORTED = [...SITES].sort((a, b) => a.name.localeCompare(b.name, "en"));
 const plain = (text: string) => text.toLowerCase().replace(/^https?:\/\/(www\.)?|[^a-z0-9]/g, "");

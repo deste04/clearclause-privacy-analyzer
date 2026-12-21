@@ -1,7 +1,7 @@
 // Run: npx tsx lib/analyze.check.ts
 import assert from "node:assert";
 import { execFileSync } from "node:child_process";
-import { existsSync, readFileSync, readdirSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 import { parseHTML } from "linkedom";
 import { analyze, denied, isEnglish, isPolicy, sentences, toClauses } from "./analyze";
 import { readHtml, robotsReserves as r, textToBlocks, toBlocks } from "./fetchPolicy";
@@ -58,7 +58,6 @@ assert.equal(searchSites("?!").length, 0);
 for (const q of ["netf", "STACKOVERFLOW", "stack over", "https://www.netflix.com"]) assert.match(searchSites(q)[0]?.name ?? "", /^(Netflix|Stack Overflow)$/, q);
 for (const { name, url } of SITES) {
   assert.equal(urlOfSlug(slugOf(name)), url, `${name}: slug not unique`);
-  assert(existsSync(`public/sites/${slugOf(name)}.png`), `${name}: icon missing`);
 }
 
 assert.deepEqual(notFound("security", ["access", "measures"]), [{ id: "encryption", name: "encryption", title: "Encryption" }, { id: "login", name: "account protection", title: "Account protection" }]);
