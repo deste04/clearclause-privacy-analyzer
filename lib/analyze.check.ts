@@ -25,6 +25,9 @@ assert.deepEqual(readHtml(`<html><head><title>My  policy</title></head><body><sc
 assert.deepEqual(toBlocks(parseHTML(`<html><body><p>IV. Your rights</p><p><strong>Data we keep</strong></p><p>We keep <b>some</b> data</p><p>1. You agree to these terms.</p><div><a>Back to top</a></div></body></html>`).document.body), [
   { kind: "heading", text: "IV. Your rights" }, { kind: "heading", text: "Data we keep" }, { kind: "text", text: "We keep some data" }, { kind: "text", text: "1. You agree to these terms." },
 ]);
+assert.deepEqual(toBlocks(parseHTML(`<html><body><ol><li><strong>Your rights</strong><ol><li>You can ask.</li></ol></li><li><b>Note:</b> we keep it</li></ol></body></html>`).document.body), [
+  { kind: "heading", text: "Your rights" }, { kind: "item", text: "You can ask." }, { kind: "item", text: "Note: we keep it" },
+]);
 assert.deepEqual(sentences("We share data, e.g. Your name. We use U.S. Servers. Done."), ["We share data, e.g. Your name.", "We use U.S. Servers.", "Done."]);
 const [list] = toClauses(textToBlocks("Data\nWe collect the following:\n- your name\n- your email"));
 assert.deepEqual([list.section, list.units], ["Data", ["We collect the following:", "your name", "your email"]]);

@@ -90,6 +90,13 @@ function looksLikeHeading(el: Element) {
   return bold.replace(/\s+/g, "") === text.replace(/\s+/g, "");
 }
 
+/** A list item that opens with its title in bold, then a nested list: an outline such as "<li><b>Your rights</b><ol>…" (Yahoo). */
+function leadsWithTitle(node: Node, text: string) {
+  const first = (node as Element).firstElementChild;
+  return node.nodeName === "LI" && !!first && /^(b|strong)$/i.test(first.nodeName) && text.split(" ").length <= 12 && !/[.;:,]$/.test(text)
+    && (first.textContent ?? "").replace(/\s+/g, " ").trim() === text;
+}
+
 /** The page as headings, list items and paragraphs, in reading order. */
 export function toBlocks(root: Node): Block[] {
   const out: Block[] = [];
@@ -105,7 +112,7 @@ export function toBlocks(root: Node): Block[] {
       if (child.nodeType !== 1 || SKIP.test(child.nodeName)) continue;
       const name = child.nodeName.toLowerCase();
       if (!BLOCK.test(name)) { walk(child, kind); continue; }
-      flush(kind);
+      flush(kind === "item" && leadsWithTitle(node, buffer.replace(/\s+/g, " ").trim()) ? "heading" : kind);
       const own = /^(h[1-6]|summary)$/.test(name) || (kind === "text" && /^(p|div)$/.test(name) && looksLikeHeading(child as Element))
         ? "heading" : name === "li" ? "item" : kind;
       walk(child, own);
