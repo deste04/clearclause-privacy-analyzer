@@ -51,7 +51,7 @@ export function SiteList() {
         )}
       </HStack>
       {found.length ? (
-        <Grid columns={{ minWidth: 220, max: 4 }} gap={3}>
+        <Grid columns={{ minWidth: 280, max: 3 }} gap={4}>
           {found.map((site) => <SiteCard key={site.url} {...site} />)}
         </Grid>
       ) : (

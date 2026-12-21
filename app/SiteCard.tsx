@@ -8,12 +8,12 @@ import { analysisPath, hostOf, logoOf, type Site } from "@/lib/sites";
 
 export function SiteCard({ name, url }: Site) {
   return (
-    <ClickableCard label={`Analyze the ${name} privacy policy`} href={analysisPath(url)} padding={4}>
+    <ClickableCard label={`Analyze the ${name} privacy policy`} href={analysisPath(url)} padding={5}>
       <HStack gap={2} vAlign="center" hAlign="between">
         <HStack gap={3} vAlign="center" style={{ minWidth: 0 }}>
-          <Image src={logoOf(url)} alt="" width={32} height={32} className="site-icon" unoptimized />
+          <Image src={logoOf(url)} alt="" width={40} height={40} className="site-icon" unoptimized />
           <VStack gap={0} style={{ minWidth: 0 }}>
-            <Text weight="semibold">{name}</Text>
+            <Text type="large" weight="semibold">{name}</Text>
             <Text type="supporting" color="secondary" maxLines={1}>{hostOf(url)}</Text>
           </VStack>
         </HStack>
