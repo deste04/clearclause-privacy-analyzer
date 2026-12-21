@@ -1,6 +1,9 @@
 @import '@astryxdesign/core/reset.css';
 @import '@astryxdesign/core/astryx.css';
 
+/* Theme sets the tokens but paints no page of its own. */
+body { background: var(--color-background-body); }
+
 /* World map behind the hero, top right: sites from everywhere read your data. Decorative only. */
 .world-map {
   position: absolute;
@@ -86,8 +89,8 @@ html[data-scrolled] {
 }
 
 html[data-scrolled] .site-nav {
-  /* Canvas = the page's own black, so the header keeps the same colour and only blurs. */
-  background: color-mix(in srgb, Canvas 70%, transparent);
+  /* The page's own colour, so the header keeps it and only blurs. */
+  background: color-mix(in srgb, var(--color-background-body) 70%, transparent);
 }
 
 /* Home entrance: title, input and sections rise in one after another (--i sets the order). */

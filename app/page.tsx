@@ -37,20 +37,20 @@ export default function Home() {
   return (
     <Center axis="horizontal" padding={6}>
       <VStack gap={10} width="100%" maxWidth={1040}>
-        <VStack gap={4}>
-          <VStack gap={2} className="rise" style={{ "--i": 0 } as CSSProperties}>
-            <Text as="h1" type="display-2" textWrap="balance">What does a site do with your data?</Text>
-            <Text color="secondary" textWrap="pretty">
+        <VStack gap={6} hAlign="center" paddingBlockStart={10}>
+          <VStack gap={3} hAlign="center" maxWidth={720} className="rise" style={{ "--i": 0 } as CSSProperties}>
+            <Text as="h1" type="display-1" justify="center" textWrap="balance">What does a site do with your data?</Text>
+            <Text color="secondary" justify="center" textWrap="balance">
               Paste a privacy policy link and we explain it in plain words, with a score and the original clauses next to it.
             </Text>
           </VStack>
-          <div className="rise" style={{ "--i": 1 } as CSSProperties}><LinkForm /></div>
+          <div className="rise" style={{ "--i": 1, width: "100%", maxWidth: 640 } as CSSProperties}><LinkForm /></div>
         </VStack>
 
         <div className="rise" style={{ "--i": 2 } as CSSProperties}>
           <Section id="sites" variant="transparent" padding={0}>
             <VStack gap={4}>
-              <Heading level={2}>Policies of well known sites</Heading>
+              <Heading level={2} type="display-3" justify="center">Policies of well known sites</Heading>
               <Grid columns={{ minWidth: 220, max: 4 }} gap={3}>
                 {HOME_SITES.map((site) => <SiteCard key={site.url} {...site} />)}
               </Grid>
@@ -64,7 +64,7 @@ export default function Home() {
         <VStack gap={10} className="rise" style={{ "--i": 3 } as CSSProperties}>
           <Section id="how-it-works" variant="transparent" padding={0}>
             <VStack gap={5}>
-              <Heading level={2}>How it works</Heading>
+              <Heading level={2} type="display-3" justify="center">How it works</Heading>
               <ol className="steps">
                 {STEPS.map(([title, body], i) => (
                   <li key={title}>
@@ -81,7 +81,7 @@ export default function Home() {
 
           <Section id="what-you-find" variant="transparent" padding={0}>
             <VStack gap={5}>
-              <Heading level={2}>What you find out</Heading>
+              <Heading level={2} type="display-3" justify="center">What you find out</Heading>
               <Card padding={6} className="result-card">
                 <div className="findings">
                   <ul className="questions">
@@ -108,7 +108,7 @@ export default function Home() {
 
           <Section id="good-to-know" variant="transparent" padding={0}>
             <VStack gap={5}>
-              <Heading level={2}>Good to know</Heading>
+              <Heading level={2} type="display-3" justify="center">Good to know</Heading>
               <Grid columns={{ minWidth: 280, max: 3 }} gap={4}>
                 {GOOD_TO_KNOW.map(([title, body]) => (
                   <Card key={title} variant="muted">

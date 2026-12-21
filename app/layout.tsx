@@ -8,7 +8,7 @@ import { ShareButton } from "./ShareButton";
 import { Button } from "@astryxdesign/core/Button";
 import { Theme } from "@astryxdesign/core/theme";
 import { TopNav, TopNavHeading, TopNavItem } from "@astryxdesign/core/TopNav";
-import { themes, defaultThemeSlug } from "@/astryx-themes";
+import { themes, defaultThemeSlug, themeModes } from "@/astryx-themes";
 import { Download, Signature } from "lucide-react";
 import { site } from "./sitemap";
 import "./globals.css";
@@ -36,7 +36,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en">
       <body>
-        <Theme theme={themes[defaultThemeSlug]}>
+        <Theme theme={themes[defaultThemeSlug]} mode={themeModes[defaultThemeSlug] ?? "system"}>
           <NextLinks>
           <NextTopLoader color="var(--color-accent)" showSpinner={false} />
           <div className="world-map" aria-hidden dangerouslySetInnerHTML={{ __html: worldMap }} />
@@ -52,7 +52,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
                 logo={<Signature size={22} aria-hidden />}
               />
             }
-            startContent={
+            centerContent={
               <>
                 <TopNavItem label="Browse" href="/browse" />
                 <TopNavItem label="How it works" href="/#how-it-works" className="nav-anchor" />
