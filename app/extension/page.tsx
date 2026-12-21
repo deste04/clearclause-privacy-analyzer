@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react";
 import type { Metadata } from "next";
 import Image from "next/image";
 import { Button } from "@astryxdesign/core/Button";
@@ -69,15 +70,15 @@ export default function Extension() {
   return (
     <Center axis="horizontal" padding={6}>
       <VStack gap={10} width="100%" maxWidth={1040}>
-        <div className="ext-hero">
+        <div className="ext-hero rise" style={{ "--i": 0 } as CSSProperties}>
           <Text as="h1" type="display-1" textWrap="balance">Know what you&rsquo;re agreeing to</Text>
           <Text color="secondary" textWrap="balance">One click on a privacy policy, and its score and a plain explanation open right next to it.</Text>
           <Button label="Download for Chrome" variant="primary" size="lg" icon={<Download size={18} aria-hidden />} href="/clearclause-extension.zip" {...DOWNLOAD} />
         </div>
 
-        <Demo />
+        <div className="rise" style={{ "--i": 1 } as CSSProperties}><Demo /></div>
 
-        <section id="install">
+        <section id="install" className="rise" style={{ "--i": 2 } as CSSProperties}>
           <VStack gap={6}>
             <Text as="h2" type="display-3" weight="semibold">Install it in four steps</Text>
             <ol className="install">

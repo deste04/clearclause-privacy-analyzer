@@ -10,7 +10,7 @@
   <a href="https://clearclause-app.vercel.app/extension">Chrome extension</a>
 </p>
 
-<p align="center"><a href="https://clearclause-app.vercel.app/"><img src="https://clearclause-app.vercel.app/opengraph-image" alt="ClearClause: what does a site do with your data?" width="900"></a></p>
+<p align="center"><a href="https://clearclause-app.vercel.app/"><img src="https://clearclause-app.vercel.app/opengraph-image" alt="ClearClause: you clicked I agree, here’s what you agreed to" width="900"></a></p>
 
 ## A score you can check
 

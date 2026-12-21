@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react";
 import type { Metadata } from "next";
 import { Center } from "@astryxdesign/core/Center";
 import { Heading } from "@astryxdesign/core/Heading";
@@ -28,19 +29,19 @@ export default function Privacy() {
   return (
     <Center axis="horizontal" padding={6}>
       <VStack gap={8} width="100%" maxWidth={720}>
-        <VStack gap={2}>
+        <VStack gap={2} className="rise" style={{ "--i": 0 } as CSSProperties}>
           <Text as="h1" type="display-2">Privacy</Text>
           <Text color="secondary">Last updated 21 December 2026</Text>
         </VStack>
 
-        {SECTIONS.map(([title, body]) => (
-          <VStack key={title} gap={2}>
+        {SECTIONS.map(([title, body], i) => (
+          <VStack key={title} gap={2} className="rise" style={{ "--i": Math.min(i + 1, 4) } as CSSProperties}>
             <Heading level={2}>{title}</Heading>
             <Text textWrap="pretty" className="prose">{body}</Text>
           </VStack>
         ))}
 
-        <VStack gap={2}>
+        <VStack gap={2} className="rise" style={{ "--i": 4 } as CSSProperties}>
           <Heading level={2}>Contact</Heading>
           <Text textWrap="pretty" className="prose">
             ClearClause is made by <Link href="https://github.com/deste04" isExternalLink>deste04</Link>. For questions about this page you can <Link href="https://github.com/deste04/clearclause-privacy-analyzer/issues" isExternalLink>write on GitHub</Link>, where messages are public, so please don&rsquo;t include personal details.

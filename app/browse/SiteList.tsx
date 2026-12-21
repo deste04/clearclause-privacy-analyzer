@@ -42,7 +42,7 @@ export function SiteList() {
         />
         {!query && <span className="kbd-hint" aria-hidden><Kbd keys="f" /></span>}
       </div>
-      <HStack vAlign="center" hAlign="center" gap={4} style={{ minHeight: 24 }}>
+      <HStack vAlign="center" hAlign="center" gap={4} style={{ minHeight: query.trim() ? 24 : 0 }}>
         <Text type="supporting" color="secondary" role="status">{query.trim() && `${found.length} ${found.length === 1 ? "site" : "sites"}`}</Text>
         {first && (
           <span className="kbd-hint">
