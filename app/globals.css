@@ -93,9 +93,9 @@ html[data-scrolled] .site-nav {
   background: color-mix(in srgb, var(--color-background-body) 70%, transparent);
 }
 
-/* Home entrance: title, input and sections rise in one after another (--i sets the order). */
+/* Home entrance: title, input and sections fade in from a blur, one after another (--i sets the order). */
 @keyframes rise {
-  from { opacity: 0; transform: translateY(16px); }
+  from { opacity: 0; transform: translateY(16px); filter: blur(8px); }
 }
 .rise {
   animation: rise 600ms cubic-bezier(0.2, 0, 0, 1) both;
@@ -105,7 +105,7 @@ html[data-scrolled] .site-nav {
   animation: map-in 1.2s ease-out both;
 }
 @keyframes map-in {
-  from { opacity: 0; }
+  from { opacity: 0; filter: blur(6px); }
 }
 
 @media (prefers-reduced-motion: reduce) {

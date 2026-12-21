@@ -29,7 +29,7 @@ export function SiteList() {
           id="site-search-input"
           label="Search sites"
           isLabelHidden
-          placeholder="Search by name or address"
+          placeholder="Search sites"
           size="lg"
           startIcon={<Search size={18} />}
           value={query}

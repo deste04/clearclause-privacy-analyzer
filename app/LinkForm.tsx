@@ -16,7 +16,7 @@ import { analysisPath } from "@/lib/sites";
 import { PasteBox } from "./PasteBox";
 import { useFocusKey } from "./useFocusKey";
 
-const PLACEHOLDER = "Paste a privacy policy link";
+const PLACEHOLDER = "Paste a policy link";
 const focusInput = () => document.getElementById("policy-link-input")?.focus();
 
 // Puts the overlay where the link input's text starts, in the input's font. Re-measured on resize (the padding uses vw).

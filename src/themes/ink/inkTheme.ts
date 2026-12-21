@@ -23,4 +23,19 @@ export const inkTheme = defineTheme({
     "--color-accent": dark("#f5f1d1"),
     "--color-on-accent": dark("#100e0e"),
   },
+  // Phones: display titles one step smaller, so a headline doesn't take the whole screen.
+  adaptations: {
+    rules: [
+      {
+        when: { width: { below: "sm" } },
+        value: {
+          tokens: {
+            "--text-display-1-size": "var(--font-size-3xl)",
+            "--text-display-2-size": "var(--font-size-3xl)",
+            "--text-display-3-size": "var(--font-size-2xl)",
+          },
+        },
+      },
+    ],
+  },
 });
