@@ -102,8 +102,8 @@ async function main() {
   const ids = result.sections.flatMap((s) => s.items.map((i) => `${s.id}/${i.id}`));
   for (const want of ["sharing/sale-no", "sharing/providers", "retention/period"]) assert(ids.includes(want), `${want} missing from ${ids}`);
   assert(!ids.includes("sharing/sale"));
-  // 10 + 1 (no sale) - 0.5 (providers), capped at 10; 3 + 5 (stated time) + 2 (deletion); silent on security and rights: 0.
-  assert.equal(sectionScore(result.sections[2]), 10);
+  // 10 + 1 (no sale), capped at 10, - 0.5 (providers); 3 + 5 (stated time) + 2 (deletion); silent on security and rights: 0.
+  assert.equal(sectionScore(result.sections[2]), 9.5);
   assert.equal(sectionScore(result.sections[3]), 10);
   assert.equal(sectionScore({ id: "security", items: [] }), 0);
   const found = (id: string) => ({ ...result.sections[2].items[0], id });
@@ -111,7 +111,7 @@ async function main() {
   assert(ACTIONS.every(([id]) => TOPICS.some((t) => t.category === "rights" && t.id === id)));
   assert.equal(sectionScore({ id: "profiling", items: [] }), undefined);
   assert.equal(totalScore([{ id: "security", items: [] }, result.sections[3]]), 50);
-  assert.equal(scoreExplained(result.sections[2]), "The score starts from 10 points, gains 1 point and loses 0.5 points for what we found and stops at 10, the maximum.");
+  assert.equal(scoreExplained(result.sections[2]), "The score starts from 10 points, gains 1 point up to the maximum of 10, then loses 0.5 points for what we found and ends at 9.5.");
   assert.equal(scoreExplained(result.sections[3]), "The score starts from 3 points, gains 7 points for what we found and ends at 10.");
   // Every explanation quotes the original, word for word.
   for (const s of result.sections) for (const i of s.items) assert(text.includes(i.quote.text));

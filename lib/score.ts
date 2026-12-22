@@ -3,7 +3,7 @@ import type { Category } from "./topics";
 
 /**
  * How favorable to the reader the declared practices are. Fixed points, chosen by hand and shown next to each clause:
- * a category starts at `start`, adds the points of every topic found and stays between 0 and 10.
+ * a category starts at `start`, gains points up to 10 and then loses the others, down to 0: a 10 has nothing against it.
  * `missing` is the score when nothing was found: 0 where saying nothing leaves the reader without an answer,
  * undefined (left out of the total) where the network may simply have missed it.
  */
@@ -19,12 +19,19 @@ const RULES: Record<Category, { start: number; missing?: number; points: Record<
 
 export const pointsOf = (category: Category, itemId: string) => RULES[category].points[itemId] ?? 0;
 
+/** What the topics found add and take away. */
+function changes({ id, items }: Pick<Section, "id" | "items">) {
+  const all = items.map((i) => pointsOf(id, i.id));
+  return { gained: all.filter((p) => p > 0).reduce((a, b) => a + b, 0), lost: -all.filter((p) => p < 0).reduce((a, b) => a + b, 0) };
+}
+
 /** 0 to 10, or undefined when the category can't be judged. */
 export function sectionScore({ id, items }: Pick<Section, "id" | "items">): number | undefined {
   const { start, missing } = RULES[id];
   if (!items.length) return missing;
   if (items[0].id === "other") return undefined;
-  return Math.min(10, Math.max(0, items.reduce((sum, i) => sum + pointsOf(id, i.id), start)));
+  const { gained, lost } = changes({ id, items });
+  return Math.max(0, Math.min(10, start + gained) - lost);
 }
 
 const points = (n: number) => `${n.toLocaleString("en-US")} ${n === 1 ? "point" : "points"}`;
@@ -38,13 +45,11 @@ export function scoreExplained(section: Pick<Section, "id" | "items">) {
     const sum = [start, ...Object.values(RULES[section.id].points).filter((p) => p > 0)].join(" + ");
     return `The score is 0 because we found none of these. ${start ? `Finding at least one gives ${points(start)} to start with, and finding them all gives 10 (${sum}).` : "Each one would add its own points, up to 10."}`;
   }
-  const all = section.items.map((i) => pointsOf(section.id, i.id));
-  const gained = all.filter((p) => p > 0).reduce((a, b) => a + b, 0);
-  const lost = -all.filter((p) => p < 0).reduce((a, b) => a + b, 0);
+  const { gained, lost } = changes(section);
   if (!gained && !lost) return `The score starts from ${points(start)} and nothing we found changes it.`;
-  const changes = [gained && `gains ${points(gained)}`, lost && `loses ${points(lost)}`].filter(Boolean).join(" and ");
-  const raw = start + gained - lost;
-  return `The score starts from ${points(start)}, ${changes} for what we found and ${raw > 10 ? "stops at 10, the maximum" : raw < 0 ? "stops at 0, the minimum" : `ends at ${score.toLocaleString("en-US")}`}.`;
+  const gains = gained && `gains ${points(gained)}${start + gained > 10 ? " up to the maximum of 10" : ""}`;
+  const end = Math.min(10, start + gained) - lost < 0 ? "stops at 0, the minimum" : `ends at ${score.toLocaleString("en-US")}`;
+  return `The score starts from ${points(start)}, ${[gains, lost && `loses ${points(lost)}`].filter(Boolean).join(", then ")} for what we found and ${end}.`;
 }
 
 /** 0 to 100: the mean of the categories that can be judged. */

@@ -7,9 +7,9 @@ import { CATEGORIES, CATEGORY_TEXT, type Category } from "@/lib/topics";
 import { ICONS } from "../categoryIcons";
 import { PlayWhenSeen } from "./PlayWhenSeen";
 
-// What the extension says of telegram.org/privacy, read on 2026-12-19.
-const TOTAL = 64;
-const SCORES: Record<Category, number> = { collection: 3.5, usage: 7, sharing: 10, retention: 5, security: 6, rights: 7, profiling: 6 };
+// What the extension says of telegram.org/privacy, read on 2026-12-22.
+const TOTAL = 62;
+const SCORES: Record<Category, number> = { collection: 3.5, usage: 7, sharing: 9, retention: 5, security: 6, rights: 7, profiling: 6 };
 
 /** A click on the icon, acted out once: the pointer presses it, the page makes room and the panel opens with its score. */
 export function Demo() {
