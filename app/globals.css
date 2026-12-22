@@ -12,7 +12,7 @@ body { background: var(--color-background-body); }
   width: min(100%, 980px);
   height: 493px;
   background: var(--color-text-secondary);
-  opacity: 0.35;
+  opacity: 0.25;
   pointer-events: none;
   z-index: -1;
   /* The map is a file, not inline: inline it was saved about 5 times in every prerendered page (350 KB each).
