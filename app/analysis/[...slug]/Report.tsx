@@ -10,6 +10,7 @@ import { Collapsible } from "@astryxdesign/core/Collapsible";
 import { Heading } from "@astryxdesign/core/Heading";
 import { HStack } from "@astryxdesign/core/HStack";
 import { Link } from "@astryxdesign/core/Link";
+import { Outline } from "@astryxdesign/core/Outline";
 import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
 import { RotateCcw, SquareArrowOutUpRight } from "lucide-react";
@@ -306,9 +307,18 @@ export function Report() {
 
       {result && (
         <>
-          <VStack gap={4} className="rise" style={{ "--i": 2 } as CSSProperties}>
-            {result.sections.map((s) => <Chapter key={s.id} section={s} url={url} isOpen={open.includes(s.id)} onOpenChange={(o) => toggle(s.id, o)} />)}
-          </VStack>
+          <div className="chapters rise" style={{ "--i": 2 } as CSSProperties}>
+            <div className="chapters-outline">
+              <Outline
+                label="Report sections"
+                items={result.sections.map((s) => ({ id: s.id, label: CATEGORY_TEXT[s.id].title, level: 2 }))}
+                onNavigateStart={(id) => toggle(id as Category, true)}
+              />
+            </div>
+            <VStack gap={4} style={{ minWidth: 0 }}>
+              {result.sections.map((s) => <Chapter key={s.id} section={s} url={url} isOpen={open.includes(s.id)} onOpenChange={(o) => toggle(s.id, o)} />)}
+            </VStack>
+          </div>
 
           <HStack gap={3} vAlign="center" wrap="wrap" className="result-actions">
             <Button label="Analyze another policy" variant="secondary" icon={<RotateCcw size={16} />} href="/" />

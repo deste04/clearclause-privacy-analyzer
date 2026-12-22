@@ -211,6 +211,12 @@ html[data-scrolled] .site-nav {
 @media (max-width: 480px) {
   .report-meta > :first-child { flex-basis: 100%; }
 }
+/* On desktop an outline follows the scroll beside the chapters; narrower windows have no room for it. */
+.chapters-outline { display: none; }
+@media (min-width: 1024px) {
+  .chapters { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: var(--spacing-8); align-items: start; }
+  .chapters-outline { display: block; position: sticky; inset-block-start: 80px; }
+}
 /* Anchors land below the sticky header. */
 .chapter { scroll-margin-block-start: 80px; }
 /* Long texts on a narrow column: more air between the lines than the theme's 1.43. */
