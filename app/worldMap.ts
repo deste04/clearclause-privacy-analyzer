@@ -1,6 +1,6 @@
 import DottedMap from "dotted-map";
 
-// Built once per server start (a few seconds at this density). currentColor lets the CSS tint it for light and dark themes.
+// For the preview images, built once per server start (a few seconds at this density). The pages use the same map from world-map.svg.
 export const worldMap = new DottedMap({ height: 75, grid: "diagonal" }).getSVG({
   radius: 0.22,
   color: "currentColor",

@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { worldMap } from "./worldMap";
 import NextTopLoader from "nextjs-toploader";
 import { NextLinks } from "./NextLinks";
 import { ScrollFlag } from "./ScrollFlag";
@@ -39,7 +38,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <Theme theme={themes[defaultThemeSlug]} mode={themeModes[defaultThemeSlug] ?? "system"}>
           <NextLinks>
           <NextTopLoader color="var(--color-accent)" showSpinner={false} />
-          <div className="world-map" aria-hidden dangerouslySetInnerHTML={{ __html: worldMap }} />
+          <div className="world-map" aria-hidden />
           <ScrollFlag />
           <TopNav
             className="site-nav"

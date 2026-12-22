@@ -10,20 +10,17 @@ body { background: var(--color-background-body); }
   inset-block-start: 0;
   inset-inline-end: 0;
   width: min(62vw, 980px);
-  color: var(--color-text-secondary);
+  height: 493px;
+  background: var(--color-text-secondary);
   opacity: 0.35;
   pointer-events: none;
   z-index: -1;
-  mask-image: radial-gradient(ellipse 100% 100% at 100% 0%, #000 45%, transparent 90%);
-  /* The map keeps its size and is cropped on the left: scaled down, the dots merge into a blur. */
-  display: flex;
-  justify-content: flex-end;
-  overflow: hidden;
-}
-.world-map svg {
-  flex: none;
-  width: 980px;
-  height: auto;
+  /* The map is a file, not inline: inline it was saved about 5 times in every prerendered page (350 KB each).
+     It keeps its size and is cropped on the left: scaled down, the dots merge into a blur. */
+  mask:
+    url("./world-map.svg") top right / 980px auto no-repeat,
+    radial-gradient(ellipse 100% 100% at 100% 0%, #000 45%, transparent 90%);
+  mask-composite: intersect;
 }
 @media (max-width: 768px) {
   .world-map { display: none; }
