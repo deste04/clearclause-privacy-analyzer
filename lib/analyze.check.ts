@@ -8,12 +8,19 @@ import { readHtml, robotsReserves as r, textToBlocks, toBlocks } from "./fetchPo
 import { classify } from "./model";
 import { pointsOf, scoreExplained, sectionScore, totalScore, worst } from "./score";
 import { SITES, analysisPath, nameOfSlug, searchSites, slugOf, urlOfSlug } from "./sites";
-import { ACTIONS, DURATION, TOPICS, duration, notFound } from "./topics";
+import { ACTIONS, DURATION, TOPICS, duration, flagsOf, notFound, placeOf } from "./topics";
 
-const refused = (...units: string[]) => refusals([{ section: "", paragraph: 1, units }]).map((x) => x.id).join();
+const refused = (...units: string[]) => refusals([{ section: "", paragraph: 1, units, context: "" }]).map((x) => x.id).join();
 assert.equal(refused("You can opt out of personalized ads.", "Click the unsubscribe link in our emails.", "You may refuse cookies."), "ads,marketing,cookies");
 assert.equal(refused("You cannot unsubscribe from transactional messages.", "We use cookies for targeted advertising.", "If you disable cookies on the Marketing Pages, ads change."), "cookies");
-assert.equal(refusals([{ section: "", paragraph: 1, units: ["If you block cookies, some features will not work.", "You can block cookies in your browser."] }])[0].quote.text, "You can block cookies in your browser.");
+assert.equal(refusals([{ section: "", paragraph: 1, context: "", units: ["If you block cookies, some features will not work.", "You can block cookies in your browser."] }])[0].quote.text, "You can block cookies in your browser.");
+const placed = (section: string, ...units: string[]) => refusals([{ section, paragraph: 1, units, context: "" }])[0].quote.place;
+assert.equal(placed("Your California Privacy Rights", "You can opt out of the sale of your data."), "California");
+assert.equal(placed("", "California residents can opt out of the sale of their data.", "You can opt out of the sale of your data."), undefined);
+assert.equal(placed("", "If you live in the EEA or the UK:", "You can opt out of profiling."), "Europe");
+assert.equal(placed("Your GDPR rights", "You may refuse cookies."), undefined);
+assert.deepEqual([flagsOf("Europe, California"), flagsOf("Some countries")], [["EU", "US"], []]);
+assert.deepEqual(["UK users", "For non-EEA/EU/UK users", "Residents of Colorado and California", "In the EU, Brazil and Japan", "Depending on where you live, you can", "All users, in the EU too,", "Contact us", "the EU-U.S. Data Privacy Framework"].map(placeOf), ["United Kingdom", undefined, "Some US states", "Some countries", "Some countries", undefined, undefined, undefined]);
 assert(r("User-agent: GPTBot\nDisallow: /", "/privacy"));
 assert(!r("User-agent: Googlebot\nDisallow: /\n\nUser-agent: GPTBot\nAllow: /", "/x"));
 assert(!r("User-agent: *\nDisallow: /*.html$", "/a/b.html?x"));

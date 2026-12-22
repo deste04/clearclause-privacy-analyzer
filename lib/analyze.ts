@@ -1,11 +1,11 @@
 import type { Block } from "./fetchPolicy";
 import { classify } from "./model";
-import { CATEGORIES, CATEGORY_TEXT, DURATION, duration, REFUSALS, TOPICS, type Category } from "./topics";
+import { CATEGORIES, CATEGORY_TEXT, DURATION, duration, placeOf, REFUSALS, TOPICS, type Category } from "./topics";
 
-export type Quote = { text: string; section: string; paragraph: number; confidence: number; byRule: boolean };
+export type Quote = { text: string; section: string; paragraph: number; confidence: number; byRule: boolean; place?: string };
 export type Item = { id: string; title: string; text: string; short: string; denied: boolean; quote: Quote };
 export type Section = { id: Category; items: Item[]; clauses: Quote[] };
-export type Refusal = { id: string; label: string; quote: Pick<Quote, "text" | "section" | "paragraph"> };
+export type Refusal = { id: string; label: string; quote: Pick<Quote, "text" | "section" | "paragraph" | "place"> };
 export type Analysis = { words: number; clauses: number; sections: Section[]; refusals: Refusal[] };
 
 type Clause = { section: string; paragraph: number; units: string[]; context: string };
@@ -58,6 +58,12 @@ export function toClauses(blocks: Block[]): Clause[] {
   return clauses.filter((c) => count(c.units.join(" ")) >= 4);
 }
 
+/** The limit may sit in the sentence itself, in the one that introduces its list or in the title above it. Some options are in
+ *  everyone's hands, such as an unsubscribe link, whatever rights they are listed with: there only the sentence counts. */
+const HANDS_ON = ["cookies", "settings", "marketing", "location"];
+const placeIn = ({ section, context, units }: Pick<Clause, "section" | "context" | "units">, text: string, id: string) =>
+  placeOf(text) ?? (HANDS_ON.includes(id) ? undefined : placeOf(context) ?? (/:$/.test(units[0]) ? placeOf(units[0]) : undefined) ?? placeOf(section));
+
 // The words right before a match deny it: "we do not sell", "never shared with". "Not only" and "not limited to" don't.
 const DENIAL = /\b(?:do not|don['’]t|does not|doesn['’]t|did not|never|will not|won['’]t|are not|is not|aren['’]t|isn['’]t|not be|nor|cannot|neither)\b(?! (?:only|limited|just|necessarily))[^.;]{0,70}$/i;
 // A "but" or "unless" in between turns it back: "we do not sell data but we share it with partners".
@@ -94,13 +100,16 @@ export function isPolicy(text: string) {
 /**
  * What the policy says the reader can refuse, each with the sentence that says so. "You cannot unsubscribe" doesn't count, and a sentence
  * on what happens afterwards ("if you block cookies, some features will not work") is the quote only when there is no other.
+ * One limited to some places comes after one that isn't.
  */
-export function refusals(clauses: Pick<Clause, "section" | "paragraph" | "units">[]): Refusal[] {
-  const units = clauses.flatMap(({ section, paragraph, units }) => units.map((text) => ({ text, section, paragraph })));
+export function refusals(clauses: Clause[]): Refusal[] {
+  const units = clauses.flatMap((c) => c.units.map((text) => ({ text, clause: c })));
   const after = (text: string) => Number(/\b(?:if|when|once) you\b|\b(?:still|impair|affect|less relevant)\b/i.test(text));
   return REFUSALS.flatMap(({ id, label, re }) => {
-    const found = units.filter(({ text }) => { const match = text.match(re); return match && !/\b(?:cannot|can['’]t|not able to|unable to)\b/i.test(text.slice(0, match.index! + match[0].length)); });
-    const quote = found.sort((a, b) => after(a.text) - after(b.text))[0];
+    const found = units.filter(({ text }) => { const match = text.match(re); return match && !/\b(?:cannot|can['’]t|not able to|unable to)\b/i.test(text.slice(0, match.index! + match[0].length)); })
+      .map(({ text, clause: c }) => ({ text, section: c.section, paragraph: c.paragraph, place: placeIn(c, text, id) }));
+    const last = (u: Refusal["quote"]) => (u.place ? 2 : 0) + after(u.text);
+    const quote = found.sort((a, b) => last(a) - last(b))[0];
     return quote ? [{ id, label, quote }] : [];
   });
 }
@@ -140,21 +149,24 @@ export async function analyze(blocks: Block[]): Promise<Analysis> {
     const length = count(c.unit);
     return unitScores.get(c.unit)![c.topic.category] + scores[c.clause][c.topic.category] - (length < 6 || length > 70 ? 0.5 : 0);
   };
-  const quote = (i: number, text: string, category: Category): Quote => ({
+  const quote = (i: number, text: string, category: Category, topic = ""): Quote => ({
     text, section: clauses[i].section, paragraph: clauses[i].paragraph, confidence: scores[i][category], byRule: scores[i][category] < thresholds[category],
+    ...(category === "rights" && { place: placeIn(clauses[i], text, topic) }),
   });
 
   const sections = CATEGORIES.map((id): Section => {
     const items: Item[] = [];
     for (const topic of TOPICS.filter((t) => t.category === id)) {
       for (const no of [false, true]) {
-        const best = candidates.filter((c) => c.topic === topic && c.no === no).sort((a, b) => rank(b) - rank(a))[0];
-        if (!best) continue;
+        const ranked = candidates.filter((c) => c.topic === topic && c.no === no).sort((a, b) => rank(b) - rank(a));
+        if (!ranked.length) continue;
+        // A right given to all is quoted before the same one given in some places, when its sentence is nearly as clear.
+        const best = (id === "rights" && ranked.find((c) => rank(c) > rank(ranked[0]) - 0.5 && !placeIn(clauses[c.clause], c.unit, topic.id))) || ranked[0];
         const fill = (s: string) => (topic.re === DURATION ? s.replace("{match}", duration(best.match)) : s);
         items.push({
           id: no ? `${topic.id}-no` : topic.id, denied: no, short: fill(topic.short),
           title: no ? topic.no!.title : topic.title, text: no ? topic.no!.text : fill(topic.text),
-          quote: quote(best.clause, best.unit, id),
+          quote: quote(best.clause, best.unit, id, topic.id),
         });
       }
     }

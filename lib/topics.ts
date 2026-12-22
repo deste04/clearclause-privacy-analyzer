@@ -111,6 +111,37 @@ export const REFUSALS: { id: string; label: string; re: RegExp }[] = [
   { id: "profiling", label: "Profiling and automated decisions", re: refuse(String.raw`\bprofiling\b|\bautomated decision`) },
 ];
 
+// A framework for transfers, such as the EU-U.S. one, says nothing on who has a right. The code is the flag's.
+const PLACES: [label: string, flag: string, re: RegExp][] = [
+  ["Europe", "EU", /\bEEA\b|\bEuropean (?:Union|Economic Area)\b|\bE\.?U\.?(?![\w-])|\bGDPR\b|\bSwitzerland\b|\bEurope\b(?! (?:Limited|Ltd))/i],
+  ["United Kingdom", "GB", /\bU\.?K\.?(?![\w-])|\bUnited Kingdom\b/i],
+  ["California", "US", /\bCalifornian?s?\b|\bCCPA\b|\bCPRA\b/i],
+  ["Some US states", "US", /\b(?:Colorado|Connecticut|Virginia|Utah|Texas|Oregon|Montana|Nevada|Delaware|Maryland|Minnesota|New Jersey)\b|\b(?:certain|some|other|specific|applicable) (?:U\.?S\.? )?(?:states\b|state (?:privacy )?laws?\b)|\bU\.?S\.? state\b/i],
+  ["Brazil", "BR", /\bBrazil(?:ian)?\b|\bLGPD\b/i],
+  ["Canada", "CA", /\bCanad(?:a|ian)\b|\bQuebec\b/i],
+  ["Australia", "AU", /\bAustralian?\b/i],
+  ["Japan", "JP", /\bJapan(?:ese)?\b/i],
+  ["South Korea", "KR", /\bKorean?\b/i],
+  ["India", "IN", /\bIndian?\b(?!,? (?:Private|Pvt))/i],
+];
+const SOMEWHERE = /\b(?:depending|based) (?:up)?on (?:where you (?:live|are|reside)|your (?:location|country|region|state|jurisdiction|place of residence))|\b(?:certain|some) (?:countries|jurisdictions|regions|locations|places)\b/i;
+const EVERYWHERE = /\b(?:regardless of|no matter) (?:where|your (?:location|country))|\bwherever you\b|\b(?:all|every) (?:of our )?(?:users?|customers?|members?)\b|\bworldwide\b/i;
+
+/** Where the policy offers something, when these words limit it to some places. Undefined is not "everywhere": it may be said elsewhere. */
+export function placeOf(text: string): string | undefined {
+  if (EVERYWHERE.test(text)) return;
+  text = text.replace(/\bnon-[\w/]+|\boutside(?: of)?(?: the)? [\w/]+/gi, ""); // "non-EU users" are not in Europe
+  let places = PLACES.filter(([, , re]) => re.test(text)).map(([label]) => label);
+  // The widest name says both.
+  if (places.includes("Europe")) places = places.filter((p) => p !== "United Kingdom");
+  if (places.includes("Some US states")) places = places.filter((p) => p !== "California");
+  if (places.length > 2) return "Some countries";
+  return places.join(", ") || (SOMEWHERE.test(text) ? "Some countries" : undefined);
+}
+
+/** The flags of what placeOf() returns, none for "Some countries". */
+export const flagsOf = (place: string) => PLACES.filter(([label]) => place.split(", ").includes(label)).map(([, flag]) => flag);
+
 /** The rights as things to do, the most useful first. */
 export const ACTIONS: [topic: string, label: string][] = [
   ["delete", "Ask to delete your data or account"],

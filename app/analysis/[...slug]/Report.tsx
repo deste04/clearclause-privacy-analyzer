@@ -7,6 +7,7 @@ import { Banner } from "@astryxdesign/core/Banner";
 import { Button } from "@astryxdesign/core/Button";
 import { Card } from "@astryxdesign/core/Card";
 import { ClickableCard } from "@astryxdesign/core/ClickableCard";
+import { Badge } from "@astryxdesign/core/Badge";
 import { Collapsible } from "@astryxdesign/core/Collapsible";
 import { Grid } from "@astryxdesign/core/Grid";
 import { Heading } from "@astryxdesign/core/Heading";
@@ -16,11 +17,12 @@ import { Outline } from "@astryxdesign/core/Outline";
 import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
 import { ArrowDown, RotateCcw, SquareArrowOutUpRight } from "lucide-react";
+import ReactCountryFlag from "react-country-flag";
 import { Scan } from "loading-dev";
 import type { Analysis, Item, Quote, Refusal, Section } from "@/lib/analyze";
 import { hostOf, logoOf, nameOfSlug, siteBySlug, urlOfSlug } from "@/lib/sites";
 import { band, pointsOf, scoreExplained, sectionScore, totalScore, worst } from "@/lib/score";
-import { ACTIONS, CATEGORIES, CATEGORY_TEXT, notFound, type Category } from "@/lib/topics";
+import { flagsOf, ACTIONS, CATEGORIES, CATEGORY_TEXT, notFound, type Category } from "@/lib/topics";
 import { ICONS } from "../../categoryIcons";
 import { CountUp } from "../../CountUp";
 import { PasteBox } from "../../PasteBox";
@@ -144,7 +146,16 @@ type Option = { label: string; quote: Refusal["quote"] };
 function actionsOf({ sections, refusals }: Result): Option[] {
   const items = sections.find((s) => s.id === "rights")?.items ?? [];
   const covered = (id: string) => (id === "optout" && refusals.length > 0) || refusals.some((r) => r.id === id);
-  return ACTIONS.flatMap(([id, label]) => { const item = items.find((i) => i.id === id); return item && !covered(id) ? [{ label, quote: item.quote }] : []; }).slice(0, 6);
+  return ACTIONS.flatMap(([id, label]) => { const item = items.find((i) => i.id === id); return item && !covered(id) ? [{ label, quote: item.quote }] : []; }).sort(anywhereFirst).slice(0, 6);
+}
+
+/** What is offered only in some places goes last. */
+const anywhereFirst = (a: Option, b: Option) => Number(!!a.quote.place) - Number(!!b.quote.place);
+
+/** Where the option is offered, when the policy limits it. The flags are the system's emoji: no request to other sites. */
+function Place({ name }: { name: string }) {
+  const flags = [...new Set(flagsOf(name))];
+  return <Badge label={name} icon={flags.length > 0 && <span aria-hidden>{flags.map((f) => <ReactCountryFlag key={f} countryCode={f} />)}</span>} />;
 }
 
 /** `alone` is a card with no other beside it: as wide as the page, with its list on two columns. */
@@ -158,9 +169,9 @@ function Options({ title, options, url, alone }: { title: string; options: Optio
             <li key={label}>
               {url ? (
                 <Link href={quoteLink(url, quote.text)} target="_blank" rel="noreferrer">
-                  <HStack gap={1} vAlign="center"><span>{label}</span><SquareArrowOutUpRight size={13} aria-label="Opens in a new tab" style={{ flex: "none" }} /></HStack>
+                  <HStack gap={1} vAlign="center"><span className="option-label">{label}{quote.place && <Place name={quote.place} />}</span><SquareArrowOutUpRight size={13} aria-label="Opens in a new tab" style={{ flex: "none" }} /></HStack>
                 </Link>
-              ) : <Text>{label} <Text type="supporting" color="secondary">paragraph {quote.paragraph}</Text></Text>}
+              ) : <Text className="option-label">{label}{quote.place && <Place name={quote.place} />}<Text type="supporting" color="secondary">paragraph {quote.paragraph}</Text></Text>}
             </li>
           ))}
         </ul>
@@ -170,15 +181,16 @@ function Options({ title, options, url, alone }: { title: string; options: Optio
 }
 
 function CanDo({ result, url }: { result: Result; url: string }) {
-  const { refusals } = result;
+  const refusals = [...result.refusals].sort(anywhereFirst);
   const actions = actionsOf(result);
+  const limited = [...refusals, ...actions].some((o) => o.quote.place);
   if (!refusals.length && !actions.length) return null;
   const alone = !refusals.length || !actions.length;
   return (
     <VStack gap={4}>
       <VStack gap={1}>
         <Heading level={2}>What you can do</Heading>
-        <Text color="secondary" textWrap="pretty">The policy mentions these options, which can depend on where you live, and {url ? "each link opens the sentence about it" : "you can find each one at the paragraph shown"}</Text>
+        <Text color="secondary" textWrap="pretty">The policy mentions these options, {limited ? "some only for the places on their label" : "which can depend on where you live"}, and {url ? "each link opens the sentence about it" : "you can find each one at the paragraph shown"}</Text>
       </VStack>
       <Grid columns={{ minWidth: 300, max: alone ? 1 : 2 }} gap={4}>
         {refusals.length > 0 && <Options title="You can refuse" options={refusals} url={url} alone={alone} />}

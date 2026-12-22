@@ -295,6 +295,7 @@ html[data-scrolled] .site-nav {
 .know-first > :last-child { margin-block-start: auto; }
 .know-first .pill { align-self: center; margin: 0; }
 .options { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--spacing-3) var(--spacing-6); }
+.option-label { display: flex; flex-wrap: wrap; align-items: center; gap: var(--spacing-1) var(--spacing-2); }
 .options-wide { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 /* On phones each option is a row as wide as the card, tall enough for a finger, with its icon at the end. */
 @media (max-width: 480px) {
