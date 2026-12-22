@@ -1,7 +1,6 @@
 "use client";
 
 import { startTransition, useLayoutEffect, useState, type ClipboardEvent, type CSSProperties } from "react";
-import { useRouter } from "next/navigation";
 import { Button } from "@astryxdesign/core/Button";
 import { Collapsible } from "@astryxdesign/core/Collapsible";
 import { Field } from "@astryxdesign/core/Field";
@@ -14,6 +13,7 @@ import { VStack } from "@astryxdesign/core/VStack";
 import { Link2, ScanSearch } from "lucide-react";
 import { analysisPath } from "@/lib/sites";
 import { PasteBox } from "./PasteBox";
+import { useAnalysisLink } from "./useAnalysisLink";
 import { useFocusKey } from "./useFocusKey";
 
 const PLACEHOLDER = "Paste a policy link";
@@ -36,8 +36,8 @@ function alignToInput(el: HTMLElement | null) {
 export function LinkForm() {
   const [url, setUrl] = useState("");
   const [pasteOpen, setPasteOpen] = useState(false);
-  const router = useRouter();
   const urlOk = /^https?:\/\/\S+\.\S+/.test(url.trim());
+  const { isOpening, open } = useAnalysisLink(urlOk ? analysisPath(url.trim()) : undefined);
 
   // A whole link pasted in the empty field is analyzed at once.
   function onPaste(e: ClipboardEvent) {
@@ -45,12 +45,12 @@ export function LinkForm() {
     if (url || !/^https?:\/\/\S+\.\S+$/.test(link)) return;
     e.preventDefault();
     setUrl(link);
-    router.push(analysisPath(link));
+    open(analysisPath(link));
   }
 
   function submit() {
     if (!urlOk) return focusInput();
-    router.push(analysisPath(url.trim()));
+    open(analysisPath(url.trim()));
   }
 
   // Next keeps the state of pages left behind: coming back home, the fields start empty. Closing the paste box drops its text.
@@ -94,7 +94,7 @@ export function LinkForm() {
               id="policy-link-input"
               controlStyle={{ paddingInline: "clamp(12px, 2vw, 20px)" }}
             />
-            <Button label="Analyze" variant="primary" icon={<ScanSearch size={18} />} onClick={submit} style={{ paddingInline: "clamp(14px, 2.5vw, 28px)" }} />
+            <Button label="Analyze" variant="primary" isLoading={isOpening} icon={<ScanSearch size={18} />} onClick={submit} style={{ paddingInline: "clamp(14px, 2.5vw, 28px)" }} />
           </InputGroup>
         </div>
       </Field>

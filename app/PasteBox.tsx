@@ -1,7 +1,6 @@
 "use client";
 
 import { useState, type CSSProperties } from "react";
-import { useRouter } from "next/navigation";
 import { Button } from "@astryxdesign/core/Button";
 import { HStack } from "@astryxdesign/core/HStack";
 import { Kbd } from "@astryxdesign/core/Kbd";
@@ -10,20 +9,24 @@ import { TextArea } from "@astryxdesign/core/TextArea";
 import { VStack } from "@astryxdesign/core/VStack";
 import { ScanSearch } from "lucide-react";
 import { TextMorph } from "torph/react";
+import { useAnalysisLink } from "./useAnalysisLink";
 
 const MIN_WORDS = 100;
+const newSlug = () => `text-${Date.now()}`;
 
 // The text stays in this tab (sessionStorage): the address only carries its slug, so a reload works and nothing leaks in a shared link.
 export function PasteBox() {
   const [text, setText] = useState("");
-  const router = useRouter();
   const words = text.split(/\s+/).filter(Boolean).length;
+  // Chosen before the click, so that its page can be fetched early; each text gets its own.
+  const [slug, setSlug] = useState(newSlug);
+  const { isOpening, open } = useAnalysisLink(words < MIN_WORDS ? undefined : `/analysis/${slug}`);
 
   function submit() {
     if (words < MIN_WORDS) return;
-    const slug = `text-${Date.now()}`;
     sessionStorage.setItem(slug, text);
-    router.push(`/analysis/${slug}`);
+    open(`/analysis/${slug}`);
+    setSlug(newSlug());
   }
 
   return (
@@ -51,6 +54,7 @@ export function PasteBox() {
           icon={<ScanSearch size={16} />}
           endContent={<span className="kbd-hint"><Kbd keys="mod+enter" /></span>}
           isDisabled={words < MIN_WORDS}
+          isLoading={isOpening}
           onClick={submit}
         />
       </HStack>
