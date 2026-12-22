@@ -4,22 +4,23 @@
 /* Theme sets the tokens but paints no page of its own. */
 body { background: var(--color-background-body); }
 
-/* World map behind the hero, top right: sites from everywhere read your data. Decorative only. */
+/* World map behind the hero, on the right below the header: sites from everywhere read your data. Decorative only. */
 .world-map {
   position: absolute;
-  inset-block-start: 0;
+  inset-block-start: 56px;
   inset-inline-end: 0;
-  width: min(62vw, 980px);
+  width: min(100%, 980px);
   height: 493px;
   background: var(--color-text-secondary);
   opacity: 0.35;
   pointer-events: none;
   z-index: -1;
   /* The map is a file, not inline: inline it was saved about 5 times in every prerendered page (350 KB each).
-     It keeps its size and is cropped on the left: scaled down, the dots merge into a blur. */
+     It keeps its size and is cropped on the left: scaled down, the dots merge into a blur. The top edge fades in. */
   mask:
     url("./world-map.svg") top right / 980px auto no-repeat,
-    radial-gradient(ellipse 100% 100% at 100% 0%, #000 45%, transparent 90%);
+    radial-gradient(ellipse 135% 100% at 100% 0%, #000 45%, transparent 90%),
+    linear-gradient(transparent, #000 90px);
   mask-composite: intersect;
 }
 @media (max-width: 768px) {
