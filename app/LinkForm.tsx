@@ -1,6 +1,6 @@
 "use client";
 
-import { startTransition, useLayoutEffect, useState, type CSSProperties } from "react";
+import { startTransition, useLayoutEffect, useState, type ClipboardEvent, type CSSProperties } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@astryxdesign/core/Button";
 import { Collapsible } from "@astryxdesign/core/Collapsible";
@@ -39,6 +39,15 @@ export function LinkForm() {
   const router = useRouter();
   const urlOk = /^https?:\/\/\S+\.\S+/.test(url.trim());
 
+  // A whole link pasted in the empty field is analyzed at once.
+  function onPaste(e: ClipboardEvent) {
+    const link = e.clipboardData.getData("text").trim();
+    if (url || !/^https?:\/\/\S+\.\S+$/.test(link)) return;
+    e.preventDefault();
+    setUrl(link);
+    router.push(analysisPath(link));
+  }
+
   function submit() {
     if (!urlOk) return focusInput();
     router.push(analysisPath(url.trim()));
@@ -63,7 +72,7 @@ export function LinkForm() {
         statusVariant="attached"
         status={url.trim() && !urlOk ? { type: "warning", message: "Enter a full link, starting with https://" } : undefined}
       >
-        <div className="input-hint">
+        <div className="input-hint" onPaste={onPaste}>
           <span className="input-hint-ring" aria-hidden><span /></span>
           {/* Placeholder only takes text: an invisible copy of it, placed and styled like the input's own text, pushes the key badge right after the words. */}
           {!url && (
