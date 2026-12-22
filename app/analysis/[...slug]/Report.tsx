@@ -17,7 +17,7 @@ import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
 import { ArrowDown, RotateCcw, SquareArrowOutUpRight } from "lucide-react";
 import { Scan } from "loading-dev";
-import type { Analysis, Item, Quote, Section } from "@/lib/analyze";
+import type { Analysis, Item, Quote, Refusal, Section } from "@/lib/analyze";
 import { hostOf, logoOf, nameOfSlug, siteBySlug, urlOfSlug } from "@/lib/sites";
 import { band, pointsOf, scoreExplained, sectionScore, totalScore, worst } from "@/lib/score";
 import { ACTIONS, CATEGORIES, CATEGORY_TEXT, notFound, type Category } from "@/lib/topics";
@@ -138,35 +138,53 @@ function KnowFirst({ sections, onOpen }: { sections: Section[]; onOpen: (id: Cat
   );
 }
 
-/** The rights found in the policy, as things to do. */
-function actionsOf(sections: Section[]) {
+type Option = { label: string; quote: Refusal["quote"] };
+
+/** The rights found in the policy, as things to do, without the ones already among the refusals. */
+function actionsOf({ sections, refusals }: Result): Option[] {
   const items = sections.find((s) => s.id === "rights")?.items ?? [];
-  return ACTIONS.flatMap(([id, label]) => { const item = items.find((i) => i.id === id); return item ? [{ label, quote: item.quote }] : []; }).slice(0, 6);
+  const covered = (id: string) => (id === "optout" && refusals.length > 0) || refusals.some((r) => r.id === id);
+  return ACTIONS.flatMap(([id, label]) => { const item = items.find((i) => i.id === id); return item && !covered(id) ? [{ label, quote: item.quote }] : []; }).slice(0, 6);
 }
 
-function Actions({ actions, url }: { actions: ReturnType<typeof actionsOf>; url: string }) {
+/** `alone` is a card with no other beside it: as wide as the page, with its list on two columns. */
+function Options({ title, options, url, alone }: { title: string; options: Option[]; url: string; alone: boolean }) {
   return (
-    <section id="actions" className="chapter">
-      <Card padding={6} className="result-card">
-        <VStack gap={4}>
-          <VStack gap={1}>
-            <Heading level={2}>What you can do now</Heading>
-            <Text color="secondary" textWrap="pretty">{url ? "The policy mentions these options, and each link opens the sentence about it." : "The policy mentions these options, and you can find each one at the paragraph shown."}</Text>
-          </VStack>
-          <ul className="questions">
-            {actions.map(({ label, quote }) => (
-              <li key={label}>
-                {url ? (
-                  <Link href={quoteLink(url, quote.text)} target="_blank" rel="noreferrer">
-                    <HStack gap={1} vAlign="center"><span>{label}</span><SquareArrowOutUpRight size={13} aria-label="Opens in a new tab" style={{ flex: "none" }} /></HStack>
-                  </Link>
-                ) : <Text>{label} <Text type="supporting" color="secondary">paragraph {quote.paragraph}</Text></Text>}
-              </li>
-            ))}
-          </ul>
-        </VStack>
-      </Card>
-    </section>
+    <Card padding={5}>
+      <VStack gap={3}>
+        <Heading level={3}>{title}</Heading>
+        <ul className={alone ? "questions" : "options"}>
+          {options.map(({ label, quote }) => (
+            <li key={label}>
+              {url ? (
+                <Link href={quoteLink(url, quote.text)} target="_blank" rel="noreferrer">
+                  <HStack gap={1} vAlign="center"><span>{label}</span><SquareArrowOutUpRight size={13} aria-label="Opens in a new tab" style={{ flex: "none" }} /></HStack>
+                </Link>
+              ) : <Text>{label} <Text type="supporting" color="secondary">paragraph {quote.paragraph}</Text></Text>}
+            </li>
+          ))}
+        </ul>
+      </VStack>
+    </Card>
+  );
+}
+
+function CanDo({ result, url }: { result: Result; url: string }) {
+  const { refusals } = result;
+  const actions = actionsOf(result);
+  if (!refusals.length && !actions.length) return null;
+  const alone = !refusals.length || !actions.length;
+  return (
+    <VStack gap={4}>
+      <VStack gap={1}>
+        <Heading level={2}>What you can do</Heading>
+        <Text color="secondary" textWrap="pretty">The policy mentions these options, which can depend on where you live, and {url ? "each link opens the sentence about it" : "you can find each one at the paragraph shown"}</Text>
+      </VStack>
+      <Grid columns={{ minWidth: 300, max: alone ? 1 : 2 }} gap={4}>
+        {refusals.length > 0 && <Options title="You can refuse" options={refusals} url={url} alone={alone} />}
+        {actions.length > 0 && <Options title={refusals.length ? "You can also" : "You can"} options={actions} url={url} alone={alone} />}
+      </Grid>
+    </VStack>
   );
 }
 
@@ -335,7 +353,6 @@ export function Report() {
   // Loading and result share one layout, so React keeps the page in place and the scores fill it in.
   const total = result && totalScore(result.sections);
   const verdict = total === undefined ? undefined : band(total);
-  const actions = result ? actionsOf(result.sections) : [];
   return (
     <>
       <VStack gap={2} className="rise">
@@ -382,17 +399,17 @@ export function Report() {
       {result && (
         <>
           <div className="rise" style={{ "--i": 2 } as CSSProperties}><KnowFirst sections={result.sections} onOpen={(id) => toggle(id, true)} /></div>
-          <div className="chapters rise" style={{ "--i": 3 } as CSSProperties}>
+          <div className="rise" style={{ "--i": 3 } as CSSProperties}><CanDo result={result} url={url} /></div>
+          <div className="chapters rise" style={{ "--i": 4 } as CSSProperties}>
             <div className="chapters-outline">
               <Outline
                 label="Report sections"
-                items={[...result.sections.map((s) => ({ id: s.id as string, label: CATEGORY_TEXT[s.id].title, level: 2 })), ...(actions.length ? [{ id: "actions", label: "What you can do", level: 2 }] : [])]}
+                items={result.sections.map((s) => ({ id: s.id, label: CATEGORY_TEXT[s.id].title, level: 2 }))}
                 onNavigateStart={(id) => toggle(id as Category, true)}
               />
             </div>
             <VStack gap={4} style={{ minWidth: 0 }}>
               {result.sections.map((s) => <Chapter key={s.id} section={s} url={url} isOpen={open.includes(s.id)} onOpenChange={(o) => toggle(s.id, o)} />)}
-              {actions.length > 0 && <Actions actions={actions} url={url} />}
             </VStack>
           </div>
 

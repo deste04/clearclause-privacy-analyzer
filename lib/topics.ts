@@ -96,6 +96,21 @@ export const TOPICS: Topic[] = [
   t("profiling", "automated", "Automated decisions", "automated decisions", "It mentions decisions made by an automated system.", /\bautomated (decision|individual|processing)/i, { title: "No automated decisions", text: "It says it does not make important decisions by automated means alone." }),
 ];
 
+// "opt out of", "turn off", "stop receiving"... and, a few words later in the same sentence, what is refused.
+const refuse = (what: string, also = "") =>
+  new RegExp(String.raw`(?:\bopt(?:ing|ed)?[- ]?out(?: of| from)?|\b(?:right to|can|may) (?:object to|refuse|decline)|\b(?:turn|switch)(?:ing)? off|\b(?:disabl|declin|refus)(?:e|ing)|\b(?:reject|block)(?:ing)?|\bstop receiving|\bchoose not to (?:receive|have|allow|see))\b[^.,;:?]{0,60}?(?:${what})${also && `|${also}`}`, "i");
+
+/** What the reader can say no to, the most important first. */
+export const REFUSALS: { id: string; label: string; re: RegExp }[] = [
+  { id: "sale", label: "The sale of your data", re: refuse(String.raw`\b(?:sale|sell|selling)\b`, String.raw`\bdo not sell(?: or share)? my\b`) },
+  { id: "ai", label: "AI training on your data", re: refuse(String.raw`\btrain(?:ing)?\b[^.;]{0,40}\b(?:models?|ai)\b`) },
+  { id: "ads", label: "Personalized ads", re: refuse(String.raw`\b(?:personali[sz]ed|targeted|interest[- ]based|behaviou?ral|tailored)\b[^.;]{0,15}\b(?:ads?|adverti\w+)\b`) },
+  { id: "marketing", label: "Promotional emails and messages", re: refuse(String.raw`\b(?:marketing|promotional|newsletters?)\b(?! pages?)`, String.raw`\bunsubscrib\w+\b[^.;]{0,80}\b(?:e-?mails?|marketing|promotional|newsletters?|communications|messages)\b|\b(?:e-?mails?|marketing|promotional|newsletters?)\b[^.;]{0,80}\bunsubscrib`) },
+  { id: "cookies", label: "Cookies", re: refuse(String.raw`\bcookies\b`) },
+  { id: "location", label: "Access to your location", re: refuse(String.raw`\blocation\b`) },
+  { id: "profiling", label: "Profiling and automated decisions", re: refuse(String.raw`\bprofiling\b|\bautomated decision`) },
+];
+
 /** The rights as things to do, the most useful first. */
 export const ACTIONS: [topic: string, label: string][] = [
   ["delete", "Ask to delete your data or account"],

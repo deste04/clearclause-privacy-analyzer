@@ -292,6 +292,7 @@ html[data-scrolled] .site-nav {
 .know-first { height: 100%; }
 .know-first > :last-child { margin-block-start: auto; }
 .know-first .pill { align-self: center; margin: 0; }
+.options { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--spacing-3); }
 .pill-lg { align-self: center; margin: 0; padding: 4px 12px; font-size: 0.875rem; }
 
 /* A topic we looked for and didn't find: no tone, and a dashed empty box instead of the quote. */

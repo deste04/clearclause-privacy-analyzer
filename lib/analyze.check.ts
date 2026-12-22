@@ -3,13 +3,17 @@ import assert from "node:assert";
 import { execFileSync } from "node:child_process";
 import { readFileSync, readdirSync } from "node:fs";
 import { parseHTML } from "linkedom";
-import { analyze, denied, isEnglish, isPolicy, sentences, toClauses } from "./analyze";
+import { analyze, denied, isEnglish, isPolicy, refusals, sentences, toClauses } from "./analyze";
 import { readHtml, robotsReserves as r, textToBlocks, toBlocks } from "./fetchPolicy";
 import { classify } from "./model";
 import { pointsOf, scoreExplained, sectionScore, totalScore, worst } from "./score";
 import { SITES, analysisPath, nameOfSlug, searchSites, slugOf, urlOfSlug } from "./sites";
 import { ACTIONS, DURATION, TOPICS, duration, notFound } from "./topics";
 
+const refused = (...units: string[]) => refusals([{ section: "", paragraph: 1, units }]).map((x) => x.id).join();
+assert.equal(refused("You can opt out of personalized ads.", "Click the unsubscribe link in our emails.", "You may refuse cookies."), "ads,marketing,cookies");
+assert.equal(refused("You cannot unsubscribe from transactional messages.", "We use cookies for targeted advertising.", "If you disable cookies on the Marketing Pages, ads change."), "cookies");
+assert.equal(refusals([{ section: "", paragraph: 1, units: ["If you block cookies, some features will not work.", "You can block cookies in your browser."] }])[0].quote.text, "You can block cookies in your browser.");
 assert(r("User-agent: GPTBot\nDisallow: /", "/privacy"));
 assert(!r("User-agent: Googlebot\nDisallow: /\n\nUser-agent: GPTBot\nAllow: /", "/x"));
 assert(!r("User-agent: *\nDisallow: /*.html$", "/a/b.html?x"));

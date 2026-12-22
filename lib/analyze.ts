@@ -1,11 +1,12 @@
 import type { Block } from "./fetchPolicy";
 import { classify } from "./model";
-import { CATEGORIES, CATEGORY_TEXT, DURATION, TOPICS, duration, type Category } from "./topics";
+import { CATEGORIES, CATEGORY_TEXT, DURATION, duration, REFUSALS, TOPICS, type Category } from "./topics";
 
 export type Quote = { text: string; section: string; paragraph: number; confidence: number; byRule: boolean };
 export type Item = { id: string; title: string; text: string; short: string; denied: boolean; quote: Quote };
 export type Section = { id: Category; items: Item[]; clauses: Quote[] };
-export type Analysis = { words: number; clauses: number; sections: Section[] };
+export type Refusal = { id: string; label: string; quote: Pick<Quote, "text" | "section" | "paragraph"> };
+export type Analysis = { words: number; clauses: number; sections: Section[]; refusals: Refusal[] };
 
 type Clause = { section: string; paragraph: number; units: string[]; context: string };
 
@@ -90,6 +91,20 @@ export function isPolicy(text: string) {
   return perThousand(/\bprivacy\b|\b(personal|your) (data|information)\b|\bGDPR\b|\bthird part(y|ies)\b/gi) >= 4 && perThousand(/\b(we|us|our)\b/gi) >= 10;
 }
 
+/**
+ * What the policy says the reader can refuse, each with the sentence that says so. "You cannot unsubscribe" doesn't count, and a sentence
+ * on what happens afterwards ("if you block cookies, some features will not work") is the quote only when there is no other.
+ */
+export function refusals(clauses: Pick<Clause, "section" | "paragraph" | "units">[]): Refusal[] {
+  const units = clauses.flatMap(({ section, paragraph, units }) => units.map((text) => ({ text, section, paragraph })));
+  const after = (text: string) => Number(/\b(?:if|when|once) you\b|\b(?:still|impair|affect|less relevant)\b/i.test(text));
+  return REFUSALS.flatMap(({ id, label, re }) => {
+    const found = units.filter(({ text }) => { const match = text.match(re); return match && !/\b(?:cannot|can['’]t|not able to|unable to)\b/i.test(text.slice(0, match.index! + match[0].length)); });
+    const quote = found.sort((a, b) => after(a.text) - after(b.text))[0];
+    return quote ? [{ id, label, quote }] : [];
+  });
+}
+
 export async function analyze(blocks: Block[]): Promise<Analysis> {
   const clauses = toClauses(blocks);
   const full = clauses.map((c) => `${c.context} ${c.units.join(" ")}`.trim());
@@ -150,5 +165,5 @@ export async function analyze(blocks: Block[]): Promise<Analysis> {
     return { id, items, clauses: found.map((i) => quote(i, clauses[i].units.join(" "), id)) };
   });
 
-  return { words: count(full.join(" ")), clauses: clauses.length, sections };
+  return { words: count(full.join(" ")), clauses: clauses.length, sections, refusals: refusals(clauses) };
 }
