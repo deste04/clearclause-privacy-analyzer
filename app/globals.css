@@ -228,6 +228,8 @@ html[data-scrolled] .site-nav {
 @media (max-width: 768px) {
   .chapter { --text-body-leading: 1.65; }
   .original figcaption { line-height: 1.5; }
+  /* A label on two lines, not a text to read: its lines stay close, with room around for a finger. */
+  .chapter-trigger { --text-body-leading: 1.4; padding-block: var(--spacing-2); }
 }
 /* Pages of plain text, such as Privacy. */
 .prose.prose { line-height: 1.65; }
@@ -292,7 +294,16 @@ html[data-scrolled] .site-nav {
 .know-first { height: 100%; }
 .know-first > :last-child { margin-block-start: auto; }
 .know-first .pill { align-self: center; margin: 0; }
-.options { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--spacing-3); }
+.options { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--spacing-3) var(--spacing-6); }
+.options-wide { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+/* On phones each option is a row as wide as the card, tall enough for a finger, with its icon at the end. */
+@media (max-width: 480px) {
+  .know-first.know-first { gap: var(--spacing-2); }
+  .options { grid-template-columns: minmax(0, 1fr); gap: 0; margin-block-end: calc(var(--spacing-3) * -1); }
+  .options li { display: grid; align-items: center; min-height: 44px; border-block-start: 1px solid var(--color-border); }
+  .options a { display: grid; align-items: center; box-sizing: border-box; width: 100%; min-height: 44px; padding-block: var(--spacing-2); }
+  .options a div { justify-content: space-between; width: 100%; }
+}
 .pill-lg { align-self: center; margin: 0; padding: 4px 12px; font-size: 0.875rem; }
 
 /* A topic we looked for and didn't find: no tone, and a dashed empty box instead of the quote. */

@@ -115,7 +115,7 @@ function KnowFirst({ sections, onOpen }: { sections: Section[]; onOpen: (id: Cat
         {found.map(({ item, category, points }) => {
           const Icon = ICONS[category];
           return (
-            <ClickableCard key={category + item.id} label={`${item.title}, see the clause`} href={`#${category}`} onClick={() => onOpen(category)} padding={5}>
+            <ClickableCard key={category + item.id} label={`${item.title}, see the clause`} href={`#${category}`} onClick={() => onOpen(category)} padding={5} className="result-card">
               <VStack gap={3} className="know-first">
                 <HStack gap={2} vAlign="center" hAlign="between">
                   <HStack gap={2} vAlign="center">
@@ -150,10 +150,10 @@ function actionsOf({ sections, refusals }: Result): Option[] {
 /** `alone` is a card with no other beside it: as wide as the page, with its list on two columns. */
 function Options({ title, options, url, alone }: { title: string; options: Option[]; url: string; alone: boolean }) {
   return (
-    <Card padding={5}>
+    <Card padding={5} className="result-card">
       <VStack gap={3}>
         <Heading level={3}>{title}</Heading>
-        <ul className={alone ? "questions" : "options"}>
+        <ul className={alone ? "options options-wide" : "options"}>
           {options.map(({ label, quote }) => (
             <li key={label}>
               {url ? (
@@ -282,7 +282,7 @@ function Chapter({ section, url, isOpen, onOpenChange }: ChapterProps) {
               isOpen={isOpen}
               onOpenChange={onOpenChange}
               chevronPosition="start"
-              trigger={<Text weight="medium">{!items.length ? "What we looked for" : `${items.length === 1 ? "Explanation and original clause" : `${items.length} explanations and original clauses`}${absent.length ? `, ${absent.length} not found` : ""}`}</Text>}
+              trigger={<Text weight="medium" display="block" className="chapter-trigger" textWrap="pretty">{!items.length ? "What we looked for" : `${items.length === 1 ? "Explanation and original clause" : `${items.length} explanations and original clauses`}${absent.length ? `, ${absent.length} not found` : ""}`}</Text>}
             >
               {score !== undefined && <Text type="supporting" color="secondary" display="block" textWrap="pretty" className="score-explained">{scoreExplained(section)}</Text>}
               <div className="explanations">{items.map((item) => <Explained key={item.id} item={item} category={section.id} url={url} />)}{absent.map((a) => <Absent key={a.id} topic={a} category={section.id} />)}</div>
