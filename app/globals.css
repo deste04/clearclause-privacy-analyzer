@@ -217,6 +217,10 @@ html[data-scrolled] .site-nav {
 @media (min-width: 1024px) {
   .chapters { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: var(--spacing-8); align-items: start; }
   .chapters-outline { display: block; position: sticky; inset-block-start: 80px; }
+  /* The last row keeps the same columns: the button under the outline, the two notes at the edges of the cards. */
+  .result-actions.result-actions { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: var(--spacing-8); }
+  .result-actions > :first-child { justify-self: start; }
+  .result-notes.result-notes { flex-direction: row; justify-content: space-between; gap: var(--spacing-4); }
 }
 /* Anchors land below the sticky header. */
 .chapter { scroll-margin-block-start: 80px; }

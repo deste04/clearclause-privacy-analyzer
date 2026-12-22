@@ -23,7 +23,7 @@ import { ICONS } from "../../categoryIcons";
 import { CountUp } from "../../CountUp";
 import { PasteBox } from "../../PasteBox";
 
-type Result = Analysis & { title: string; truncated: boolean };
+type Result = Analysis & { title: string; truncated: boolean; analyzedAt: number };
 type Outcome = { key: string; result?: Result; error?: string; unread?: boolean };
 
 // Results seen in this tab: going back to one shows it at once.
@@ -322,7 +322,10 @@ export function Report() {
 
           <HStack gap={3} vAlign="center" wrap="wrap" className="result-actions">
             <Button label="Analyze another policy" variant="secondary" icon={<RotateCcw size={16} />} href="/" />
-            <Text type="supporting" color="secondary">An automated reading that can be wrong and is not legal advice</Text>
+            <VStack gap={0} className="result-notes">
+              <Text type="supporting" color="secondary">Analysis updated on {new Date(result.analyzedAt).toLocaleString("en-US", { dateStyle: "long", timeStyle: "short" })}</Text>
+              <Text type="supporting" color="secondary">An automated reading that can be wrong and is not legal advice</Text>
+            </VStack>
           </HStack>
         </>
       )}

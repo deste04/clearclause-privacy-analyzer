@@ -20,7 +20,8 @@ async function check(title: string, blocks: Block[]): Promise<Result> {
   if (!isPolicy(`${title} ${text}`)) return fail("This doesn't look like a privacy policy");
 
   const result = await analyze(blocks);
-  return { status: 200, body: { title, truncated: chars > MAX_CHARS, ...result } };
+  // Saved with the report: one from the cache keeps the time it was made.
+  return { status: 200, body: { title, truncated: chars > MAX_CHARS, analyzedAt: Date.now(), ...result } };
 }
 
 // A link's report is kept for a day at most, shared by every server instance. Failures only for a minute: a site that is down for a moment would stay broken for a day.
