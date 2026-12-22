@@ -76,9 +76,9 @@ body { background: var(--color-background-body); }
   transition: background-color 0.2s, backdrop-filter 0.2s;
 }
 
-/* Same 28px between what you see on the right as between the links on the left, and 16px from the edge as the logo.
+/* 20px between what you see on the right, and 16px from the edge as the logo.
    The icon buttons bring 8px of their own padding on each side, a filled one does not. */
-.site-nav.site-nav > div:last-child { gap: 12px; }
+.site-nav.site-nav > div:last-child { gap: 4px; }
 .nav-download.nav-download { margin-inline: 8px; }
 
 html[data-scrolled] {
@@ -253,6 +253,16 @@ html[data-scrolled] .site-nav {
 .browse-all { display: flex; justify-content: center; }
 @media (max-width: 480px) {
   .browse-all > * { flex: 1; }
+}
+/* Site cards: on phones as tall as the link field (56px), roomier on wider windows. The card's own padding is the phone one. */
+.site-card { padding-inline: var(--spacing-1); }
+@media (max-width: 480px) {
+  .site-grid.site-grid { gap: var(--spacing-2); }
+  .site-card { --text-large-size: var(--text-body-size); --text-large-leading: var(--text-body-leading); }
+  .site-card .site-icon { width: 32px; height: 32px; }
+}
+@media (min-width: 481px) {
+  .site-card { padding: var(--spacing-1) var(--spacing-2); }
 }
 /* Logos come in any shape and colour: a white tile keeps the dark ones readable on the dark theme. */
 .site-icon { flex: none; border-radius: 8px; background: #fff; padding: 3px; object-fit: contain; }

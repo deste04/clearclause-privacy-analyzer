@@ -44,14 +44,14 @@ export default function Home() {
               Paste a privacy policy link and see in plain words what the site collects, who gets it and for how long.
             </Text>
           </VStack>
-          <div className="rise" style={{ "--i": 1, width: "100%", maxWidth: 640 } as CSSProperties}><LinkForm /></div>
+          <div className="rise" style={{ "--i": 1, width: "100%", maxWidth: 800 } as CSSProperties}><LinkForm /></div>
         </VStack>
 
         <div className="rise" style={{ "--i": 2 } as CSSProperties}>
           <Section id="sites" variant="transparent" padding={0}>
             <VStack gap={4}>
               <Heading level={2} type="display-3" justify="center" textWrap="balance">What big sites do with your data</Heading>
-              <Grid columns={{ minWidth: 280, max: 3 }} gap={4}>
+              <Grid columns={{ minWidth: 280, max: 3 }} gap={4} className="site-grid">
                 {HOME_SITES.map((site) => <SiteCard key={site.url} {...site} />)}
               </Grid>
               <div className="browse-all">
