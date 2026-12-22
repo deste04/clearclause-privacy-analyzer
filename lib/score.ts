@@ -53,6 +53,12 @@ export function totalScore(sections: Pick<Section, "id" | "items">[]) {
   return Math.round((scores.reduce((a, b) => a + b, 0) / Math.max(scores.length, 1)) * 10);
 }
 
+/** The practices that cost the most points, worst first. */
+export function worst(sections: Section[], max = 3) {
+  return sections.flatMap(({ id, items }) => items.map((item) => ({ item, category: id, points: pointsOf(id, item.id) })))
+    .filter((w) => w.points < 0).sort((a, b) => a.points - b.points).slice(0, max);
+}
+
 /** Same bands for the total and the categories, on a 0 to 100 scale. */
 export function band(score: number) {
   if (score >= 70) return { label: "Favorable to you", tone: "good" } as const;

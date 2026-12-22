@@ -6,19 +6,21 @@ import { usePathname, useSearchParams } from "next/navigation";
 import { Banner } from "@astryxdesign/core/Banner";
 import { Button } from "@astryxdesign/core/Button";
 import { Card } from "@astryxdesign/core/Card";
+import { ClickableCard } from "@astryxdesign/core/ClickableCard";
 import { Collapsible } from "@astryxdesign/core/Collapsible";
+import { Grid } from "@astryxdesign/core/Grid";
 import { Heading } from "@astryxdesign/core/Heading";
 import { HStack } from "@astryxdesign/core/HStack";
 import { Link } from "@astryxdesign/core/Link";
 import { Outline } from "@astryxdesign/core/Outline";
 import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
-import { RotateCcw, SquareArrowOutUpRight } from "lucide-react";
+import { ArrowDown, RotateCcw, SquareArrowOutUpRight } from "lucide-react";
 import { Scan } from "loading-dev";
 import type { Analysis, Item, Quote, Section } from "@/lib/analyze";
 import { hostOf, logoOf, nameOfSlug, siteBySlug, urlOfSlug } from "@/lib/sites";
-import { band, pointsOf, scoreExplained, sectionScore, totalScore } from "@/lib/score";
-import { CATEGORIES, CATEGORY_TEXT, notFound, type Category } from "@/lib/topics";
+import { band, pointsOf, scoreExplained, sectionScore, totalScore, worst } from "@/lib/score";
+import { ACTIONS, CATEGORIES, CATEGORY_TEXT, notFound, type Category } from "@/lib/topics";
 import { ICONS } from "../../categoryIcons";
 import { CountUp } from "../../CountUp";
 import { PasteBox } from "../../PasteBox";
@@ -95,6 +97,79 @@ function Original({ quote, url }: { quote: Quote; url: string }) {
 
 const signed = (n: number) => n.toLocaleString("en-US", { signDisplay: "always" });
 
+function Points({ value }: { value: number }) {
+  return <span className="pill" data-tone={value > 0 ? "good" : "bad"}>{signed(value)} {Math.abs(value) === 1 ? "point" : "points"}</span>;
+}
+
+/** The practices that weigh the most on the score, for who only has a moment. */
+function KnowFirst({ sections, onOpen }: { sections: Section[]; onOpen: (id: Category) => void }) {
+  const found = worst(sections);
+  if (!found.length) return null;
+  return (
+    <VStack gap={4}>
+      <VStack gap={1}>
+        <Heading level={2}>What to know first</Heading>
+        <Text color="secondary" textWrap="pretty">{found.length > 1 ? "The practices that cost this policy the most points" : "The practice that costs this policy the most points"}</Text>
+      </VStack>
+      <Grid columns={{ minWidth: 260, max: 3 }} gap={4}>
+        {found.map(({ item, category, points }) => {
+          const Icon = ICONS[category];
+          return (
+            <ClickableCard key={category + item.id} label={`${item.title}, see the clause`} href={`#${category}`} onClick={() => onOpen(category)} padding={5}>
+              <VStack gap={3} className="know-first">
+                <HStack gap={2} vAlign="center" hAlign="between">
+                  <HStack gap={2} vAlign="center">
+                    <Icon size={18} aria-hidden style={{ flex: "none" }} />
+                    <Text type="supporting" color="secondary">{CATEGORY_TEXT[category].title}</Text>
+                  </HStack>
+                  <Points value={points} />
+                </HStack>
+                <VStack gap={1}>
+                  <Heading level={3}>{item.title}</Heading>
+                  <Text color="secondary" textWrap="pretty">{item.text}</Text>
+                </VStack>
+                <HStack gap={1} vAlign="center"><Text weight="medium">See the clause</Text><ArrowDown size={14} aria-hidden /></HStack>
+              </VStack>
+            </ClickableCard>
+          );
+        })}
+      </Grid>
+    </VStack>
+  );
+}
+
+/** The rights found in the policy, as things to do. */
+function actionsOf(sections: Section[]) {
+  const items = sections.find((s) => s.id === "rights")?.items ?? [];
+  return ACTIONS.flatMap(([id, label]) => { const item = items.find((i) => i.id === id); return item ? [{ label, quote: item.quote }] : []; }).slice(0, 6);
+}
+
+function Actions({ actions, url }: { actions: ReturnType<typeof actionsOf>; url: string }) {
+  return (
+    <section id="actions" className="chapter">
+      <Card padding={6} className="result-card">
+        <VStack gap={4}>
+          <VStack gap={1}>
+            <Heading level={2}>What you can do now</Heading>
+            <Text color="secondary" textWrap="pretty">{url ? "The policy mentions these options, and each link opens the sentence about it." : "The policy mentions these options, and you can find each one at the paragraph shown."}</Text>
+          </VStack>
+          <ul className="questions">
+            {actions.map(({ label, quote }) => (
+              <li key={label}>
+                {url ? (
+                  <Link href={quoteLink(url, quote.text)} target="_blank" rel="noreferrer">
+                    <HStack gap={1} vAlign="center"><span>{label}</span><SquareArrowOutUpRight size={13} aria-label="Opens in a new tab" style={{ flex: "none" }} /></HStack>
+                  </Link>
+                ) : <Text>{label} <Text type="supporting" color="secondary">paragraph {quote.paragraph}</Text></Text>}
+              </li>
+            ))}
+          </ul>
+        </VStack>
+      </Card>
+    </section>
+  );
+}
+
 function Explained({ item, category, url }: { item: Item; category: Category; url: string }) {
   const points = pointsOf(category, item.id);
   return (
@@ -102,9 +177,7 @@ function Explained({ item, category, url }: { item: Item; category: Category; ur
       <VStack gap={1}>
         <Heading level={3}>{item.title}</Heading>
         <Text color="secondary" textWrap="pretty">{item.text}</Text>
-        {points ? (
-          <span className="pill" data-tone={points > 0 ? "good" : "bad"}>{signed(points)} {Math.abs(points) === 1 ? "point" : "points"}</span>
-        ) : <Text type="supporting" color="secondary">Doesn&rsquo;t change the score</Text>}
+        {points ? <Points value={points} /> : <Text type="supporting" color="secondary">Doesn&rsquo;t change the score</Text>}
       </VStack>
       <Original quote={item.quote} url={url} />
     </div>
@@ -229,8 +302,8 @@ export function Report() {
   // The Chrome extension hands over the page's HTML and says which site it comes from.
   const from = pasted ? params.get("site") : null;
   const [outcome, setOutcome] = useState<Outcome>();
-  // Closed at first, apart from one that shows what is inside: seven summaries fit in a glance.
-  const [open, setOpen] = useState<Category[]>(["collection"]);
+  // Closed at first, apart from one that shows what is inside: seven summaries fit in a glance. On phones that one alone is several screens long, so it is closed too.
+  const [open, setOpen] = useState<Category[]>(() => (typeof window !== "undefined" && matchMedia("(min-width: 769px)").matches ? ["collection"] : []));
   const toggle = (id: Category, isOpen: boolean) => setOpen((ids) => (isOpen ? [...ids.filter((i) => i !== id), id] : ids.filter((i) => i !== id)));
 
   useEffect(() => {
@@ -262,6 +335,7 @@ export function Report() {
   // Loading and result share one layout, so React keeps the page in place and the scores fill it in.
   const total = result && totalScore(result.sections);
   const verdict = total === undefined ? undefined : band(total);
+  const actions = result ? actionsOf(result.sections) : [];
   return (
     <>
       <VStack gap={2} className="rise">
@@ -307,16 +381,18 @@ export function Report() {
 
       {result && (
         <>
-          <div className="chapters rise" style={{ "--i": 2 } as CSSProperties}>
+          <div className="rise" style={{ "--i": 2 } as CSSProperties}><KnowFirst sections={result.sections} onOpen={(id) => toggle(id, true)} /></div>
+          <div className="chapters rise" style={{ "--i": 3 } as CSSProperties}>
             <div className="chapters-outline">
               <Outline
                 label="Report sections"
-                items={result.sections.map((s) => ({ id: s.id, label: CATEGORY_TEXT[s.id].title, level: 2 }))}
+                items={[...result.sections.map((s) => ({ id: s.id as string, label: CATEGORY_TEXT[s.id].title, level: 2 })), ...(actions.length ? [{ id: "actions", label: "What you can do", level: 2 }] : [])]}
                 onNavigateStart={(id) => toggle(id as Category, true)}
               />
             </div>
             <VStack gap={4} style={{ minWidth: 0 }}>
               {result.sections.map((s) => <Chapter key={s.id} section={s} url={url} isOpen={open.includes(s.id)} onOpenChange={(o) => toggle(s.id, o)} />)}
+              {actions.length > 0 && <Actions actions={actions} url={url} />}
             </VStack>
           </div>
 

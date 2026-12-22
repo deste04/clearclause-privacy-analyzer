@@ -96,6 +96,20 @@ export const TOPICS: Topic[] = [
   t("profiling", "automated", "Automated decisions", "automated decisions", "It mentions decisions made by an automated system.", /\bautomated (decision|individual|processing)/i, { title: "No automated decisions", text: "It says it does not make important decisions by automated means alone." }),
 ];
 
+/** The rights as things to do, the most useful first. */
+export const ACTIONS: [topic: string, label: string][] = [
+  ["delete", "Ask to delete your data or account"],
+  ["optout", "Say no to promotional emails or ads"],
+  ["access", "Ask for a copy of your data"],
+  ["portability", "Download your data or move it elsewhere"],
+  ["object", "Object to some uses of your data"],
+  ["consent", "Take back consent you have given"],
+  ["settings", "Change your privacy settings"],
+  ["cookies", "Block or delete cookies"],
+  ["correct", "Fix data that is wrong"],
+  ["complaint", "Complain to the data protection authority"],
+];
+
 /** The topics worth points in the categories where silence leaves the reader without an answer (the self-check keeps them in step with lib/score.ts). */
 const EXPECTED: Partial<Record<Category, Record<string, string>>> = {
   retention: { period: "an exact time", delete: "when data is deleted" },

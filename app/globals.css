@@ -288,6 +288,10 @@ html[data-scrolled] .site-nav {
   font-size: 0.8125rem; font-weight: 600; font-variant-numeric: tabular-nums;
   color: var(--tone); background: color-mix(in srgb, var(--tone) 12%, transparent);
 }
+/* What to know first: the last line sits at the bottom of each card, so it lines up across them. */
+.know-first { height: 100%; }
+.know-first > :last-child { margin-block-start: auto; }
+.know-first .pill { align-self: center; margin: 0; }
 .pill-lg { align-self: center; margin: 0; padding: 4px 12px; font-size: 0.875rem; }
 
 /* A topic we looked for and didn't find: no tone, and a dashed empty box instead of the quote. */

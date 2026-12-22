@@ -6,9 +6,9 @@ import { parseHTML } from "linkedom";
 import { analyze, denied, isEnglish, isPolicy, sentences, toClauses } from "./analyze";
 import { readHtml, robotsReserves as r, textToBlocks, toBlocks } from "./fetchPolicy";
 import { classify } from "./model";
-import { pointsOf, scoreExplained, sectionScore, totalScore } from "./score";
+import { pointsOf, scoreExplained, sectionScore, totalScore, worst } from "./score";
 import { SITES, analysisPath, nameOfSlug, searchSites, slugOf, urlOfSlug } from "./sites";
-import { DURATION, TOPICS, duration, notFound } from "./topics";
+import { ACTIONS, DURATION, TOPICS, duration, notFound } from "./topics";
 
 assert(r("User-agent: GPTBot\nDisallow: /", "/privacy"));
 assert(!r("User-agent: Googlebot\nDisallow: /\n\nUser-agent: GPTBot\nAllow: /", "/x"));
@@ -95,6 +95,9 @@ async function main() {
   assert.equal(sectionScore(result.sections[2]), 10);
   assert.equal(sectionScore(result.sections[3]), 10);
   assert.equal(sectionScore({ id: "security", items: [] }), 0);
+  const found = (id: string) => ({ ...result.sections[2].items[0], id });
+  assert.deepEqual(worst([{ id: "sharing", items: [found("merger"), found("sale"), found("sale-no")], clauses: [] }, { id: "usage", items: [found("ai")], clauses: [] }]).map((w) => w.item.id), ["sale", "ai", "merger"]);
+  assert(ACTIONS.every(([id]) => TOPICS.some((t) => t.category === "rights" && t.id === id)));
   assert.equal(sectionScore({ id: "profiling", items: [] }), undefined);
   assert.equal(totalScore([{ id: "security", items: [] }, result.sections[3]]), 50);
   assert.equal(scoreExplained(result.sections[2]), "The score starts from 10 points, gains 1 point and loses 0.5 points for what we found and stops at 10, the maximum.");
