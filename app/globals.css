@@ -296,12 +296,19 @@ html[data-scrolled] .site-nav {
 .know-first .pill { align-self: center; margin: 0; }
 .options { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--spacing-3) var(--spacing-6); }
 .option-label { display: flex; flex-wrap: wrap; align-items: center; gap: var(--spacing-1) var(--spacing-2); }
+.options li { min-width: 0; }
 .options-wide { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-/* On phones each option is a row as wide as the card, tall enough for a finger, with its icon at the end. */
+.option-quote { padding-block: var(--spacing-2); }
 @media (max-width: 480px) {
   .know-first.know-first { gap: var(--spacing-2); }
+}
+/* On phones and in the extension's panel each option is a row as wide as the card, tall enough for a finger, with its icon at the end. */
+@media (max-width: 640px) {
   .options { grid-template-columns: minmax(0, 1fr); gap: 0; margin-block-end: calc(var(--spacing-3) * -1); }
-  .options li { display: grid; align-items: center; min-height: 44px; border-block-start: 1px solid var(--color-border); }
+  .options li { border-block-start: 1px solid var(--color-border); }
+  .options button { min-height: 44px; }
+  .options button .option-label { padding-block: var(--spacing-2); }
+  .option-quote { padding-block: 0 var(--spacing-4); }
   .options a { display: grid; align-items: center; box-sizing: border-box; width: 100%; min-height: 44px; padding-block: var(--spacing-2); }
   .options a div { justify-content: space-between; width: 100%; }
 }

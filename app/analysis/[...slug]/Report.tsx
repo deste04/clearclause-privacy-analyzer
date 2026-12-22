@@ -19,7 +19,7 @@ import { VStack } from "@astryxdesign/core/VStack";
 import { ArrowDown, RotateCcw, SquareArrowOutUpRight } from "lucide-react";
 import ReactCountryFlag from "react-country-flag";
 import { Scan } from "loading-dev";
-import type { Analysis, Item, Quote, Refusal, Section } from "@/lib/analyze";
+import type { Analysis, Item, Refusal, Section } from "@/lib/analyze";
 import { hostOf, logoOf, nameOfSlug, siteBySlug, urlOfSlug } from "@/lib/sites";
 import { band, pointsOf, scoreExplained, sectionScore, totalScore, worst } from "@/lib/score";
 import { flagsOf, ACTIONS, CATEGORIES, CATEGORY_TEXT, notFound, type Category } from "@/lib/topics";
@@ -81,7 +81,7 @@ function summary({ id, items }: Section) {
   }
 }
 
-function Original({ quote, url }: { quote: Quote; url: string }) {
+function Original({ quote, url }: { quote: Refusal["quote"]; url: string }) {
   const place = `${quote.section ? `${quote.section}, ` : ""}paragraph ${quote.paragraph}`;
   return (
     <figure className="original">
@@ -165,15 +165,19 @@ function Options({ title, options, url, alone }: { title: string; options: Optio
       <VStack gap={3}>
         <Heading level={3}>{title}</Heading>
         <ul className={alone ? "options options-wide" : "options"}>
-          {options.map(({ label, quote }) => (
-            <li key={label}>
+          {options.map(({ label, quote }) => {
+            const name = <span className="option-label">{label}{quote.place && <Place name={quote.place} />}</span>;
+            return <li key={label}>
               {url ? (
                 <Link href={quoteLink(url, quote.text)} target="_blank" rel="noreferrer">
-                  <HStack gap={1} vAlign="center"><span className="option-label">{label}{quote.place && <Place name={quote.place} />}</span><SquareArrowOutUpRight size={13} aria-label="Opens in a new tab" style={{ flex: "none" }} /></HStack>
+                  <HStack gap={1} vAlign="center">{name}<SquareArrowOutUpRight size={13} aria-label="Opens in a new tab" style={{ flex: "none" }} /></HStack>
                 </Link>
-              ) : <Text className="option-label">{label}{quote.place && <Place name={quote.place} />}<Text type="supporting" color="secondary">paragraph {quote.paragraph}</Text></Text>}
-            </li>
-          ))}
+              ) : (
+                // A pasted text or a page read by the extension has no address to open: the sentence shows here.
+                <Collapsible defaultIsOpen={false} trigger={<Text>{name}</Text>}><div className="option-quote"><Original quote={quote} url="" /></div></Collapsible>
+              )}
+            </li>;
+          })}
         </ul>
       </VStack>
     </Card>
@@ -190,7 +194,7 @@ function CanDo({ result, url }: { result: Result; url: string }) {
     <VStack gap={4}>
       <VStack gap={1}>
         <Heading level={2}>What you can do</Heading>
-        <Text color="secondary" textWrap="pretty">The policy mentions these options, {limited ? "some only for the places on their label" : "which can depend on where you live"}, and {url ? "each link opens the sentence about it" : "you can find each one at the paragraph shown"}</Text>
+        <Text color="secondary" textWrap="pretty">The policy mentions these options, {limited ? "some only for the places on their label" : "which can depend on where you live"}, and each one opens the sentence about it</Text>
       </VStack>
       <Grid columns={{ minWidth: 300, max: alone ? 1 : 2 }} gap={4}>
         {refusals.length > 0 && <Options title="You can refuse" options={refusals} url={url} alone={alone} />}
