@@ -69,7 +69,12 @@ const DENIAL = /\b(?:do not|don['’]t|does not|doesn['’]t|did not|never|will 
 // A "but" or "unless" in between turns it back: "we do not sell data but we share it with partners".
 const TURN = /\b(?:but|however|unless|except|although|other than|instead|if you)\b/i;
 
+// The denial may also follow, when the match is in the subject: "payment details are also excluded". A new subject or verb in between breaks the link.
+const DENIED_AFTER = /^(?:(?!\b(?:we|you|they|it|which|that|is|are|was|were|may|can|will|to|for|when)\b)[^.;:]){0,100}\b(?:is|are|was|were|will be)(?: \w+)? (?:excluded|(?:not|never)(?: \w+)? (?:collected|recorded|captured))\b/i;
+
 export function denied(sentence: string, at: number) {
+  // With a "we" before, the match is more likely an object: "we collect payment details, and health data is excluded".
+  if (DENIED_AFTER.test(sentence.slice(at)) && !/\bwe\b/i.test(sentence.slice(0, at)) && !/\buntil\b/i.test(sentence.slice(at)) && !TURN.test(sentence.slice(at))) return true;
   const hit = sentence.slice(0, at).match(DENIAL);
   if (hit) return !TURN.test(hit[0]);
   // "no marketing", "without advertising": only right before the match.
