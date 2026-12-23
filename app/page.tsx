@@ -17,6 +17,7 @@ import { CATEGORY_TEXT, CATEGORIES } from "@/lib/topics";
 import { ICONS } from "./categoryIcons";
 import { LinkForm } from "./LinkForm";
 import { SiteCard } from "./SiteCard";
+import { SocialButtons } from "./SocialButtons";
 
 const STEPS = [
   ["Pick a site or paste a link", "Choose one of the sites above, or paste the link to any privacy policy in English."],
@@ -138,10 +139,11 @@ export default function Home() {
                   <Link href="https://github.com/deste04/clearclause-privacy-analyzer#readme" isExternalLink>Technical details</Link>
                 </HStack>
               </HStack>
-              <HStack gap={2} wrap="wrap">
+              <HStack gap={4} hAlign="between" vAlign="center" wrap="wrap">
                 <Text type="supporting" color="secondary">
                   Created by <Link href="https://github.com/deste04" isExternalLink>deste04</Link>
                 </Text>
+                <SocialButtons />
               </HStack>
             </VStack>
           </footer>
