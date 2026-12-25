@@ -268,7 +268,8 @@ html[data-scrolled] .site-nav {
 [data-reached] .policy-mark { background-size: 100% 100%; }
 /* How it works: one drawing under the stepper, a column for each step. --p is how far the scroll has come, from 0 to 1 (HowItWorks.tsx). The link leads to a page of the policy,
    and each highlighted line to a note in the margin: the paragraphs and the notes have the same height, so that the lines are straight. */
-.how { --row: 84px; --line: 72px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: center; }
+.how-page, .how-notes { --row: 84px; }
+.how { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: center; }
 .how-link { display: grid; grid-template-columns: max-content 1fr; gap: 12px; align-items: center; font-size: 1.125rem; }
 .how-link span { text-decoration: underline; text-underline-offset: 5px; text-decoration-color: var(--color-text-secondary); }
 .how-link::after, .how-notes li::before { content: ""; height: 2px; background: var(--color-text-secondary); transform-origin: left; }
@@ -277,7 +278,7 @@ html[data-scrolled] .site-nav {
 .how-page p { height: var(--row); margin: 0; overflow: hidden; white-space: nowrap; color: var(--color-text-secondary); font-size: 1rem; line-height: 28px; }
 .how-page mark { --ink: color-mix(in srgb, var(--fill) 30%, transparent); padding-block: 2px; color: var(--color-text-primary); background: linear-gradient(var(--ink), var(--ink)) no-repeat 0 0 / calc(clamp(0, (var(--p, 0) - 0.24 - var(--step) * 0.13) / 0.12, 1) * 100%) 100%; }
 .how-notes { margin: 0; padding: 0; list-style: none; }
-.how-notes li { display: grid; grid-template-columns: var(--line) max-content; gap: 12px; align-items: center; height: var(--row); font-size: 1.25rem; font-weight: 500; color: var(--tone); }
+.how-notes li { display: grid; grid-template-columns: 72px max-content; gap: 12px; align-items: center; height: var(--row); font-size: 1.25rem; font-weight: 500; color: var(--tone); }
 .how-notes li { --drawn: clamp(0, (var(--p, 0) - 0.64 - var(--step) * 0.12) / 0.1, 1); }
 .how-notes li::before { background: var(--fill); transform: scaleX(var(--drawn)); }
 .how-notes span { opacity: var(--drawn); }
@@ -287,8 +288,16 @@ html[data-scrolled] .site-nav {
   .how-link::after, .how-notes li::before { display: none; }
   .how-notes li { display: block; height: auto; padding-block: 4px; text-align: center; }
 }
+/* In the upright stepper each drawing is under its step. */
+@media (max-width: 768px) {
+  .how-link { justify-content: start; }
+  .how-link, .how-page, .how-notes { margin-block: var(--spacing-1) var(--spacing-4); }
+  .how-page { --row: 72px; padding: 12px 14px; }
+  .how-page p { font-size: clamp(0.66rem, 3.4vw, 1rem); line-height: 24px; }
+  .how-notes li { text-align: start; }
+}
 @media (prefers-reduced-motion: reduce) {
-  .how { --p: 1; }
+  .how-link, .how-page, .how-notes { --p: 1; }
   .questions li { --p: 1 !important; }
   .path-stop { color: var(--tone); border-color: var(--fill); }
   .questions .policy-mark { background-size: 100% 100%; }
@@ -308,7 +317,7 @@ html[data-scrolled] .site-nav {
   .seven { gap: var(--spacing-6); }
   .seven-side { display: contents; }
   .seven-score { position: sticky; z-index: 2; top: 48px; gap: var(--spacing-3); padding-block: var(--spacing-3); background: var(--color-background-body); }
-  .seven-score strong { font-size: 2.5rem; }
+  .seven-score strong { min-width: 0; font-size: 2.5rem; }
   /* The name of the band is already next to the score. */
   .seven-score .scale li > :last-child { display: none; }
 }
@@ -356,6 +365,14 @@ html[data-scrolled] .site-nav {
 .scored-site-bar { grid-column: 1 / -1; height: 4px; border-radius: 2px; overflow: hidden; background: var(--color-border); }
 .scored-site-bar > span { display: block; height: 100%; background: var(--fill); transform-origin: left; transition: transform 800ms cubic-bezier(0.2, 0, 0, 1); }
 .scored-site-worst { grid-column: 1 / -1; }
+/* On phones a row: what weighs the most takes the place of the verdict, which the colour of the score already tells. */
+@media (max-width: 480px) {
+  .scored-site { column-gap: var(--spacing-3); row-gap: 0; }
+  .scored-site .site-icon { grid-row: span 2; }
+  .scored-site strong { grid-area: 1 / 3 / span 2; }
+  .scored-site-worst { grid-area: 2 / 2; }
+  .scored-site-bar, .scored-site-prefix, .scored-site[data-tone] .scored-site-name > :last-child, .scored-site:not([data-tone]) .scored-site-worst { display: none; }
+}
 @media (prefers-reduced-motion: reduce) {
   .scored-site-bar > span { transition: none; }
 }

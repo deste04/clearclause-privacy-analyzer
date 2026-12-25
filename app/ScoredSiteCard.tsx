@@ -28,7 +28,7 @@ export function ScoredSiteCard({ name, url }: Site) {
         </div>
         <strong>{found && <CountUp value={found.score} />}</strong>
         <span className="scored-site-bar"><span style={{ transform: `scaleX(${(found?.score ?? 0) / 100})` }} /></span>
-        <Text type="supporting" maxLines={1} className="scored-site-worst">{found?.worst.length ? `Watch for: ${found.worst.join(", ")}` : "\u00a0"}</Text>
+        <Text type="supporting" maxLines={1} className="scored-site-worst">{found?.worst.length ? <><span className="scored-site-prefix">Watch for: </span>{found.worst.join(", ")}</> : "\u00a0"}</Text>
       </div>
     </ClickableCard>
   );

@@ -1,5 +1,6 @@
 "use client";
 import { useRef, useState, type CSSProperties } from "react";
+import { useMediaQuery } from "@astryxdesign/core/hooks";
 import { Step, Stepper } from "@astryxdesign/core/Stepper";
 import { VStack } from "@astryxdesign/core/VStack";
 import { useMotionValueEvent, useScroll } from "motion/react";
@@ -22,23 +23,26 @@ export function HowItWorks() {
     setStep(p < 0.15 ? 0 : p < 0.64 ? 1 : 2);
   });
 
+  // Beside each other, or on phones each under its own step.
+  const upright = useMediaQuery("(max-width: 768px)");
+  const drawings = [
+    <div key="link" className="how-link" aria-hidden><span>site.com/privacy</span></div>,
+    <div key="page" className="how-page" aria-hidden>
+      {NOTES.map(({ tone, note, lines: [before, found, after] }, i) => (
+        <p key={note} data-tone={tone} style={{ "--step": i } as CSSProperties}>{before}<br /><mark>{found}</mark><br />{after}</p>
+      ))}
+    </div>,
+    <ul key="notes" className="how-notes" aria-label="For example">
+      {NOTES.map(({ tone, note }, i) => <li key={note} data-tone={tone} style={{ "--step": i } as CSSProperties}><span>{note}</span></li>)}
+    </ul>,
+  ];
+
   return (
     <VStack gap={5} ref={ref}>
-      {/* Under 150px a step, as on phones, the labels would be cut: only the current one is shown. */}
-      <Stepper label="How it works" activeStep={step} horizontalOptions={{ minimumStepWidth: 150, collapsedVariant: "withLabel" }}>
-        {STEPS.map((label, i) => <Step key={label} step={i} label={label} indicator="number" />)}
+      <Stepper label="How it works" activeStep={step} orientation={upright ? "vertical" : "horizontal"} indicatorPosition={upright ? "on-track" : "separated"}>
+        {STEPS.map((label, i) => <Step key={label} step={i} label={label} indicator="number">{upright && drawings[i]}</Step>)}
       </Stepper>
-      <div className="how">
-        <div className="how-link" aria-hidden><span>site.com/privacy</span></div>
-        <div className="how-page" aria-hidden>
-          {NOTES.map(({ tone, note, lines: [before, found, after] }, i) => (
-            <p key={note} data-tone={tone} style={{ "--step": i } as CSSProperties}>{before}<br /><mark>{found}</mark><br />{after}</p>
-          ))}
-        </div>
-        <ul className="how-notes" aria-label="For example">
-          {NOTES.map(({ tone, note }, i) => <li key={note} data-tone={tone} style={{ "--step": i } as CSSProperties}><span>{note}</span></li>)}
-        </ul>
-      </div>
+      {!upright && <div className="how">{drawings}</div>}
     </VStack>
   );
 }
