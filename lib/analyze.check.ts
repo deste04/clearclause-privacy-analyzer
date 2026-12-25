@@ -141,7 +141,11 @@ async function main() {
   // The whole text comes back, and every quote is one of its sentences: the report finds it there to colour it.
   assert.equal(result.policy.map((p) => p.sentences.join(" ")).join("\n"), text);
   for (const s of result.sections) for (const i of s.items) assert(result.policy.some((p) => p.sentences.includes(i.quote.text)));
-  assert.deepEqual([-4, -2, -1.5, 0, 0.5].map(toneOf), ["bad", "bad", "mid", undefined, "good"]);
+  assert.deepEqual([-4, -2, -1.5, 0, 0.5].map(toneOf), ["bad", "bad", "mid", "none", "good"]);
+  // The report colours every sentence on a topic: the quoted one is among them, and all are in the text.
+  for (const s of result.sections) for (const i of s.items) if (i.id !== "other") assert(i.mentions.includes(i.quote.text) && i.mentions.every((m) => result.policy.some((p) => p.sentences.includes(m))));
+  const twice = await analyze(textToBlocks("We share your personal information with advertisers.\nWe also disclose your personal information to advertisers and ad networks."));
+  assert.equal(twice.sections[2].items.find((i) => i.id === "advertisers")?.mentions.length, 2);
   console.log("ok");
 }
 main();

@@ -283,6 +283,8 @@ html[data-scrolled] .site-nav {
 [data-tone="mid"] { --tone: var(--score-mid); --fill: light-dark(#d17a00, #ffb020); }
 [data-tone="bad"] { --tone: var(--score-bad); --fill: light-dark(#e0353c, #ff6161); }
 
+[data-tone="none"] { --tone: var(--color-text-secondary); --fill: color-mix(in srgb, var(--color-text-secondary) 70%, transparent); }
+
 .pill {
   align-self: start; flex: none; margin-block-start: var(--spacing-1); padding: 2px 10px; border-radius: 999px; white-space: nowrap;
   font-size: 0.8125rem; font-weight: 600; font-variant-numeric: tabular-nums;
@@ -312,7 +314,7 @@ html[data-scrolled] .site-nav {
 }
 .pill-lg { align-self: center; margin: 0; padding: 4px 12px; font-size: 0.875rem; }
 
-/* The whole policy: the sentences behind the score in colour, each followed by its label. */
+/* The whole policy: the sentences on the topics we found in colour, each followed by its label. */
 .policy { display: grid; gap: var(--spacing-3); overflow-wrap: anywhere; --text-body-leading: 1.75; }
 .policy ul { display: grid; gap: var(--spacing-2); margin: 0; padding-inline-start: var(--spacing-5); list-style: disc; }
 .policy h3:not(:first-child) { margin-block-start: var(--spacing-4); }

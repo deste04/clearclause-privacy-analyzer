@@ -346,22 +346,24 @@ function Chapter({ section, url, isOpen, onOpenChange }: ChapterProps) {
   );
 }
 
-type Mark = { id: string; title: string; category: Category; points: number };
+type Mark = { id: string; title: string; category: Category; points: number; quoted: boolean };
 
-/** The practices that change the score, by the sentence that states them, worst first. */
+/** What each sentence says, by its text: first what it is quoted for, then what weighs more on the score. */
 function marksOf(sections: Section[]) {
   const marks = new Map<string, Mark[]>();
-  for (const { id, items } of sections) for (const item of items) {
-    const points = pointsOf(id, item.id);
-    if (points) marks.set(item.quote.text, [...(marks.get(item.quote.text) ?? []), { id: item.id, title: item.title, category: id, points }]);
+  for (const { id: category, items } of sections) for (const { id, title, quote, mentions } of items) {
+    for (const text of mentions) marks.set(text, [...(marks.get(text) ?? []), { id, title, category, points: pointsOf(category, id), quoted: text === quote.text }]);
   }
-  for (const found of marks.values()) found.sort((a, b) => a.points - b.points);
+  for (const found of marks.values()) found.sort((a, b) => Number(b.quoted) - Number(a.quoted) || Math.abs(b.points) - Math.abs(a.points));
   return marks;
 }
 
-const LEGEND = [["bad", "Costs 2 points or more"], ["mid", "Costs less than 2 points"], ["good", "Adds points"]] as const;
+const LEGEND = [["bad", "Costs 2 points or more"], ["mid", "Costs less than 2 points"], ["good", "Adds points"], ["none", "Doesn’t change the score"]] as const;
+/** The colour of a sentence that says several things: the worst of them. */
+const toneOfAll = (found: Mark[]) => LEGEND.map(([tone]) => tone).find((tone) => found.some((m) => toneOf(m.points) === tone));
+const MAX_LABELS = 3;
 
-/** The whole text, with the sentences behind the score in colour. Each is followed by what it means, so the colour never stands alone. */
+/** The whole text, with the sentences on the topics we found in colour. Each is followed by what it means, so the colour never stands alone. */
 function WholePolicy({ policy, sections, onOpen }: { policy: Passage[]; sections: Section[]; onOpen: (id: Category) => void }) {
   const marks = marksOf(sections);
   const passage = ({ sentences }: Passage) => sentences.map((text, i) => {
@@ -370,10 +372,11 @@ function WholePolicy({ policy, sections, onOpen }: { policy: Passage[]; sections
       <Fragment key={i}>
         {i > 0 && " "}
         {!found ? text : <>
-          <mark className="policy-mark" data-tone={toneOf(found[0].points)}>{text}</mark>
-          {found.map(({ id, title, category, points }) => (
-            <Fragment key={category + title}>{" "}<a href={`#${anchorOf(category, id)}`} onClick={() => reveal(onOpen, category, id)} className="pill policy-label" data-tone={toneOf(points)}>{title} {signed(points)}</a></Fragment>
+          <mark className="policy-mark" data-tone={toneOfAll(found)}>{text}</mark>
+          {found.slice(0, MAX_LABELS).map(({ id, title, category, points, quoted }) => (
+            <Fragment key={category + title}>{" "}<a href={`#${anchorOf(category, id)}`} onClick={() => reveal(onOpen, category, id)} className="pill policy-label" data-tone={toneOf(points)}>{title}{quoted && points !== 0 && ` ${signed(points)}`}</a></Fragment>
           ))}
+          {found.length > MAX_LABELS && <Text type="supporting" color="secondary"> and {found.length - MAX_LABELS} more</Text>}
         </>}
       </Fragment>
     );
@@ -388,7 +391,7 @@ function WholePolicy({ policy, sections, onOpen }: { policy: Passage[]; sections
     <VStack gap={4}>
       <VStack gap={2}>
         <Heading level={2}>The whole policy</Heading>
-        <Text color="secondary" textWrap="pretty">The sentences behind the score are in color, and the label after each one opens its explanation</Text>
+        <Text color="secondary" textWrap="pretty">Every sentence on a topic we found is in color, and its label opens the explanation. Each topic counts once in the score, with the points next to the sentence we quote.</Text>
         <HStack gap={2} wrap="wrap">{LEGEND.map(([tone, label]) => <span key={tone} className="pill" data-tone={tone}>{label}</span>)}</HStack>
       </VStack>
       <Card padding={0}>

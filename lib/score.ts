@@ -19,8 +19,8 @@ const RULES: Record<Category, { start: number; missing?: number; points: Record<
 
 export const pointsOf = (category: Category, itemId: string) => RULES[category].points[itemId] ?? 0;
 
-/** The colour of a practice in the policy's text: green adds points, amber takes some away, red takes 2 or more. None when the score doesn't change. */
-export const toneOf = (points: number) => (points > 0 ? "good" : points <= -2 ? "bad" : points < 0 ? "mid" : undefined);
+/** The colour of a practice in the policy's text: green adds points, amber takes some away, red takes 2 or more, grey changes nothing. */
+export const toneOf = (points: number) => (points > 0 ? "good" : points <= -2 ? "bad" : points < 0 ? "mid" : "none");
 
 /** What the topics found add and take away. */
 function changes({ id, items }: Pick<Section, "id" | "items">) {

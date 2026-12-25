@@ -3,7 +3,8 @@ import { classify } from "./model";
 import { CATEGORIES, CATEGORY_TEXT, DURATION, duration, placeOf, REFUSALS, TOPICS, type Category } from "./topics";
 
 export type Quote = { text: string; section: string; paragraph: number; confidence: number; byRule: boolean; place?: string };
-export type Item = { id: string; title: string; text: string; short: string; denied: boolean; quote: Quote };
+/** `mentions` are all the sentences that say it, the quoted one included. */
+export type Item = { id: string; title: string; text: string; short: string; denied: boolean; quote: Quote; mentions: string[] };
 export type Section = { id: Category; items: Item[]; clauses: Quote[] };
 export type Refusal = { id: string; label: string; quote: Pick<Quote, "text" | "section" | "paragraph" | "place"> };
 /** A block of the policy cut into the same sentences the quotes are taken from, so that a quote can be found again in the whole text. */
@@ -133,6 +134,9 @@ export async function analyze(blocks: Block[]): Promise<Analysis> {
   // Every sentence that matches a template inside a clause of that template's category can be its quote.
   type Candidate = { topic: (typeof TOPICS)[number]; clause: number; unit: string; match: RegExpMatchArray; no: boolean };
   const candidates: Candidate[] = [];
+  const mentions = new Map<string, Set<string>>();
+  const idOf = (topic: Candidate["topic"], no: boolean) => (no ? `${topic.id}-no` : topic.id);
+  const keyOf = (topic: Candidate["topic"], no: boolean) => `${topic.category}/${idOf(topic, no)}`;
   for (const topic of TOPICS) {
     // Surest clauses first, and only a few quotes per topic: each one costs a run of the network.
     const left = { yes: 5, no: 5 };
@@ -146,7 +150,9 @@ export async function analyze(blocks: Block[]): Promise<Analysis> {
         if (topic.re === DURATION && !/\b(retain|retention|keep|kept|stor(e|ed|age)|delet|eras|remov|expir|anonymi)/i.test(unit)) continue;
         // For a list item the denial may sit in the sentence that introduces it.
         const no = denied(`${clause.context} ${unit}`, clause.context.length + 1 + match.index!);
-        if ((!no || topic.no) && left[no ? "no" : "yes"]-- > 0) candidates.push({ topic, clause: i, unit, match, no });
+        if (no && !topic.no) continue;
+        mentions.set(keyOf(topic, no), (mentions.get(keyOf(topic, no)) ?? new Set()).add(unit));
+        if (left[no ? "no" : "yes"]-- > 0) candidates.push({ topic, clause: i, unit, match, no });
       }
     }
   }
@@ -173,7 +179,7 @@ export async function analyze(blocks: Block[]): Promise<Analysis> {
         const best = (id === "rights" && ranked.find((c) => rank(c) > rank(ranked[0]) - 0.5 && !placeIn(clauses[c.clause], c.unit, topic.id))) || ranked[0];
         const fill = (s: string) => (topic.re === DURATION ? s.replace("{match}", duration(best.match)) : s);
         items.push({
-          id: no ? `${topic.id}-no` : topic.id, denied: no, short: fill(topic.short),
+          id: idOf(topic, no), denied: no, mentions: [...mentions.get(keyOf(topic, no))!], short: fill(topic.short),
           title: no ? topic.no!.title : topic.title, text: no ? topic.no!.text : fill(topic.text),
           quote: quote(best.clause, best.unit, id, topic.id),
         });
@@ -182,7 +188,7 @@ export async function analyze(blocks: Block[]): Promise<Analysis> {
     const found = clauses.map((_, i) => i).filter((i) => has(i, id)).sort((a, b) => scores[b][id] - scores[a][id]);
     // The network recognized the category but no template covers the wording: the clause speaks for itself.
     if (!items.length && found.length)
-      items.push({ id: "other", denied: false, short: "", title: CATEGORY_TEXT[id].title, text: "The policy mentions this, but in words we can't sum up. Read the original clause.", quote: quote(found[0], clauses[found[0]].units.join(" "), id) });
+      items.push({ id: "other", denied: false, mentions: [], short: "", title: CATEGORY_TEXT[id].title, text: "The policy mentions this, but in words we can't sum up. Read the original clause.", quote: quote(found[0], clauses[found[0]].units.join(" "), id) });
     return { id, items, clauses: found.map((i) => quote(i, clauses[i].units.join(" "), id)) };
   });
 
