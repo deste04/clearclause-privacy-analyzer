@@ -1,0 +1,785 @@
+labels,text
+collection,We collect {data} when you create an account.
+collection,"We collect information you give us directly, such as {data}."
+collection,"When you register, we ask for {data}."
+collection,You may give us {data} when you fill in a form on our website.
+collection,The personal information we collect includes {data} and {data}.
+collection,"We may collect the following categories of personal data: {data}, {data} and {data}."
+collection,When you place an order we receive {data}.
+collection,To use some features you need to provide {data}.
+collection,We receive {tech} whenever you visit our website.
+collection,Our servers automatically record {tech}.
+collection,"We automatically collect certain information from your device, including {tech}."
+collection,"When you open the app, we log {tech}."
+collection,Log data: this may include {tech} and {tech}.
+collection,"Device information: we gather {tech} from the phone, tablet or computer you use."
+collection,"Usage information: the pages you view, the links you click and the time you spend on each page."
+collection,"We record how you interact with our products, for example which features you open and how often."
+collection,We keep track of the searches you make and the items you look at.
+collection,"We obtain information about you from other sources, such as {who}."
+collection,We may receive {data} from {who} and add it to what we already have.
+collection,"If you sign in with a social network, we get your public profile and email address from it."
+collection,"Other users may give us information about you, for example when they upload their contacts."
+collection,"If you allow it, we access your address book to help you find friends."
+collection,"With your permission, we collect the precise location of your device through GPS."
+collection,We estimate your approximate location from your IP address.
+collection,"Our app collects location data even when it is closed, if you have allowed this in the settings."
+collection,"We use cookies, pixels and similar technologies to collect information about your visit."
+collection,Cookies are small files that are placed on your device when you visit a website.
+collection,A web beacon is a tiny image that tells us whether a page or an email was opened.
+collection,Our partners may set cookies on your browser when you visit our pages.
+collection,We use session cookies and persistent cookies.
+collection,"We store the messages, photos and files that you upload."
+collection,"We collect the content you create, including comments, reviews and posts."
+collection,"When you contact support, we receive the content of your message and any attachment."
+collection,We may record phone calls with our customer service team.
+collection,We collect payment information such as your card number and billing address.
+collection,Payment details are collected by our payment processor and we only see the last four digits.
+collection,We collect biometric information such as your fingerprint or a scan of your face.
+collection,"We may collect health information, such as your heart rate, sleep and weight."
+collection,"You can choose to tell us your age, gender, language and interests."
+collection,We may ask for a copy of an identity document to check who you are.
+collection,"We do not collect sensitive information such as your religion, race or political opinions."
+collection,We do not knowingly collect personal information from children under {age}.
+collection,"Our services are not directed to children under {age}, and we do not knowingly gather data about them."
+collection,"If we learn that a child under {age} has given us personal data, we will take steps to remove it."
+collection,We never collect your precise location.
+collection,We only collect the information we need.
+collection,What information do we collect?
+collection,Information you provide to us includes {data}.
+collection,Information we collect automatically includes {tech}.
+collection,Information from third parties: we may get {data} from {who}.
+collection,"Identifiers, such as {data}"
+collection,"Commercial information, such as the products you bought or considered"
+collection,"Internet or other electronic network activity, such as your browsing and search history"
+collection,Geolocation data
+collection,"Audio, visual or similar information, such as photos and call recordings"
+collection,Inferences drawn from the information above
+collection,Your {data}
+collection,{tech}
+collection,Contact details: {data}.
+collection,"Account information: {data}, username and password."
+collection,Transaction data: details of the purchases you make and of the payments to and from you.
+collection,In the past 12 months we have collected the following categories of personal information about consumers.
+collection,"The sources of this information are you, your devices and {who}."
+collection,"If you apply for a job, we collect your CV, your work history and your references."
+collection,We ask you for some personal details when you take part in a survey or a contest.
+collection,"When you visit our stores, cameras may record your image."
+collection,Our products contain sensors that generate data about how they are used.
+collection,We may link the information we get from different devices to your account.
+collection,Our email messages tell us if you opened them and which links you clicked.
+collection,"You are not required to provide personal data, but without it some features will not work."
+collection,"We gather details about your computer, your internet provider and the way you reached our site."
+collection,"The app asks for access to your camera, microphone and photos."
+collection,We receive a crash report with {tech} when the app stops working.
+collection,We request only an email address to open an account.
+collection,The types of data we process are {data} and {tech}.
+collection,"We might obtain publicly available information about you, for example from social media."
+collection,A cookie holds an identifier that lets a site recognize your browser when you come back.
+collection,The website uses local storage and software development kits to gather usage statistics.
+collection,You provide this information voluntarily when you subscribe to our newsletter.
+collection,Any information you type into the chat is saved together with your {data}.
+collection,"Our platform captures the time of your visits, the page you came from and the page you leave to."
+collection usage,We collect {data} so that we can create and manage your account.
+collection usage,We ask for {data} to process your order and deliver it to you.
+collection usage,We use {tech} to keep the site working and to fix errors.
+collection usage,We collect {tech} to understand how people use our services and to improve them.
+collection usage,We need {data} in order to reply to your questions.
+collection usage,We gather usage data to measure how our pages perform.
+collection usage,We use cookies to remember your settings and to keep you signed in.
+collection usage,Cookies help us count visitors and see which pages are popular.
+collection usage,Strictly necessary cookies are needed for the website to work and to keep it safe.
+collection usage,"Analytics cookies tell us how visitors move around the site, so that we can improve it."
+collection usage,"If you call us, we use your phone number to call you back."
+collection usage,Your location is used to show you stores and results near you.
+collection usage,We collect your payment details to complete your purchase and to prevent fraud.
+collection usage,We use {data} that you give us to send you receipts and notices.
+collection usage,We collect your date of birth to check that you are old enough to use the service.
+collection usage,We log your IP address to protect our systems from abuse.
+collection usage,The photos you upload are processed to add filters and effects.
+collection usage,"We monitor how the app performs through crash reports, which we use to correct bugs."
+usage,We use your personal information to {purpose}.
+usage,We use the information we collect to {purpose} and to {purpose}.
+usage,"We may use your data to {purpose}, to {purpose} or to {purpose}."
+usage,We process your personal data in order to {purpose}.
+usage,Your information helps us {purpose}.
+usage,The purposes for which we process your data are the following: to {purpose} and to {purpose}.
+usage,How we use your information
+usage,To {purpose}
+usage,To {purpose} and {purpose}
+usage,To carry out any other purpose that we describe when we collect the information
+usage,We use this information to {purpose}.
+usage,We rely on our legitimate interests to {purpose}.
+usage,The legal basis for this processing is the performance of our contract with you.
+usage,We process your data because it is necessary to comply with a legal obligation.
+usage,We process this data on the basis of your consent.
+usage,"Our legal grounds for using your data are contract, consent, legal obligation and legitimate interest."
+usage,We will only use your personal data for the purposes for which we collected it.
+usage,"If we need to use your data for a new purpose, we will tell you first."
+usage,We will not use your information for purposes that are not compatible with this policy.
+usage,We use your content to train our machine learning models.
+usage,We may use the information we collect to develop and train artificial intelligence.
+usage,We do not use your content to train AI models.
+usage,Your conversations may be reviewed and used to improve our models.
+usage,We use automated systems that analyze your content to detect spam and malware.
+usage,"We send you service messages, security alerts and invoices."
+usage,"We may contact you about your account, about changes to the service or about a problem."
+usage,"We use the data for research, statistics and product development."
+usage,We may combine and analyze data to find trends in the use of our services.
+usage,We may turn personal data into anonymous or aggregated data and use it for any lawful purpose.
+usage,We use it to understand what our customers need.
+usage,Processing is needed to protect the vital interests of a person.
+usage,We use your details to verify your identity and to prevent fraud.
+usage,Customer support: we use your information to answer your requests and solve problems.
+usage,Improving the service: we study how features are used so that we can make them better.
+usage,Legal compliance: we use your data to meet our obligations under tax and accounting law.
+usage,"Safety: we use information to detect, investigate and stop abuse and illegal activity."
+usage,Communications: we use your contact details to send you news about the service.
+usage,Your data makes it possible for us to run the platform and to add new features.
+usage,What do we do with your information?
+usage,We use the feedback you send to design better products.
+usage,We use it to enforce our terms and to defend our legal rights.
+usage,We need this processing to provide the service you asked for.
+usage,Personal data is used to calculate the price of your plan and to bill you.
+usage,The information is processed so that you can take part in our events and competitions.
+usage,This lets us test new features before we release them to everyone.
+usage,"Employees use this data to monitor performance, plan capacity and repair faults."
+usage,"If you apply for a position, we use your details to assess your application."
+usage,"We put this data to use for auditing, reporting and business planning."
+usage,"The company processes personal data for administration, billing and customer care."
+usage profiling,We use your information to personalize the content and the recommendations you see.
+usage profiling,We use your data to show you ads that match your interests.
+usage profiling,We use the information to send you marketing messages about products you may like.
+usage profiling,"We analyze your activity to suggest videos, music and articles for you."
+usage profiling,We customize our services according to your preferences and your past activity.
+usage profiling,We use what we know about you to measure how well our advertising works.
+usage profiling,To personalize your experience and to deliver relevant advertising
+usage profiling,"To send you newsletters, offers and promotions"
+usage profiling,To market our products and those of our partners
+usage profiling,We may use your email address to tell you about special offers and new products.
+usage profiling,"Marketing: with your consent, we send you promotional emails."
+usage profiling,We tailor search results and suggestions to you.
+usage profiling,We use the information to build audiences for our advertising campaigns.
+usage profiling,We use your purchase history to recommend other products.
+profiling,We show you targeted advertising based on your interests.
+profiling,We build a profile of you from your activity on our services.
+profiling,"We draw conclusions about your interests, your age group and your income from what you do online."
+profiling,Advertising partners track your activity across different websites and over time.
+profiling,We and our partners use cookies to deliver interest-based advertising.
+profiling,Targeting cookies are used to show you adverts that are relevant to you.
+profiling,These cookies follow your browsing on other websites and build a picture of your interests.
+profiling,Our site does not respond to Do Not Track signals.
+profiling,"Some browsers have a Do Not Track feature, and we do not currently change our practices when we receive that signal."
+profiling,We honor Do Not Track settings and do not track visitors who turn them on.
+profiling,We do not use your data for advertising.
+profiling,We do not show ads and we do not profile our users.
+profiling,We do not make decisions about you based solely on automated processing.
+profiling,"We may use automated decision making, including profiling, to assess your credit."
+profiling,Decisions that affect you may be made by an algorithm.
+profiling,The ads you see may be chosen on the basis of the pages you visited.
+profiling,Remarketing lets us show you our adverts on other sites after you have visited ours.
+profiling,We work with ad networks that serve personalized ads on our behalf.
+profiling,We use advertising identifiers to measure campaigns and to limit how many times you see an ad.
+profiling,Personalized advertising
+profiling,We infer your preferences from the content you like and share.
+profiling,We create segments of users with similar characteristics.
+profiling,We never track you on other websites.
+profiling,You will see content that is selected for you by our recommendation system.
+profiling,Your behavior on our site may be used to predict what you will want to buy.
+profiling,We match your email address with accounts on social networks so that you see our ads there.
+profiling,We do not carry out profiling that has legal effects on you.
+profiling,Tracking technologies help advertisers reach people who are likely to be interested in their products.
+profiling,Our feed ranks posts according to what we think you will find interesting.
+profiling,Behavioral advertising uses information collected over time on different sites to predict your interests.
+profiling,We keep a score that reflects how likely you are to renew your subscription.
+profiling,Third-party ad servers may use technology that recognizes your device each time they send you an advert.
+profiling,Social media buttons can let those platforms follow the pages you visit.
+profiling rights,You can opt out of personalized advertising in your settings.
+profiling rights,You can opt out of interest-based ads by visiting the website of the Digital Advertising Alliance.
+profiling rights,"You have the right not to be subject to a decision based only on automated processing, including profiling."
+profiling rights,You can turn off ad personalization at any time.
+profiling rights,You can reset the advertising identifier of your phone or limit ad tracking in its settings.
+profiling rights,"If you prefer not to receive targeted advertising, you can change your choices here."
+profiling rights,You may object to profiling and to direct marketing at any time.
+profiling rights,You can clear your watch history to stop recommendations that are based on it.
+profiling rights,"To stop receiving marketing emails and tailored offers, update your preferences."
+profiling collection,Advertisers collect {tech} through cookies to show you relevant ads.
+profiling collection,Our advertising partners gather information about your visits to this and other websites.
+profiling collection,Advertising cookies record the pages you visited and the links you followed.
+profiling collection,"We collect data on the ads you view and click, so that we can show you better ones."
+profiling collection,We gather information on your interests and demographics to build marketing profiles.
+profiling collection,Pixels placed by social networks collect your activity here to target you with ads elsewhere.
+sharing,We share your personal information with {who}.
+sharing,We may share {data} with {who}.
+sharing,We may disclose your information to {who} and {who}.
+sharing,We share data with {who} who help us {purpose}.
+sharing,Your information may be passed to {who}.
+sharing,We do not sell your personal information.
+sharing,"We do not sell, rent or trade your personal data to anyone."
+sharing,We will never share your information with third parties without your consent.
+sharing,We may sell your personal information to {who}.
+sharing,"Under some laws, sharing data with advertising partners may be considered a sale."
+sharing,We may disclose your information if we are required to do so by law.
+sharing,"We may disclose personal data in response to a court order, a subpoena or a request from the police."
+sharing,We may hand over information to the authorities to protect the rights and safety of our users.
+sharing,"If we are involved in a merger, acquisition or sale of assets, your information may be transferred to the new owner."
+sharing,"In case of bankruptcy, personal data may be among the assets that are transferred."
+sharing,Our service providers can only use your data to perform services for us.
+sharing,We require our vendors to keep your data confidential and to follow our instructions.
+sharing,We share information within our group of companies.
+sharing,Our subsidiaries and affiliates may receive your information.
+sharing,Who we share your information with
+sharing,"Service providers: companies that host our data, process payments and send emails for us."
+sharing,Business partners: we share data with companies that offer products together with us.
+sharing,Affiliates: we share data with other companies under the same ownership.
+sharing,Legal reasons: we disclose data when the law requires it.
+sharing,Business transfers: your data may pass to a buyer if we sell our company.
+sharing,"With your consent, we share your information with other companies."
+sharing,We may share aggregated or anonymous information that cannot identify you with anyone.
+sharing,Your profile and your posts are visible to other users.
+sharing,"Anything you post in a public area can be read, collected and used by others."
+sharing,"Your username, photo and comments are public by default."
+sharing,We transfer your personal data to countries outside the European Economic Area.
+sharing,Your information may be stored and processed in the United States or in any other country where we have offices.
+sharing,"When we transfer data abroad, we use the standard contractual clauses approved by the European Commission."
+sharing,We rely on an adequacy decision for transfers to other countries.
+sharing,We comply with the Data Privacy Framework for data that moves from the European Union to the United States.
+sharing,We remain responsible for the data that we pass on to our agents.
+sharing,Data protection laws in those countries may be different from the laws where you live.
+sharing,By using our services you agree to the transfer of your information to other countries.
+sharing,We share data with law enforcement only when we receive a valid legal request.
+sharing,Third parties may receive your information through the plugins on our site.
+sharing,"If you connect another app to your account, that app will get access to your information."
+sharing,"When you click a link to another website, that website may receive information about you, and its own privacy policy applies."
+sharing,"We disclose information to our lawyers, auditors and insurers."
+sharing,Researchers may get access to data for scientific studies.
+sharing,We give the seller your name and address so that they can ship your order.
+sharing,The administrator of your organization can see your account and your activity.
+sharing,We have not sold personal information in the past 12 months.
+sharing,We have disclosed the following categories of personal information for a business purpose: {data}.
+sharing,Our list of subprocessors is available on our website.
+sharing,We share your payment information with banks and payment processors.
+sharing,To {who}
+sharing,{who}
+sharing,To anyone you ask us to share it with
+sharing,"Government bodies, courts and regulators"
+sharing,A buyer or successor in the event of a merger
+sharing,We allow other companies to provide analytics services on our site.
+sharing,"We use Google Analytics, which is provided by Google and may receive your data."
+sharing,Your data is held on servers run by a cloud hosting company.
+sharing,No personal data leaves our servers and nobody outside the company receives it.
+sharing,We limit what we give our partners to what they need to do their job.
+sharing,Other participants in a call can see your name and hear what you say.
+sharing,Your employer may obtain reports about how you use the service.
+sharing,We may exchange information with other organizations to fight fraud and reduce credit risk.
+sharing,Some of the companies we work with are based outside your country.
+sharing,Disclosure of your information
+sharing,"We notify users about government requests for their data before we answer, unless the law forbids it."
+sharing,We release personal information when we believe that this is needed to enforce our terms or protect property.
+sharing,We lease our mailing list to selected companies.
+sharing profiling,We share information with advertisers so that they can show you relevant ads.
+sharing profiling,We share hashed email addresses with social networks to reach you with our advertising.
+sharing profiling,We let advertising companies collect data on our site to show you targeted ads.
+sharing profiling,Our ad partners receive your device identifier and information about your interests.
+sharing profiling,We may sell data to data brokers and marketing companies that build consumer profiles.
+sharing profiling,We do not share your personal information with advertisers.
+sharing profiling,Marketing partners may use the information we share with them to send you offers.
+sharing profiling,We disclose identifiers and online activity to advertising networks for cross-context behavioral advertising.
+sharing profiling,"We tell advertisers how their ads performed, without revealing who you are."
+sharing usage,"We use vendors to process payments, send emails and {purpose}."
+sharing usage,We share your address with couriers in order to deliver your order.
+sharing usage,Our partners use this information to improve their own products.
+sharing usage,We share data with analytics companies to learn how our service is used.
+sharing usage,We work with outside companies that use your data to {purpose} on our behalf.
+sharing usage,Affiliates may use your information to {purpose}.
+sharing usage,We exchange data with security companies to detect fraud.
+sharing collection,Third parties may collect {tech} when you use our website.
+sharing collection,Embedded videos and maps may collect data about you and send it to the companies that provide them.
+sharing collection,Our analytics providers set cookies and receive {tech}.
+sharing collection,Social media features on our pages may collect your IP address and the page you are visiting.
+sharing collection,"Payment is handled by an outside company, which collects your card details directly."
+sharing collection,We collect {data} and share them with {who}.
+sharing rights,You can opt out of the sale or sharing of your personal information.
+sharing rights,Click on the link Do Not Sell or Share My Personal Information at the bottom of the page.
+sharing rights,You can choose who sees your profile in your privacy settings.
+sharing rights,You can ask us for a list of the third parties that received your data.
+sharing rights,You can disconnect a third-party app from your account whenever you want.
+sharing rights,California residents may ask which information we disclosed to other companies for direct marketing.
+sharing rights,You can withdraw your permission to share data with our partners.
+retention,We keep your personal data for as long as your account is active.
+retention,We retain your information for as long as necessary to {purpose}.
+retention,We keep your personal information for {time}.
+retention,We retain {data} for {time} after you close your account.
+retention,We delete {tech} after {time}.
+retention,Server logs are erased after {time}.
+retention,We store {data} for up to {time}.
+retention,"When we no longer need your data, we delete it or make it anonymous."
+retention,We will delete your information within {time} of your request.
+retention,"Once your account is closed, your data is removed from our systems within {time}."
+retention,Copies may remain in our backups for {time}.
+retention,How long we keep your data
+retention,Data retention
+retention,"We keep some data longer when the law requires it, for example for tax reasons."
+retention,The retention period depends on the type of data and on the reason why we hold it.
+retention,"To decide how long to keep data, we consider its amount, its nature and its sensitivity."
+retention,"We may keep information after you close your account to comply with the law, resolve disputes and enforce our agreements."
+retention,"We keep invoices and accounting records for {time}, as tax law requires."
+retention,Your data will not be held for longer than is needed.
+retention,We may retain anonymous data indefinitely.
+retention,Messages are stored until you delete them.
+retention,Deleted files stay in the trash for {time} and are then permanently erased.
+retention,"Session cookies expire when you close your browser, while persistent cookies stay for up to {time}."
+retention,This cookie lasts {time}.
+retention,Inactive accounts are deleted after {time}.
+retention,We review the data we hold every year and erase what we no longer need.
+retention,"If you ask us to stop sending marketing, we keep a record of your request so that we can respect it."
+retention,Applications from unsuccessful candidates are kept for {time}.
+retention,We keep customer support conversations for {time}.
+retention,Recordings are deleted automatically after {time}.
+retention,We store personal data only for the period needed for the purposes described above.
+retention,We will keep your data until you withdraw your consent.
+retention,"After this period, your personal data is destroyed securely."
+retention,Retention: account data is kept for the life of the account plus {time}.
+retention,Data is retained for {time} from the last time you used the service.
+retention,We do not keep your data longer than {time}.
+retention,It can take up to {time} for deleted content to disappear from our servers.
+retention,We hold on to transaction records for {time}.
+retention,We do not store your messages after they have been delivered.
+retention,The criteria used to determine our retention periods include the length of our relationship with you.
+retention,Legal claims: we keep relevant data until the time limit for legal action has passed.
+retention,Our storage periods are shown in the table below.
+retention,Residual copies can persist for a limited time.
+retention,Content you remove is purged from active systems within {time} and from archives within {time}.
+retention,We preserve information for longer if there is an investigation or a dispute.
+retention,We never keep payment card data once the payment is complete.
+retention,Old records are archived for {time} before they are disposed of.
+retention,Personal data shall be kept in a form that permits identification for no longer than is necessary.
+retention collection,We record your IP address and keep it for {time}.
+retention collection,We log {tech} and delete these logs after {time}.
+retention collection,We save your search history until you clear it.
+retention collection,"We store the emails you send us, together with our replies, for {time}."
+retention collection,We collect {data} and hold it for {time}.
+retention rights,"You can delete your account at any time, and we will erase your data within {time}."
+retention rights,"If you ask us to delete your data, we may still keep what the law requires us to keep."
+retention rights,"You can delete your messages yourself, otherwise we keep them for {time}."
+retention rights,You can set your history to be deleted automatically after {time}.
+retention rights,"After you make a deletion request, some information may stay in our backups for {time}."
+retention sharing,Our partners delete the data we share with them after {time}.
+retention sharing,Service providers must return or destroy your data at the end of the contract.
+security,We use technical and organizational measures to protect your personal data.
+security,"We take reasonable steps to protect your information from loss, misuse and unauthorized access."
+security,Your data is encrypted in transit with TLS.
+security,We encrypt data at rest and in transit.
+security,We use Secure Sockets Layer technology when you send us sensitive information.
+security,Passwords are stored in hashed form.
+security,Access to personal data is limited to employees who need it to do their job.
+security,Our staff are bound by confidentiality obligations and are trained in data protection.
+security,"No method of transmission over the internet is completely secure, so we cannot guarantee absolute security."
+security,"We cannot guarantee the security of information you send us, and you do so at your own risk."
+security,You are responsible for keeping your password secret.
+security,Please choose a strong password and do not share it with anyone.
+security,We offer two-factor authentication to protect your account.
+security,We regularly test our systems for vulnerabilities.
+security,"Our data centers are protected by guards, cameras and access controls."
+security,"If there is a data breach, we will notify you and the authorities as the law requires."
+security,"In the event of a security incident that affects your data, we will inform you without delay."
+security,How we protect your information
+security,Security of your data
+security,We use firewalls and intrusion detection systems.
+security,We are certified under ISO 27001 and are audited every year.
+security,We follow industry standards to keep the information you submit safe.
+security,We keep your data on secure servers behind a firewall.
+security,"We protect your information with physical, electronic and administrative safeguards."
+security,"Your messages are protected with end-to-end encryption, so not even we can read them."
+security,We review our security practices regularly and update them when new threats appear.
+security,"If you think that your account has been compromised, contact us immediately."
+security,"We use safeguards to prevent personal data from being accidentally lost, altered or disclosed."
+security,Sensitive data such as card numbers is encrypted and handled under the PCI standard.
+security,We maintain a security program designed to preserve the integrity and confidentiality of your data.
+security,Employees must use multi-factor authentication to reach our internal systems.
+security,We run a bug bounty program for security researchers.
+security,"Unfortunately, no system is impenetrable and hackers may still find a way in."
+security,We pseudonymize personal data where possible to reduce risks.
+security,Log out of your account after using a shared computer.
+security,We separate customer data and keep daily encrypted backups.
+security,We monitor our network for attacks around the clock.
+security,All connections to our website use HTTPS.
+security,We have put in place procedures to deal with any suspected breach of personal data.
+security,Keys are rotated often and stored apart from the data they protect.
+security sharing,We require service providers to protect your data with appropriate security measures.
+security sharing,Our partners must meet strict security and confidentiality standards.
+security sharing,Data sent to our payment processor is encrypted.
+security sharing,We check the security of every vendor before we share data with them.
+security collection,We record failed logins and {tech} to protect your account from attackers.
+security collection,We collect your phone number for two-factor authentication.
+security usage,We use {tech} to detect suspicious logins and keep your account secure.
+security usage,We use your information to protect our systems against attacks and unauthorized access.
+rights,You have the right to access the personal data we hold about you.
+rights,You have the right to correct information that is wrong or incomplete.
+rights,You have the right to ask us to delete your personal data.
+rights,You can request a copy of your personal information.
+rights,You can ask us to restrict the processing of your data.
+rights,You have the right to object to the processing of your personal data.
+rights,You have the right to data portability.
+rights,"You have the right to receive your data in a structured, machine-readable format."
+rights,You can withdraw your consent at any time.
+rights,You have the right to lodge a complaint with a supervisory authority.
+rights,"If you are not happy with our answer, you can complain to your data protection authority."
+rights,You can update your account information in your settings.
+rights,You can delete your account at any time from the settings page.
+rights,You can unsubscribe from our emails by clicking the link at the bottom of each message.
+rights,You can opt out of marketing messages at any time.
+rights,You can set your browser to refuse all or some cookies.
+rights,"If you disable cookies, some parts of the website may not work."
+rights,Most browsers let you block or delete cookies.
+rights,You can turn off location access in the settings of your device.
+rights,You can stop push notifications in your phone settings.
+rights,"To exercise your rights, contact us at our email address."
+rights,"To make a request, write to our data protection officer."
+rights,We may need to verify your identity before we answer your request.
+rights,We will respond to your request within {time}.
+rights,We will not discriminate against you for exercising your privacy rights.
+rights,You may use an authorized agent to make a request for you.
+rights,"If you are a California resident, you have the right to know what personal information we collect."
+rights,Residents of some US states have additional privacy rights.
+rights,"If you are in the European Economic Area, you have the following rights under the GDPR:"
+rights,Your rights
+rights,Your choices
+rights,Access: you can ask for a copy of your data.
+rights,Rectification: you can ask us to correct your data.
+rights,Erasure: you can ask us to delete your data in some circumstances.
+rights,Portability: you can ask us to send your data to another company.
+rights,Objection: you can object to the use of your data for direct marketing.
+rights,The right to be informed about how your data is used
+rights,The right to appeal our decision about your request
+rights,The right to delete personal information
+rights,The right to know which personal information is collected
+rights,We may refuse a request if the law allows it.
+rights,You will not have to pay a fee to exercise your rights.
+rights,We may charge a reasonable fee if your request is clearly unfounded or excessive.
+rights,You can manage your cookie preferences with the banner on our site.
+rights,You can download your data with the export tool.
+rights,You can review and change your privacy settings whenever you like.
+rights,You cannot unsubscribe from messages about your account.
+rights,"Even if you opt out of marketing, we will still send you service messages."
+rights,Withdrawing your consent does not affect what we did before you withdrew it.
+rights,Parents can ask to see or delete the information of their child.
+rights,"If you deny a permission, some features of the app may not be available."
+rights,We treat the Global Privacy Control signal from your browser as a request to opt out.
+rights,You can contact the office of the data protection commissioner in your country.
+rights,You control what you share and you can change your mind.
+rights,"We make tools available so that you can see, edit and remove your information."
+rights,You may close your account by writing to customer support.
+rights,Under certain conditions you are entitled to ask that we stop using your information.
+rights,"If we refuse your request, we will explain why and how you can appeal."
+rights,Brazilian law gives you the right to confirm that we process your data and to access it.
+rights,Users in the United Kingdom can contact the Information Commissioner's Office.
+rights,Send us a request through this form and we will help you.
+rights,You can decide not to give us some information.
+rights,You may ask us to remove content that you posted when you were a minor.
+rights collection,"You can refuse to give us {data}, but then you may not be able to register."
+rights collection,You can stop the app from collecting your location in your phone settings.
+rights collection,"You can control cookies in your browser, which store {tech}."
+rights collection,You can remove the contacts you uploaded whenever you want.
+rights collection,"We will ask for your consent before we collect sensitive data, and you can take it back later."
+rights usage,You can object when we use your data on the basis of our legitimate interests.
+rights usage,You can opt out of the use of your content to train our AI models.
+rights usage,"Where we use your data with your consent, you can withdraw it at any time."
+rights usage,We use the details in your request only to check your identity and answer you.
+,We may update this privacy policy from time to time.
+,We will post any changes on this page and update the date at the top.
+,"If we make material changes, we will notify you by email or with a notice on our website."
+,Please check this page regularly for changes.
+,Your continued use of the service after a change means that you accept the new policy.
+,This policy was last updated on 3 March 2025.
+,Effective date: 1 January 2026
+,"If you have any questions about this privacy policy, please contact us."
+,Contact us
+,"You can write to us at 12 High Street, London."
+,Email: privacy at our domain
+,Our data protection officer can be reached by post or by email.
+,This privacy policy explains how we handle your personal information.
+,This policy describes our practices and the choices you have.
+,"This policy applies to our website, our apps and our other services."
+,"By using our services, you agree to this privacy policy."
+,"If you do not agree with this policy, please do not use our services."
+,Please read this policy carefully.
+,We take your privacy seriously.
+,"Your privacy is important to us, and so is your trust."
+,"In this policy, we, us and our refer to the company that provides the service."
+,Personal data means any information that relates to an identified or identifiable person.
+,Terms with a capital letter have the meaning given in our terms of service.
+,The controller of your personal data is the company named below.
+,The company responsible for your personal data depends on where you live.
+,This policy does not apply to websites that we do not own or control.
+,We are not responsible for the content or the privacy practices of other websites.
+,Our website contains links to other sites.
+,Some products have their own privacy policy.
+,"This policy is available in several languages, and the English version prevails."
+,"If any part of this policy is found to be invalid, the rest remains in force."
+,Table of contents
+,Introduction
+,Definitions
+,Welcome to our website.
+,Our mission is to make technology simple for everyone.
+,We are a company based in Dublin that makes software for small businesses.
+,We were founded in 2009 and have offices in five cities.
+,You can find our terms of service here.
+,This document is governed by the laws of Ireland.
+,Click on a heading below to go to that section.
+,"For more information, see our help center."
+,Our registered office is in Amsterdam and our company number is shown below.
+,Capitalized words are defined in the agreement between you and us.
+,See the section below for details.
+,We have written this page in plain language so that it is easy to understand.
+,Previous versions of this policy are available in our archive.
+,A summary of the changes is shown below.
+,"When we act as a processor for a business customer, the privacy policy of that customer applies."
+,Our customers decide how the service is used in their organization.
+,We act on behalf of our clients under a separate agreement.
+,This notice supplements our other notices and is not meant to replace them.
+,We are subject to the oversight of the regulator in our country.
+,Nothing in this policy creates a contract between you and us.
+,Thank you for reading our policy.
+,"Where the law gives more protection than this policy, the law applies."
+,The table below has more details.
+,Here are some examples:
+,The word user means anyone who visits our site or uses our products.
+,We added a section about our new product.
+,Our representative in the European Union is shown at the end of this page.
+,We believe in openness and in treating people fairly.
+,You must be at least {age} years old to use our services.
+,Disputes will be resolved by the courts of the place where we are based.
+,"Postal address: PO Box 200, San Francisco, California"
+,We are always happy to hear from you.
+,"This policy covers visitors, customers and job applicants."
+,We may translate this page for your convenience.
+,"Copyright 2026, all rights reserved"
+,You can print this page or save a copy.
+,We offer our products to people and businesses all over the world.
+,"Our service lets you create websites, publish articles and sell products online."
+,"If you use the service through your school or employer, their policy applies to you."
+,Terms such as controller and processor have the meaning given in data protection law.
+collection,"For example, when you buy something we record what you bought, the price and the date."
+collection,"For instance, we may see which buttons you press and how far you scroll."
+collection,There are several ways in which we obtain information about you.
+collection,You provide most of the information that we hold.
+collection,"We only ask for what is necessary to open an account, which is {data}."
+collection,"Depending on the features you use, we may receive {data} or {tech}."
+collection,"We never ask for your religion, your health or your political views."
+collection,When you take part in a competition you give us {data}.
+collection,Our software reports {tech} back to us.
+collection,Your browser sends us {tech} each time it loads one of our pages.
+collection,We learn about you from public registers and from {who}.
+collection,A friend who invites you gives us your name and email address.
+collection,"If you link your bank, we receive your balance and your transactions."
+collection,"The device may send us readings from its sensors, such as steps and heart rate."
+collection,Our cameras store video of the entrance of our offices.
+collection,We use Google Analytics to collect {tech}.
+collection,The cookies we set contain a random number and no personal details.
+collection,Below is a list of the cookies on this website.
+collection,"Job applicants give us their CV, cover letter, education and references."
+collection,We see the size of your screen and the type of connection you have.
+collection,We do not require an account and we do not ask who you are.
+collection,"We obtain data from three sources: you, your device and other companies."
+collection,Voice recordings of what you say to the assistant
+collection,"Your contacts and calendar, if you allow it"
+collection,Details of your employer and your role
+collection,"Health data, such as allergies or medicines"
+collection,"Government identifiers, such as a passport or a tax number"
+collection,Your purchase history and the items in your basket
+collection,This category includes {data} and any other detail you put in your profile.
+collection,We keep a record of the emails and calls we exchange with you.
+collection,"You choose what to write in your biography, and we save it with your profile."
+collection,The information you enter is saved as you type.
+collection,Information about children is collected only with the consent of a parent.
+collection,Our mobile software can read the photos you select on your phone.
+collection,When you use our chat we receive your messages and the files you send.
+collection usage,We ask for {data} because we need it to {purpose}.
+collection usage,We record {tech} to {purpose}.
+collection usage,We gather this information in order to {purpose}.
+collection usage,Cookies let the site remember your language and the contents of your basket.
+collection usage,We use pixels in our emails to learn if they are read and to write better ones.
+collection usage,"For example, we use your IP address to choose the right language and to stop attacks."
+collection usage,We ask for your age to make sure that the service is suitable for you.
+collection usage,Performance cookies tell us which pages are slow so that we can fix them.
+collection usage,"We only collect information when we have a reason, such as to {purpose}."
+collection usage,We collect information about how you use our products to find out which features are useful.
+collection usage,"The survey asks a few questions about you, and we use the answers to make our products better."
+usage,We need to use your data to do what you ask us to do.
+usage,We have a legitimate interest in running and improving our business.
+usage,The processing is required by law.
+usage,You gave us your consent for one or more specific purposes.
+usage,Using your data in this way is necessary for our contract.
+usage,We look at how people use the product in order to decide what to build next.
+usage,We send you a message when something in your account needs your attention.
+usage,"For example, we use your email address to send you a new password."
+usage,We use the results of surveys to plan our work.
+usage,We may use it to investigate complaints and to settle disputes.
+usage,Our team studies the data to find and repair errors.
+usage,"Operating our business: accounting, planning, reporting and staff training."
+usage,We run statistics on the data to see how the service grows.
+usage,We train our models on public data and on data that customers agree to share.
+usage,Your prompts and the answers you receive are not used for training.
+usage,To test new versions of our apps
+usage,To let you know about changes to our terms
+usage,To check that payments are correct and to collect money that is owed to us
+usage,"To detect spam, malware and other kinds of abuse"
+usage,We process information for the reasons set out in this section.
+usage,We do not use your data for any other purpose.
+usage,This information allows us to offer the service in your language.
+usage,Why we process your data
+usage,"We use the information to host your site, back it up and restore it if something goes wrong."
+usage,We may use what you write to us to train our support staff.
+usage,We rely on consent for newsletters and on our contract for everything that concerns your order.
+sharing,Outside companies help us run our business and may see some of your data.
+sharing,We give {who} access to your data only when they need it to work for us.
+sharing,"We work with companies that host our servers, deliver our emails and answer our phones."
+sharing,Vendors who act for us may handle your information.
+sharing,We may provide your information to {who}.
+sharing,We may release your information to {who} if you agree.
+sharing,We reveal your details only in the cases described here.
+sharing,We may need to pass your data to a court or to a government agency.
+sharing,"If someone's life is in danger, we may give information about you to the emergency services."
+sharing,We may disclose data when we believe in good faith that it is necessary to stop illegal activity.
+sharing,"If another company buys us, it will receive the information that we hold about you."
+sharing,We will tell you before your data moves to a new owner.
+sharing,Everyone can see what you publish on your public page.
+sharing,Search engines may index your public profile.
+sharing,Your comments appear next to your name and picture.
+sharing,Other members of your team can see the files that you add to a shared folder.
+sharing,We publish statistics that do not identify anyone.
+sharing,We may give partners reports about groups of users in which no one can be recognized.
+sharing,Our companies in other countries can access your data to provide support.
+sharing,Your data may leave the country where you live.
+sharing,"When data leaves the United Kingdom or the European Union, we sign contracts that protect it."
+sharing,We use approved contracts to protect data that is sent abroad.
+sharing,We are not in the business of selling data.
+sharing,We do not give your personal information to other companies for their own marketing.
+sharing,"We never disclose your messages to anyone, except when a judge orders it."
+sharing,We provide the name of the buyer and the delivery address to the shop.
+sharing,Moderators and volunteers may have limited access to some of your data.
+sharing,Our contractors sign an agreement that obliges them to follow this policy.
+sharing,The companies that work for us are listed on a separate page.
+sharing,"When you use a service of another company through our app, you share your data with that company."
+sharing,Apps made by others that you install will receive your data under their own rules.
+sharing,You are sharing your information publicly when you post in our forums.
+sharing,Your information may be transmitted to and stored by {who}.
+sharing,Subcontractors
+sharing,Our parent company and its subsidiaries
+sharing,"Professional advisers, such as lawyers and accountants"
+sharing,"In an emergency, to protect the life or safety of a person"
+sharing,"We respond to lawful requests from public authorities, including for reasons of national security."
+sharing,The people you invite to a document can see your name and your email address.
+sharing,We do not reveal who made a report.
+retention,We erase data that has no further use.
+retention,How long we hold your information depends on what it is and why we have it.
+retention,We get rid of logs after {time}.
+retention,"Deleted items can be restored for {time}, and after that they are gone for good."
+retention,Your data stays with us while you are a customer and for {time} afterwards.
+retention,Some information must be kept for {time} because of accounting rules.
+retention,"We only keep what we need, and only for as long as we need it."
+retention,We keep your account open until you tell us to close it.
+retention,Backups are overwritten every {time}.
+retention,Cookies remain on your device until they expire or until you delete them.
+retention,We remove your details from our mailing list after {time} without activity.
+security,We work hard to keep your information safe.
+security,We protect our servers against intruders and watch for weaknesses.
+security,Nobody can promise perfect security on the internet.
+security,We store your password in a form that nobody can read.
+security,"Only authorized staff can see personal data, and every access is logged."
+security,Traffic between your browser and our servers is encrypted.
+security,We make backups and test our plans for emergencies.
+security,"We take suitable precautions so that your information is not stolen, changed or destroyed."
+security,Our offices and servers are locked and guarded.
+security,Turn on two-step login to make your account safer.
+security,We train our employees to handle personal information with care.
+security,An independent firm checks our security controls once a year.
+security,"Data on our disks is encrypted, and so are our backup copies."
+security,We will tell you if someone gains access to your data without permission.
+security,We cannot be held responsible if someone breaks through our security measures.
+security,"Technical safeguards, such as encryption and access control"
+security,We assess the risks to your data and choose protections that match them.
+security,Do not give your password to anyone and tell us if you think someone knows it.
+security,Payment pages are protected by a secure connection.
+rights,You have choices about the information we hold.
+rights,You may ask what data we have about you and get a copy of it.
+rights,You can fix mistakes in your profile yourself.
+rights,You do not have to fill in the optional fields.
+rights,You can say no to notifications in the app.
+rights,Your browser can be set to warn you before it accepts a cookie.
+rights,Refusing cookies may make some pages work less well.
+rights,"If you live in California, Virginia or Colorado, the law gives you more rights."
+rights,You can ask for a review if we turn down your request.
+rights,Someone you authorize can make the request in your place.
+rights,We need to be sure that it is you before we give you the data.
+rights,"We answer requests within {time}, and this can be extended by {time}."
+rights,You can write to the authority that protects personal data where you live.
+rights,You may change your mind and take back your consent.
+rights,You can limit what we see by changing the permissions of the app.
+rights,You can choose which emails you want to receive.
+rights,You will still get important messages about your account after you unsubscribe.
+rights,You can ask us to hold your data without using it.
+rights,"The right to know what personal information a business has collected, shared or sold"
+rights,The right to ask for the names of the companies that received your data
+rights,We may turn down a request that would harm the privacy of someone else.
+rights,"You can view, change or delete your personal details from your account page."
+rights,We respect your choices and will not treat you differently because of them.
+rights,You can ask for your data in a common format and take it to another provider.
+rights,"If you have questions about your data or want to see, change or delete it, contact our representative."
+rights,"You can take part or not, as you prefer."
+usage rights,"We contact you about new products only if you agree, and you can stop these messages at any time."
+usage rights,"We send surveys, and it is up to you whether to answer."
+usage rights,We will ask for your permission before we use your data for something new.
+profiling,We put users into groups with similar interests and choose adverts for each group.
+profiling,We guess what you like from the pages you read.
+profiling,Ad companies recognize your browser on many sites and learn your habits.
+profiling,You may see our adverts on other websites because you visited ours.
+profiling,Suggested posts and people are based on your past activity.
+profiling,We do not follow you around the web.
+profiling,We do not build advertising profiles.
+profiling,Our ads depend on the page you are reading and not on who you are.
+profiling,Companies that measure ads want to know who has seen them and who has clicked.
+profiling,A computer program decides whether your application is accepted.
+usage profiling,We recommend articles that we think you will like.
+usage profiling,We send you offers based on what you bought before.
+usage profiling,We use your location to show you nearby offers and local adverts.
+usage profiling,To show you content and ads that suit you
+usage profiling,To tell you about our products and our promotions
+usage profiling,To measure how well our marketing campaigns work
+usage profiling,"We promote our services by email, by post and on social media."
+usage profiling,We choose which messages to send you according to how you use the product.
+sharing profiling,Advertising networks use cookies on our site to learn what interests you and to show you adverts elsewhere.
+sharing profiling,We share cookie identifiers and browsing activity with advertising companies.
+sharing profiling,We send social networks a coded version of your email address so that they can show you our ads.
+sharing profiling,These disclosures to advertisers may count as a sale under the laws of some states.
+,This section explains what we do with information about you.
+,"Here we describe the information that we collect, use and share."
+,Personal information does not include data that is anonymous or publicly available.
+,"Sensitive data means information about health, religion, race, sexual life or political opinions."
+,"The term processing covers any operation on personal data, such as collecting, storing or deleting it."
+,"A device is a computer, a tablet or a phone that you use to reach our services."
+,An account is the profile that you create on our website.
+,This policy does not cover information that our customers collect with our products.
+,We are not responsible for what other companies do with your information.
+,The privacy policies of other companies apply to their products and services.
+,Read the privacy policies of the other websites that you visit.
+,"This policy covers our website, our shop and our mobile apps, but not the services of other companies."
+,This summary is not part of the policy and has no legal value.
+,Our cookie policy has more information.
+,The following entities are the controllers of your personal data.
+,"If you live outside Europe, the controller is our company in the United States."
+,We updated the section on cookies in May 2024.
+,Changes: added information about our new app and removed an old product.
+,We will give you {time} of notice before important changes take effect.
+,You may want to talk to a lawyer about this.
+,Our community of volunteers writes and checks the articles.
+,We build software that helps people work together.
+,We believe that everyone should be able to publish on the web.
+,"If there is a conflict between the translation and the original, the original is valid."
+,You are responsible for the content that you publish and for having the right to publish it.
+,"If you collect data from your own customers, you need a privacy policy of your own."
+,"Subject to your organization's agreement with us, that agreement takes priority."
+,We have summarized the main points at the top of the page.
+,Learn more about our products on our blog.
+,The capital letters used here are explained in the glossary.

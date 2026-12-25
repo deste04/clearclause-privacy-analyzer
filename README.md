@@ -77,42 +77,39 @@ The page `/extension` offers it as a zip: after committing a change to the exten
 curl -X POST localhost:3000/api/analyze -H 'content-type: application/json' -d '{"url":"https://telegram.org/privacy"}'   # or {"text":"..."}, {"html":"..."}
 ```
 
-## Datasets
+## Dataset
 
-| Dataset | Format | Annotations | Used for |
-| --- | --- | --- | --- |
-| [OPP-115](https://usableprivacy.org/data) | 115 website policies, one CSV each | 10 categories with attributes and highlighted spans, three annotators | Training, thresholds and test |
-| [APP-350](https://usableprivacy.org/data) | 350 app policies, YAML | 58 practices, first or third party | Extra training for collection and sharing, recall on apps |
-| [PrivacyQA](https://github.com/AbhilashaRavichander/PrivacyQA_EMNLP) | 1,750 questions, TSV | Relevant sentences, OPP-115 category of each question | Recall test only |
+The network is trained only on sentences written for this project, with the help of an AI assistant. No outside dataset is used.
 
-Papers: Wilson et al., OPP-115, ACL 2016. Zimmeck et al., APP-350, PETS 2019. Ravichander et al., PrivacyQA, EMNLP 2019.
+| File | What it holds | Used for |
+| --- | --- | --- |
+| `ml/train.csv` | 784 made-up sentences in the style of a privacy policy, each with its labels | Training |
+| `ml/test.csv` | 329 clauses of four real policies (GitHub, 37signals, Automattic, Wikimedia), labelled for this project | Choosing the epoch and the thresholds (GitHub), test (the other three) |
 
-OPP-115 and APP-350 are for research, teaching and scholarship, non commercial. The PrivacyQA repository carries an MIT licence file. The weights in `public/model/` follow the stricter terms (see LICENSE).
+To add your own, write a row in `ml/train.csv`: the labels separated by spaces, or none, then the sentence. The labels are `collection`, `usage`, `sharing`, `retention`, `security`, `rights` and `profiling`. A word in braces, such as `{time}`, stands for one of the phrases in `SLOTS` in `ml/train.py`, which also puts the sentences together into paragraphs.
 
-The seven labels come from OPP-115: First Party Collection/Use is split into `collection` and `usage` by its attributes, `rights` joins User Access and User Choice, `profiling` gathers advertising, marketing and personalization purposes, tracking and Do Not Track. A label holds when two annotators out of three agree.
+The clauses in `ml/test.csv` keep the licences of their policies (see LICENSE) and are never trained on.
 
 ## Model
 
-Frozen GloVe embeddings (100), BiLSTM (96 units per direction), max pooling, Dense 64, seven sigmoids. Whole policies are held out: 80 train, 10 validation, 25 test. Three setups were compared and this one had the best validation score.
+Frozen GloVe embeddings (100), BiLSTM (96 units per direction), max pooling, Dense 64, seven sigmoids.
 
-Test on 842 paragraphs, macro F1 0.72, micro F1 0.75:
+Test on 248 clauses, macro F1 0.65, micro F1 0.67:
 
-| Label | Precision | Recall | F1 | Paragraphs |
+| Label | Precision | Recall | F1 | Clauses |
 | --- | --- | --- | --- | --- |
-| collection | 0.62 | 0.88 | 0.73 | 202 |
-| usage | 0.85 | 0.65 | 0.74 | 225 |
-| sharing | 0.68 | 0.86 | 0.76 | 206 |
-| retention | 0.50 | 0.40 | 0.44 | 15 |
-| security | 0.95 | 0.77 | 0.85 | 48 |
-| rights | 0.70 | 0.73 | 0.72 | 107 |
-| profiling | 0.79 | 0.83 | 0.81 | 198 |
+| collection | 0.65 | 0.78 | 0.71 | 60 |
+| usage | 0.55 | 0.62 | 0.58 | 50 |
+| sharing | 0.58 | 0.79 | 0.67 | 66 |
+| retention | 0.61 | 0.89 | 0.73 | 18 |
+| security | 0.38 | 1.00 | 0.55 | 6 |
+| rights | 0.70 | 0.89 | 0.79 | 37 |
+| profiling | 0.39 | 0.77 | 0.52 | 17 |
 
-- On single sentences macro F1 drops to 0.57: the site classifies whole clauses and uses sentences only to pick the quote.
-- `retention` has 15 test paragraphs, too few to trust the figure. A fixed rule in `lib/analyze.ts` adds the clauses the network misses.
-- APP-350 test recall: collection 0.83, sharing 0.80.
-- PrivacyQA recall on single sentences is low (dataretention 0.22, first 0.47, third 0.43, user_access 0.31, datasecurity 0.52, user_choice 0.16): its sentences answer a question and often don't state the practice themselves.
+- The test is small, comes from three policies and has labels given by one annotator: `security` and `profiling` have too few clauses to trust their figures.
+- A fixed rule in `lib/analyze.ts` adds the retention clauses the network misses.
 
-Retrain (Python 3.9 to 3.11, about four minutes on a laptop):
+Retrain (Python 3.9 to 3.11, about a minute on a laptop, plus the downloads):
 
 ```sh
 cd ml

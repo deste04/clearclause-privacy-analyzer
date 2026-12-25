@@ -48,6 +48,13 @@ for (const file of readdirSync("extension").filter((f) => !f.startsWith(".")))
   assert(execFileSync("unzip", ["-p", "public/clearclause-extension.zip", `clearclause-extension/${file}`]).equals(readFileSync(`extension/${file}`)), `${file}: run npm run extension`);
 
 const no = (s: string, word: string) => denied(s, s.indexOf(word));
+assert(no("Our business is funded by subscriptions, not based on selling your personal information.", "selling") && no("not sell or rent personal data;", "sell"));
+const inference = TOPICS.find((t) => t.id === "inference")!.re;
+assert(!inference.test("No automated decision making (including profiling) takes place.") && !inference.test("grounds which override your interests, rights and freedoms") && inference.test("We use profiling to learn your interests and habits."));
+const sale = TOPICS.find((t) => t.id === "sale")!.re;
+for (const s of ["You have the right to know the categories of third parties to whom we sold your information", "the business or commercial purpose for collecting, selling, or sharing personal information", "If we sell your data, we will provide an opt out", "If we plan to merge, sell, or reorganize our business, we may disclose your personal information", "Once you have opted out, we will no longer sell your personal data"]) assert(!sale.test(s), s);
+for (const s of ["We sell or share certain cookies and usage data with advertisers", "Third parties to which we sell personal information", "We do not sell your data"]) assert(sale.test(s), s);
+assert(sale.test("We may sell your personal information.") && !sale.test("You can request that we stop \"selling\" their personal information."));
 assert(no("We do not sell your data", "sell"));
 assert(no("Your data is never shared with advertisers", "advertisers"));
 assert(no("That's right: no marketing", "marketing"));

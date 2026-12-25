@@ -79,11 +79,13 @@ export function denied(sentence: string, at: number) {
   if (DENIED_AFTER.test(sentence.slice(at)) && !/\bwe\b/i.test(sentence.slice(0, at)) && !/\buntil\b/i.test(sentence.slice(at)) && !TURN.test(sentence.slice(at))) return true;
   const hit = sentence.slice(0, at).match(DENIAL);
   if (hit) return !TURN.test(hit[0]);
+  // "not sell or rent data" as a list item, "not based on selling".
+  if (/\bnot (?:based on )?$/i.test(sentence.slice(0, at))) return true;
   // "no marketing", "without advertising": only right before the match.
   return /\b(?:no|without)(?: [\w-]+){0,2} $/i.test(sentence.slice(0, at)) && !/\bno (?:longer|later|matter)\b/i.test(sentence.slice(0, at).slice(-30));
 }
 
-// The network saw few retention clauses (72 sentences in OPP-115), so this rule adds the ones it misses.
+// The network can miss a retention clause, so this rule adds the ones that state a time or a limit.
 const RETENTION = /\b(?:retain|keep|store|retention|delete)\w*\b[^.;]{0,120}\b(?:(?:as|so) long as|for (?:a|the) (?:period|duration)|no longer (?:needed|necessary|required)|until|(?:within|for|after|up to)\b[^.;]{0,20}\b(?:day|week|month|year)s?)\b/i;
 
 const ENGLISH = new Set("the of and to in that for it with as on be by this are have from we you your our or".split(" "));

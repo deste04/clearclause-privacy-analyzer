@@ -29,13 +29,16 @@ SOFTWARE.
 
 Model weights: public/model/
 
-The weights are trained on OPP-115 and APP-350 (Usable Privacy Policy Project, Carnegie Mellon University), which
-are made available for research, teaching and scholarship purposes only, in the spirit of a Creative Commons
-Attribution-NonCommercial License. The same limits apply to public/model/. The datasets are not distributed with
-the Software. The word vectors come from GloVe (Pennington, Socher and Manning, 2014), public domain (PDDL).
+The weights are trained on ml/train.csv, written for this project, and are under the licence above. The word vectors
+come from GloVe (Pennington, Socher and Manning, 2014), public domain (PDDL).
 
-Wilson, S. et al. (2016). The Creation and Analysis of a Website Privacy Policy Corpus. ACL 2016.
-Zimmeck, S. et al. (2019). MAPS: Scaling Privacy Compliance Analysis to a Million Apps. PETS 2019.
+Test clauses: ml/test.csv
+
+They are excerpts of real privacy policies, split into clauses and labelled, and keep their own licences:
+- github: GitHub General Privacy Statement, https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement, CC BY 4.0
+- basecamp: 37signals Privacy Policy, https://37signals.com/policies/privacy/, CC BY 4.0
+- automattic: Automattic Privacy Policy, https://automattic.com/privacy/, CC BY-SA 4.0
+- wikimedia: Wikimedia Foundation Privacy Policy, https://foundation.wikimedia.org/wiki/Policy:Privacy_policy, CC BY-SA 4.0
 
 Site logos: public/sites/
 
