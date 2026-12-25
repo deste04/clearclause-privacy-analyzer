@@ -36,13 +36,13 @@ Every practice adds or takes away a fixed number of points, shown next to each e
 
 ## Three ways to use it
 
-| **Paste a link** | **Paste the text** | **Use the extension** |
+| **Paste a link** | **Paste the text or choose a file** | **Use the extension** |
 |---|---|---|
-| Any privacy policy in English, on the [home page](https://clearclause-app.vercel.app/). | For sites that block automatic reading, such as Facebook, Amazon and TikTok. | One click on the policy open in the current tab, in [Chrome](https://clearclause-app.vercel.app/extension). |
+| Any privacy policy in English, on the [home page](https://clearclause-app.vercel.app/). | For sites that block automatic reading, such as Facebook, Amazon and TikTok. Files can be PDFs, saved web pages or plain text. | One click on the policy open in the current tab, in [Chrome](https://clearclause-app.vercel.app/extension). |
 
 ## Good to know
 
-- **Nothing about you is saved.** No accounts, no cookies, no analytics, the texts you paste are not stored, and the report of a link stays in the server's cache for a day at most. See the [privacy page](https://clearclause-app.vercel.app/privacy).
+- **Nothing about you is saved.** No accounts, no cookies, no analytics, the texts and files you give it are not stored, and the report of a link stays in the server's cache for a day at most. See the [privacy page](https://clearclause-app.vercel.app/privacy).
 - **It reads, it doesn't judge.** It reports what a policy says, not what the company actually does or whether it follows the law, and it is not legal advice.
 - **It can miss things**, so open the original clause when it matters to you. For now it only reads English.
 
@@ -68,7 +68,7 @@ The page `/extension` offers it as a zip: after committing a change to the exten
 
 ## How it works
 
-1. `lib/fetchPolicy.ts` downloads the page and turns it into headings, paragraphs and list items. Private addresses are blocked. Sites that reserve text and data mining (robots.txt, `tdm-reservation`) are not read: paste the text instead.
+1. `lib/fetchPolicy.ts` downloads the page and turns it into headings, paragraphs and list items. Private addresses are blocked. Sites that reserve text and data mining (robots.txt, `tdm-reservation`) are not read: paste the text instead. `lib/fileText.ts` reads PDFs in the browser and puts their lines back into paragraphs.
 2. `lib/analyze.ts` groups them into clauses and `lib/model.ts` runs the BiLSTM on each one (TensorFlow.js, WASM).
 3. `lib/topics.ts` holds the templates: in the clauses of each category it looks for set topics and gives each its prewritten explanation. Denials ("we do not sell") get their own. The quote is the sentence the network finds clearest. For retention, security and rights the report also lists the topics worth points that it did not find.
 4. `lib/score.ts` holds the points. Change them there.

@@ -4,6 +4,7 @@ import { execFileSync } from "node:child_process";
 import { readFileSync, readdirSync } from "node:fs";
 import { parseHTML } from "linkedom";
 import { analyze, denied, isEnglish, isPolicy, refusals, sentences, toClauses } from "./analyze";
+import { isHtml, pdfToText } from "./fileText";
 import { readHtml, robotsReserves as r, textToBlocks, toBlocks } from "./fetchPolicy";
 import { classify } from "./model";
 import { pointsOf, scoreExplained, sectionScore, toneOf, totalScore, worst } from "./score";
@@ -102,6 +103,16 @@ for (const [category, start] of [["retention", 3], ["security", 2], ["rights", 0
 }
 assert(scoreExplained({ id: "retention", items: [] }).endsWith("gives 3 points to start with, and finding them all gives 10 (3 + 5 + 2)."));
 assert(scoreExplained({ id: "security", items: [] }).endsWith("gives 2 points to start with, and finding them all gives 10 (2 + 3 + 2.5 + 1.5 + 1)."));
+
+// A PDF's lines become paragraphs again: wrapped lines and pages join, titles, bullets, headers and page numbers don't.
+const at = (str: string, y: number, fontSize = 10, width = str.length * 5, x = 50) => ({ str, x, y, width, fontSize });
+const page = (n: number, ...items: ReturnType<typeof at>[]) => [at(`Acme policy, page ${n}`, 800, 8), ...items, at(String(n), 20, 8)];
+assert.equal(pdfToText([
+  page(1, at("Your data", 700, 16), at("We collect your name and your email address when", 670), at("you open an account with us, and we keep them for", 656)),
+  page(2, at("as long as the account is active.", 700), at("•", 670, 10, 4), at("Your phone number", 670, 10, 85, 60), at("•", 656, 10, 4), at("Your address", 656, 10, 60, 60)),
+  page(3, at("Contact us, we don\u02BCt bite.", 700)),
+]), "Your data\nWe collect your name and your email address when you open an account with us, and we keep them for as long as the account is active.\n- Your phone number\n- Your address\nContact us, we don’t bite.");
+assert(isHtml("<!DOCTYPE html><html>") && isHtml('<html lang="en">') && !isHtml("We collect <html> data"));
 
 async function main() {
   // TensorFlow.js must give the scores Python gave for the same texts.

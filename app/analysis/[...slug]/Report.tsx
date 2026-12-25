@@ -10,6 +10,7 @@ import { Card } from "@astryxdesign/core/Card";
 import { ClickableCard } from "@astryxdesign/core/ClickableCard";
 import { Badge } from "@astryxdesign/core/Badge";
 import { Collapsible } from "@astryxdesign/core/Collapsible";
+import { Divider } from "@astryxdesign/core/Divider";
 import { Grid } from "@astryxdesign/core/Grid";
 import { Heading } from "@astryxdesign/core/Heading";
 import { HStack } from "@astryxdesign/core/HStack";
@@ -24,9 +25,11 @@ import { Scan } from "loading-dev";
 import type { Analysis, Item, Passage, Refusal, Section } from "@/lib/analyze";
 import { hostOf, logoOf, nameOfSlug, siteBySlug, urlOfSlug } from "@/lib/sites";
 import { band, pointsOf, scoreExplained, sectionScore, toneOf, totalScore, worst } from "@/lib/score";
+import { isHtml } from "@/lib/fileText";
 import { flagsOf, ACTIONS, CATEGORIES, CATEGORY_TEXT, notFound, type Category } from "@/lib/topics";
 import { ICONS } from "../../categoryIcons";
 import { CountUp } from "../../CountUp";
+import { FileBox } from "../../FileBox";
 import { PasteBox } from "../../PasteBox";
 
 type Result = Analysis & { title: string; truncated: boolean; analyzedAt: number };
@@ -35,14 +38,14 @@ type Outcome = { key: string; result?: Result; error?: string; unread?: boolean 
 // Results seen in this tab: going back to one shows it at once.
 const seen = new Map<string, Result>();
 
-async function load(key: string, url: string, pasted: boolean, isHtml: boolean): Promise<Outcome> {
+async function load(key: string, url: string, pasted: boolean): Promise<Outcome> {
   const hit = seen.get(key);
   if (hit) return { key, result: hit };
   const text = pasted ? sessionStorage.getItem(key) : undefined;
   if (pasted && !text) return { key, error: "The pasted text is no longer available" };
   if (!url && !text) return { key, error: "The policy link is missing" };
   try {
-    const res = await fetch("/api/analyze", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(isHtml ? { html: text } : { url, text }) });
+    const res = await fetch("/api/analyze", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(text && isHtml(text) ? { html: text } : { url, text }) });
     const data = await res.json();
     if (!res.ok) return { key, error: data.error, unread: data.unread };
     seen.set(key, data);
@@ -412,9 +415,9 @@ export function Report() {
 
   useEffect(() => {
     let stale = false;
-    load(key, url, pasted, !!from).then((o) => { if (!stale) startTransition(() => setOutcome(o)); });
+    load(key, url, pasted).then((o) => { if (!stale) startTransition(() => setOutcome(o)); });
     return () => { stale = true; };
-  }, [key, url, pasted, from]);
+  }, [key, url, pasted]);
 
   const name = nameOfSlug(slug) ?? (from ? hostOf(`https://${from}`) : "Analysis");
   // An outcome for another address is an old one: still loading.
@@ -426,9 +429,9 @@ export function Report() {
         <Text as="h1" type="display-2">{name}</Text>
         <div className="paste-banner">
           <Banner status="error" title={error} description={unread && url
-            ? <>On a computer, our <Link href="/extension" type="inherit" color="inherit" hasUnderline>Chrome extension</Link> can read the page you have open, or you can paste the policy&rsquo;s text below.</>
-            : "You can copy the policy's text from your browser and paste it below."} collapsible={false}>
-            <PasteBox />
+            ? <>On a computer, our <Link href="/extension" type="inherit" color="inherit" hasUnderline>Chrome extension</Link> can read the page you have open, or you can paste the policy&rsquo;s text or choose a file below.</>
+            : "You can copy the policy's text from your browser and paste it below, or choose a file."} collapsible={false}>
+            <VStack gap={4}><PasteBox /><Divider label="or" /><FileBox /></VStack>
           </Banner>
         </div>
         <div><Button label="Back to the home page" variant="secondary" href="/" /></div>

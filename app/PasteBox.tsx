@@ -9,24 +9,15 @@ import { TextArea } from "@astryxdesign/core/TextArea";
 import { VStack } from "@astryxdesign/core/VStack";
 import { ScanSearch } from "lucide-react";
 import { TextMorph } from "torph/react";
-import { useAnalysisLink } from "./useAnalysisLink";
+import { MIN_WORDS, useTextAnalysis, wordsOf } from "./useTextAnalysis";
 
-const MIN_WORDS = 100;
-const newSlug = () => `text-${Date.now()}`;
-
-// The text stays in this tab (sessionStorage): the address only carries its slug, so a reload works and nothing leaks in a shared link.
 export function PasteBox() {
   const [text, setText] = useState("");
-  const words = text.split(/\s+/).filter(Boolean).length;
-  // Chosen before the click, so that its page can be fetched early; each text gets its own.
-  const [slug, setSlug] = useState(newSlug);
-  const { isOpening, open } = useAnalysisLink(words < MIN_WORDS ? undefined : `/analysis/${slug}`);
+  const words = wordsOf(text);
+  const { isOpening, analyze } = useTextAnalysis(words >= MIN_WORDS);
 
   function submit() {
-    if (words < MIN_WORDS) return;
-    sessionStorage.setItem(slug, text);
-    open(`/analysis/${slug}`);
-    setSlug(newSlug());
+    if (words >= MIN_WORDS) analyze(text);
   }
 
   return (

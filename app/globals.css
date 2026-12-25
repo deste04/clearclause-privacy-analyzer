@@ -174,11 +174,13 @@ html[data-scrolled] .site-nav {
   }
 }
 
-/* On phones the hint wraps under the label: the gap stays between them side by side, not between the lines. */
-.paste-trigger.paste-trigger { row-gap: 0; }
-/* On phones the open box gets air under the two-line trigger. */
-@media (max-width: 480px) {
-  .paste-card { margin-top: var(--spacing-3); }
+/* Link, text or file: the box changes height while the new content slides in. The padding leaves room for the rings around the fields, which the clip would cut. */
+.sources { box-sizing: content-box; overflow: clip; padding: 6px; margin: -6px; transition: height 280ms cubic-bezier(0.2, 0, 0, 1); }
+.source[style*="--from"] { animation: source-in 280ms cubic-bezier(0.2, 0, 0, 1) both; }
+@keyframes source-in { from { opacity: 0; transform: translateX(var(--from)); } }
+@media (prefers-reduced-motion: reduce) {
+  .sources { transition: none; }
+  .source[style*="--from"] { animation: none; }
 }
 
 /* The paste box keeps a fixed size: no resize grip. */
@@ -187,6 +189,7 @@ html[data-scrolled] .site-nav {
 .paste-banner .astryx-banner { align-items: center; }
 
 /* The pasted text and the quoted clauses share one look: a left rule and a light wash, as on a quote. */
+.paste-card { width: 100%; box-sizing: border-box; }
 .paste-card, .original {
   padding: var(--spacing-4); border-radius: 0 var(--radius-container) var(--radius-container) 0;
   background: color-mix(in srgb, var(--color-text-primary) 7%, transparent);

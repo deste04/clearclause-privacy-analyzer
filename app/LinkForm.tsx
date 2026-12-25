@@ -1,21 +1,23 @@
 "use client";
 
-import { startTransition, useLayoutEffect, useState, type ClipboardEvent, type CSSProperties } from "react";
+import { useEffect, useLayoutEffect, useState, type ClipboardEvent, type CSSProperties } from "react";
 import { Button } from "@astryxdesign/core/Button";
-import { Collapsible } from "@astryxdesign/core/Collapsible";
 import { Field } from "@astryxdesign/core/Field";
 import { HStack } from "@astryxdesign/core/HStack";
 import { InputGroup } from "@astryxdesign/core/InputGroup";
 import { Kbd } from "@astryxdesign/core/Kbd";
-import { Text } from "@astryxdesign/core/Text";
+import { Tab, TabList } from "@astryxdesign/core/TabList";
 import { TextInput } from "@astryxdesign/core/TextInput";
 import { VStack } from "@astryxdesign/core/VStack";
-import { Link2, ScanSearch } from "lucide-react";
+import { FileUp, Link2, ScanSearch, TextCursorInput } from "lucide-react";
 import { analysisPath } from "@/lib/sites";
+import { FileBox } from "./FileBox";
 import { PasteBox } from "./PasteBox";
 import { useAnalysisLink } from "./useAnalysisLink";
 import { useFocusKey } from "./useFocusKey";
 
+const MODES = ["link", "text", "file"] as const;
+type Mode = (typeof MODES)[number];
 const PLACEHOLDER = "Paste a policy link";
 const focusInput = () => document.getElementById("policy-link-input")?.focus();
 
@@ -33,9 +35,19 @@ function alignToInput(el: HTMLElement | null) {
   return () => removeEventListener("resize", place);
 }
 
+// The three contents have different heights: the box around them gets the current one in pixels, so that CSS can animate it.
+function followHeight(el: HTMLElement | null) {
+  if (!el) return;
+  const observer = new ResizeObserver(() => { el.parentElement!.style.height = `${el.offsetHeight}px`; });
+  observer.observe(el);
+  return () => observer.disconnect();
+}
+
 export function LinkForm() {
   const [url, setUrl] = useState("");
-  const [pasteOpen, setPasteOpen] = useState(false);
+  // The new tab's content comes in from the side its tab is on. Nothing moves until a tab is chosen.
+  const [{ mode, from }, setSource] = useState<{ mode: Mode; from?: string }>({ mode: "link" });
+  const show = (next: Mode) => setSource((now) => (now.mode === next ? now : { mode: next, from: MODES.indexOf(next) > MODES.indexOf(now.mode) ? "24px" : "-24px" }));
   const urlOk = /^https?:\/\/\S+\.\S+/.test(url.trim());
   const { isOpening, open } = useAnalysisLink(urlOk ? analysisPath(url.trim()) : undefined);
 
@@ -53,65 +65,75 @@ export function LinkForm() {
     open(analysisPath(url.trim()));
   }
 
-  // Next keeps the state of pages left behind: coming back home, the fields start empty. Closing the paste box drops its text.
+  // Next keeps the state of pages left behind: coming back home, the fields start empty. Leaving the text or the file drops it.
   useLayoutEffect(() => () => {
     setUrl("");
-    setPasteOpen(false);
+    setSource({ mode: "link" });
   }, []);
 
   useFocusKey("policy-link-input");
 
+  // A file dragged over the page finds the place to drop it already open.
+  useEffect(() => {
+    const onDrag = (e: DragEvent) => { if (e.dataTransfer?.types.includes("Files")) show("file"); };
+    addEventListener("dragenter", onDrag);
+    return () => removeEventListener("dragenter", onDrag);
+  }, []);
+
   return (
-    <VStack gap={3}>
-      {/* Field gives the joined bar the attached warning box (InputGroup only does detached). */}
-      <Field
-        label={PLACEHOLDER}
-        isLabelHidden
-        isGroupLabel
-        inputID="policy-link"
-        statusVariant="attached"
-        status={url.trim() && !urlOk ? { type: "warning", message: "Enter a full link, starting with https://" } : undefined}
-      >
-        <div className="input-hint" onPaste={onPaste}>
-          <span className="input-hint-ring" aria-hidden><span /></span>
-          {/* Placeholder only takes text: an invisible copy of it, placed and styled like the input's own text, pushes the key badge right after the words. */}
-          {!url && (
-            <span className="kbd-hint placeholder-kbd" aria-hidden ref={alignToInput}>
-              <span style={{ visibility: "hidden" }}>{PLACEHOLDER}</span> <Kbd keys="f" />
-            </span>
-          )}
-          <InputGroup label={PLACEHOLDER} isLabelHidden size="lg" style={{ height: 56, fontSize: 17, "--radius-element": "var(--radius-container)" } as CSSProperties}>
-            <TextInput
-              type="url"
-              label={PLACEHOLDER}
-              isLabelHidden
-              startIcon={<Link2 size={20} />}
-              placeholder={PLACEHOLDER}
-              value={url}
-              onChange={setUrl}
-              onEnter={submit}
-              hasClear
-              id="policy-link-input"
-              controlStyle={{ paddingInline: "clamp(12px, 2vw, 20px)" }}
-            />
-            <Button label="Analyze" variant="primary" isLoading={isOpening} icon={<ScanSearch size={18} />} onClick={submit} style={{ paddingInline: "clamp(14px, 2.5vw, 28px)" }} />
-          </InputGroup>
+    <VStack gap={4}>
+      <HStack hAlign="center">
+        <TabList role="tablist" aria-label="What you have" value={mode} onChange={(m) => show(m as Mode)}>
+          <Tab value="link" label="Link" icon={<Link2 size={16} />} panelId="policy-source" />
+          <Tab value="text" label="Text" icon={<TextCursorInput size={16} />} panelId="policy-source" />
+          <Tab value="file" label="File" icon={<FileUp size={16} />} panelId="policy-source" />
+        </TabList>
+      </HStack>
+      <div id="policy-source" className="sources" role="tabpanel" aria-label={`Policy ${mode}`}>
+        <div ref={followHeight}>
+          <div key={mode} className="source" style={{ "--from": from } as CSSProperties}>
+            {mode === "text" && <div className="paste-card"><PasteBox /></div>}
+            {mode === "file" && <FileBox />}
+            {/* Field gives the joined bar the attached warning box (InputGroup only does detached). */}
+            {mode === "link" && (
+              <Field
+                label={PLACEHOLDER}
+                isLabelHidden
+                isGroupLabel
+                inputID="policy-link"
+                statusVariant="attached"
+                status={url.trim() && !urlOk ? { type: "warning", message: "Enter a full link, starting with https://" } : undefined}
+              >
+                <div className="input-hint" onPaste={onPaste}>
+                  <span className="input-hint-ring" aria-hidden><span /></span>
+                  {/* Placeholder only takes text: an invisible copy of it, placed and styled like the input's own text, pushes the key badge right after the words. */}
+                  {!url && (
+                    <span className="kbd-hint placeholder-kbd" aria-hidden ref={alignToInput}>
+                      <span style={{ visibility: "hidden" }}>{PLACEHOLDER}</span> <Kbd keys="f" />
+                    </span>
+                  )}
+                  <InputGroup label={PLACEHOLDER} isLabelHidden size="lg" style={{ height: 56, fontSize: 17, "--radius-element": "var(--radius-container)" } as CSSProperties}>
+                    <TextInput
+                      type="url"
+                      label={PLACEHOLDER}
+                      isLabelHidden
+                      startIcon={<Link2 size={20} />}
+                      placeholder={PLACEHOLDER}
+                      value={url}
+                      onChange={setUrl}
+                      onEnter={submit}
+                      hasClear
+                      id="policy-link-input"
+                      controlStyle={{ paddingInline: "clamp(12px, 2vw, 20px)" }}
+                    />
+                    <Button label="Analyze" variant="primary" isLoading={isOpening} icon={<ScanSearch size={18} />} onClick={submit} style={{ paddingInline: "clamp(14px, 2.5vw, 28px)" }} />
+                  </InputGroup>
+                </div>
+              </Field>
+            )}
+          </div>
         </div>
-      </Field>
-      {/* For sites that block downloads or text with no link. */}
-      <Collapsible
-        isOpen={pasteOpen}
-        onOpenChange={(open) => startTransition(() => setPasteOpen(open))}
-        chevronPosition="start"
-        trigger={
-          <HStack gap={2} vAlign="center" wrap="wrap" className="paste-trigger">
-            <Text weight="medium">Paste the text instead</Text>
-            <Text type="supporting" color="secondary">for sites that block downloads</Text>
-          </HStack>
-        }
-      >
-        {pasteOpen && <div className="paste-card"><PasteBox /></div>}
-      </Collapsible>
+      </div>
     </VStack>
   );
 }

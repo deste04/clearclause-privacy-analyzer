@@ -20,18 +20,18 @@ import { SiteCard } from "./SiteCard";
 import { SocialButtons } from "./SocialButtons";
 
 const STEPS = [
-  ["Pick a site or paste a link", "Choose one of the sites above, or paste the link to any privacy policy in English."],
+  ["Pick a site or paste a link", "Choose one of the sites above, paste the link to any privacy policy in English, or choose a file such as a PDF."],
   ["We read it for you", "In a few seconds, pages of legal text become short explanations in plain words."],
   ["Check it yourself", "Next to each explanation is the original sentence, with a link to where it is on the page."],
 ];
 const BANDS: [range: string, score: number][] = [["70 to 100", 70], ["45 to 69", 45], ["0 to 44", 0]];
 const GOOD_TO_KNOW = [
-  ["Nothing about you is saved", "There are no accounts and no database, the texts you paste are not stored, and the report of a link stays in our cache for a day at most without anything about you."],
+  ["Nothing about you is saved", "There are no accounts and no database, the texts and files you give us are not stored, and the report of a link stays in our cache for a day at most without anything about you."],
   ["It can miss things", "If something is marked as not found, the policy may still say it, so open the original when it matters to you."],
   ["It trusts what is written", "We explain what the policy says, but we can't check whether the site really does it or whether it follows the law."],
   ["The score is our view", "We chose how many points each practice is worth, and you can see them next to each explanation."],
   ["English only", "For now we can only read policies written in English, so look for the English version of the page."],
-  ["Some sites don't let us in", "Facebook, Amazon, TikTok and others don't allow automatic reading, but you can copy their text and paste it here."],
+  ["Some sites don't let us in", "Facebook, Amazon, TikTok and others don't allow automatic reading, but you can copy their text and paste it here, or choose a file."],
 ];
 
 export default function Home() {
