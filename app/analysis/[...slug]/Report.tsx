@@ -358,10 +358,9 @@ function marksOf(sections: Section[]) {
   return marks;
 }
 
-const LEGEND = [["bad", "Costs 2 points or more"], ["mid", "Costs less than 2 points"], ["good", "Adds points"], ["none", "Doesn’t change the score"]] as const;
+const LEGEND = [["bad", "Counts a lot against it"], ["mid", "Counts a little against it"], ["good", "Counts in its favor"], ["none", "Doesn’t change the score"]] as const;
 /** The colour of a sentence that says several things: the worst of them. */
 const toneOfAll = (found: Mark[]) => LEGEND.map(([tone]) => tone).find((tone) => found.some((m) => toneOf(m.points) === tone));
-const MAX_LABELS = 3;
 
 /** The whole text, with the sentences on the topics we found in colour. Each is followed by what it means, so the colour never stands alone. */
 function WholePolicy({ policy, sections, onOpen }: { policy: Passage[]; sections: Section[]; onOpen: (id: Category) => void }) {
@@ -373,10 +372,9 @@ function WholePolicy({ policy, sections, onOpen }: { policy: Passage[]; sections
         {i > 0 && " "}
         {!found ? text : <>
           <mark className="policy-mark" data-tone={toneOfAll(found)}>{text}</mark>
-          {found.slice(0, MAX_LABELS).map(({ id, title, category, points, quoted }) => (
-            <Fragment key={category + title}>{" "}<a href={`#${anchorOf(category, id)}`} onClick={() => reveal(onOpen, category, id)} className="pill policy-label" data-tone={toneOf(points)}>{title}{quoted && points !== 0 && ` ${signed(points)}`}</a></Fragment>
+          {found.map(({ id, title, category, points }) => (
+            <Fragment key={category + title}>{" "}<a href={`#${anchorOf(category, id)}`} onClick={() => reveal(onOpen, category, id)} className="pill policy-label" data-tone={toneOf(points)}>{title}</a></Fragment>
           ))}
-          {found.length > MAX_LABELS && <Text type="supporting" color="secondary"> and {found.length - MAX_LABELS} more</Text>}
         </>}
       </Fragment>
     );
@@ -391,7 +389,7 @@ function WholePolicy({ policy, sections, onOpen }: { policy: Passage[]; sections
     <VStack gap={4}>
       <VStack gap={2}>
         <Heading level={2}>The whole policy</Heading>
-        <Text color="secondary" textWrap="pretty">Every sentence on a topic we found is in color, and its label opens the explanation. Each topic counts once in the score, with the points next to the sentence we quote.</Text>
+        <Text color="secondary" textWrap="pretty">Every sentence on a topic we found is in color, and its labels open the explanations. Each topic counts only once in the score.</Text>
         <HStack gap={2} wrap="wrap">{LEGEND.map(([tone, label]) => <span key={tone} className="pill" data-tone={tone}>{label}</span>)}</HStack>
       </VStack>
       <Card padding={0}>
