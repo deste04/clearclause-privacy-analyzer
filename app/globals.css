@@ -422,8 +422,9 @@ html[data-scrolled] .site-nav {
 .pill-lg { align-self: center; margin: 0; padding: 4px 12px; font-size: 0.875rem; }
 
 /* The whole policy: the sentences on the topics we found in colour, each followed by its label. */
-.policy { display: grid; gap: var(--spacing-3); overflow-wrap: anywhere; --text-body-leading: 1.75; }
-.policy ul { display: grid; gap: var(--spacing-2); margin: 0; padding-inline-start: var(--spacing-5); list-style: disc; }
+/* minmax(0, …): a long word or link breaks instead of widening the column, which on phones would be cut with no way to scroll to it. */
+.policy { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--spacing-3); overflow-wrap: anywhere; --text-body-leading: 1.75; }
+.policy ul { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--spacing-2); margin: 0; padding-inline-start: var(--spacing-5); list-style: disc; }
 .policy h3:not(:first-child) { margin-block-start: var(--spacing-4); }
 .policy-mark {
   padding-block: 2px; border-radius: 3px; box-decoration-break: clone; -webkit-box-decoration-break: clone;

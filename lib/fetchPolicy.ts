@@ -2,6 +2,7 @@ import { Readability } from "@mozilla/readability";
 import { parseHTML } from "linkedom";
 import { lookup } from "node:dns/promises";
 import { BlockList, isIP } from "node:net";
+import { decode } from "./fileText";
 
 const blocked = new BlockList();
 for (const [net, bits] of [["0.0.0.0", 8], ["10.0.0.0", 8], ["127.0.0.0", 8], ["169.254.0.0", 16], ["172.16.0.0", 12], ["192.168.0.0", 16], ["100.64.0.0", 10]] as const)
@@ -166,7 +167,7 @@ export async function fetchPolicy(raw: string): Promise<{ title: string; blocks:
     // TDMRep reservation, as an HTTP header or a meta tag: the page is dropped unread.
     if (res.headers.get("tdm-reservation")?.trim() === "1") throw new Error(TDM_ERROR);
     if (!/html|text\/plain/i.test(res.headers.get("content-type") ?? "html")) throw new Error("This link is not a web page");
-    const html = (await res.text()).slice(0, 5_000_000);
+    const html = decode(await res.arrayBuffer(), res.headers.get("content-type") ?? "").slice(0, 5_000_000);
     const tdmMeta = html.match(/<meta[^>]+name=["']tdm-reservation["'][^>]*>/i)?.[0].match(/content=["']\s*1\s*["']/i);
     if (tdmMeta) throw new Error(TDM_ERROR);
     const { title, blocks } = readHtml(html);

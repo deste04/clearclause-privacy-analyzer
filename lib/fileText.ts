@@ -48,10 +48,28 @@ export function pdfToText(pages: Piece[][]): string {
   return out.filter((t) => t !== "-").join("\n");
 }
 
+/**
+ * The text of a page or file. Old ones are often not UTF-8, and not all say so: then what they declare counts, or else windows-1252,
+ * which is what browsers assume in the West.
+ */
+export function decode(bytes: ArrayBuffer | Uint8Array, contentType = ""): string {
+  try {
+    return new TextDecoder("utf-8", { fatal: true }).decode(bytes);
+  } catch {
+    const declared = /charset\s*=\s*["']?([\w-]+)/i;
+    const charset = (contentType.match(declared) ?? new TextDecoder("latin1").decode(bytes.slice(0, 4096)).match(declared))?.[1];
+    try {
+      return new TextDecoder(charset || "windows-1252").decode(bytes);
+    } catch {
+      return new TextDecoder("windows-1252").decode(bytes); // a charset that doesn't exist
+    }
+  }
+}
+
 /** What a file the reader chose says: the text of a PDF, or a text or a saved web page as it is. Runs in the browser, so the file stays there. */
 export async function readFile(file: File): Promise<string> {
   if (!/\.pdf$/i.test(file.name) && file.type !== "application/pdf") {
-    const text = await file.text();
+    const text = decode(await file.arrayBuffer());
     // Scripts, styles and pictures saved inside a page weigh the most and say nothing. Same limit as the extension: the server takes 4.5 MB.
     return isHtml(text) ? text.replace(/<(script|style)\b[\s\S]*?<\/\1>/gi, "").replace(/\bdata:[^"')\s>]+/gi, "").slice(0, 3_000_000) : text;
   }
