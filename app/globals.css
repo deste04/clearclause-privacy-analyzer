@@ -361,7 +361,7 @@ html[data-scrolled] .site-nav {
 }
 /* A site on the home page: its score as a number and a bar, and under it what weighs the most. */
 .scored-site { display: grid; grid-template-columns: max-content minmax(0, 1fr) max-content; align-items: center; gap: var(--spacing-3); }
-.scored-site strong { min-height: 1em; font-size: 1.75rem; line-height: 1; font-weight: 600; color: var(--tone); }
+.scored-site strong { display: flex; min-height: 1em; font-size: 1.75rem; line-height: 1; font-weight: 600; color: var(--tone); }
 .scored-site-bar { grid-column: 1 / -1; height: 4px; border-radius: 2px; overflow: hidden; background: var(--color-border); }
 .scored-site-bar > span { display: block; height: 100%; background: var(--fill); transform-origin: left; transition: transform 800ms cubic-bezier(0.2, 0, 0, 1); }
 .scored-site-worst { grid-column: 1 / -1; }
@@ -487,9 +487,9 @@ html[data-scrolled] .site-nav {
 .score-row:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
 /* On phones the names keep one line and the bars take what is left; subgrid keeps the bars lined up. */
 @media (max-width: 480px) {
-  .scores { display: grid; grid-template-columns: 18px max-content minmax(0, 1fr) max-content; column-gap: var(--spacing-3); }
+  .scores { display: grid; grid-template-columns: 18px max-content minmax(0, 1fr) max-content; column-gap: var(--spacing-3); margin-inline: calc(-1 * var(--spacing-2)); }
   .score-value { min-width: 1.75em; }
-  .score-row { grid-column: 1 / -1; grid-template-columns: subgrid; padding-inline: 0; }
+  .score-row { grid-column: 1 / -1; grid-template-columns: subgrid; }
 }
 .score-value { text-align: end; font-size: 0.875rem; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--tone, var(--color-text-secondary)); }
 .bar { height: 6px; border-radius: 3px; overflow: hidden; background: color-mix(in srgb, var(--color-text-primary) 12%, transparent); }
