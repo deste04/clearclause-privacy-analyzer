@@ -30,8 +30,9 @@ function Stop({ tone, onReach, children }: { tone: string; onReach: (reached: bo
 /** The seven questions as a path, and beside it the score of the answers met so far. */
 export function SevenQuestions() {
   const [reached, setReached] = useState(() => EXAMPLE.map(() => false));
-  const met = EXAMPLE.filter((_, i) => reached[i]);
-  const score = met.length ? totalScore(met) : undefined;
+  const met = reached.filter(Boolean).length;
+  // All seven count from the start, the ones not met yet with their starting points: a mean of the met ones alone would go down on a good answer to a category that starts low.
+  const score = totalScore(EXAMPLE.map((section, i) => (reached[i] ? section : { ...section, items: [{ id: "unanswered" } as Item] })));
   return (
     <div className="seven">
       <div className="seven-side">
@@ -40,12 +41,12 @@ export function SevenQuestions() {
           <Text color="secondary" textWrap="pretty">Each answer moves the score, up or down. Follow this example to see how.</Text>
         </div>
         <div className="seven-score">
-          <p data-tone={score === undefined ? "none" : band(score).tone} aria-hidden>
-            <strong><TextMorph>{score === undefined ? "–" : String(score)}</TextMorph></strong>
-            <TextMorph>{score === undefined ? "No answers yet" : `${band(score).label}, ${met.length} of ${EXAMPLE.length} answers`}</TextMorph>
+          <p data-tone={band(score).tone} aria-hidden>
+            <strong><TextMorph>{String(score)}</TextMorph></strong>
+            <TextMorph>{met ? `${band(score).label}, ${met} of ${EXAMPLE.length} answers` : "Starting score, no answers yet"}</TextMorph>
           </p>
           <div className="scale-track">
-            <span className="scale-marker" style={{ insetInlineStart: `${score ?? 0}%`, opacity: score === undefined ? 0 : 1 }} aria-hidden />
+            <span className="scale-marker" style={{ insetInlineStart: `${score}%` }} aria-hidden />
             <ul className="scale" aria-label="What the score means">
               {BANDS.map(([from, to]) => (
                 <li key={from} data-tone={band(from).tone} style={{ flexGrow: to - from }}>
