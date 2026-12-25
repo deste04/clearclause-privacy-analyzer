@@ -1,6 +1,6 @@
 import type { NextConfig } from "next";
 
-const MODEL = ["./public/model/**", "./node_modules/@tensorflow/tfjs-backend-wasm/dist/*.wasm"];
+const MODEL = ["./models/**", "./node_modules/@tensorflow/tfjs-backend-wasm/dist/*.wasm"];
 
 const nextConfig: NextConfig = {
   cacheComponents: true,

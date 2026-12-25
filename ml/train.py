@@ -1,15 +1,17 @@
 """Trains the BiLSTM that labels privacy policy clauses and saves model.h5, vocab.json, metrics.json, parity.json.
 
 Usage (from inside ml/):
-  ./download.sh && python train.py && ./convert.sh
+  ./download.sh
+  python train.py --lang it && ./convert.sh it
 
-Options: --units N (LSTM size, 96), --out DIR
+Options: --lang en|it (en), --units N (LSTM size, 96), --out DIR (out/LANG)
+Each language is a network of its own, trained on the files in its folder, en/ or it/.
 
 train.csv holds sentences written for this project, each with its labels (none: a sentence about nothing we look for). A word in
 braces, such as {time}, stands for one of the phrases in SLOTS. The network has to read whole paragraphs too, so they are made
 by putting sentences together: a paragraph has the labels of all its sentences.
-test.csv holds clauses of real policies, labelled by hand and never trained on. GitHub's pick the epoch and the thresholds,
-the others are the test.
+test.csv holds clauses of real policies, labelled by hand and never trained on. Those of one policy (VAL) pick the epoch and the
+thresholds, the others are the test.
 """
 from __future__ import annotations
 
@@ -20,6 +22,7 @@ import json
 import os
 import random
 import re
+import sys
 from collections import Counter, defaultdict
 from pathlib import Path
 
@@ -30,8 +33,10 @@ DATA = Path(os.environ.get("DATA_DIR", HERE / "data"))
 LABELS = ["collection", "usage", "sharing", "retention", "security", "rights", "profiling"]
 # Padding lengths. Every clause is padded to the first that fits; lib/model.ts does the same, so no masking is needed.
 BUCKETS = [16, 32, 64, 128, 200]
-TOKEN = r"[a-z]+|[0-9]+"
-GLOVE_WORDS = 20000
+LANG = "it" if re.search(r"--lang[= ]it\b", " ".join(sys.argv)) else "en"
+TOKEN = {"en": r"[a-z]+|[0-9]+", "it": r"[a-zà-öø-ÿ]+|[0-9]+"}[LANG]
+VECTORS, VAL = {"en": ("glove.gz", "github"), "it": ("it.gz", "mozilla")}[LANG]
+COMMON_WORDS = {"en": 20000, "it": 30000}[LANG]  # Italian words have more forms
 DIM = 100
 PARAGRAPHS = 10000
 SLOTS = {
@@ -46,13 +51,48 @@ SLOTS = {
     "time": ["30 days", "90 days", "six months", "12 months", "two years", "five years", "24 hours", "14 days", "a year", "18 months", "seven years", "60 days", "three months"],
     "age": ["13", "16", "18", "14"],
 }
+if LANG == "it":
+    SLOTS = {
+        "data": ["il nome", "nome e cognome", "il tuo indirizzo email", "nome, email e numero di telefono", "i dati di contatto", "il numero di telefono", "l'indirizzo postale", "la data di nascita", "il codice fiscale", "nome utente e password",
+                 "i dati di pagamento", "l'indirizzo di fatturazione", "la foto del profilo", "età e sesso", "i dati dell'account", "i dati anagrafici", "la professione e l'azienda", "il Suo indirizzo di posta elettronica", "il vostro nome"],
+        "tech": ["l'indirizzo IP", "il tipo di browser", "le pagine visitate", "il sistema operativo", "gli identificativi del dispositivo", "la data e l'ora della visita", "il sito di provenienza", "il modello del dispositivo", "i file di log", "i link su cui fai clic",
+                 "la lingua e il fuso orario", "i dati di utilizzo", "indirizzo IP, browser e sistema operativo", "i dati di navigazione", "dati tecnici e di interazione", "i nomi a dominio dei computer utilizzati dagli utenti"],
+        "pd": ["i tuoi dati", "i tuoi dati personali", "i dati personali", "i dati personali dell'utente", "i dati dell'interessato", "i Suoi dati personali", "i vostri dati personali", "le tue informazioni personali", "le informazioni che ti riguardano", "le informazioni sull'utente", "i dati"],
+        "who": ["fornitori di servizi", "società del gruppo", "partner pubblicitari", "fornitori di servizi di analisi", "partner commerciali", "social network", "forze dell'ordine", "altre società", "gestori dei pagamenti", "terze parti", "soggetti terzi", "consulenti e professionisti",
+                "banche e assicurazioni", "corrieri e spedizionieri", "autorità pubbliche", "società di marketing", "collaboratori e appaltatori", "società di informazioni creditizie", "affiliate e controllate"],
+        "purpose": ["fornire i nostri servizi", "migliorare i prodotti", "sviluppare nuove funzionalità", "rispondere alle tue domande", "gestire gli ordini", "prevenire le frodi", "garantire la sicurezza dei servizi", "inviarti aggiornamenti", "gestire il tuo account",
+                    "analizzare l'uso del sito", "rispettare la legge", "risolvere problemi tecnici", "svolgere ricerche", "offrire assistenza ai clienti", "emettere fatture", "adempiere agli obblighi di legge", "eseguire il contratto", "far valere i nostri diritti"],
+        "time": ["30 giorni", "90 giorni", "sei mesi", "12 mesi", "due anni", "dieci anni", "24 ore", "14 giorni", "un anno", "24 mesi", "cinque anni", "7 giorni", "tre mesi", "10 anni", "72 ore"],
+        "age": ["14", "16", "18", "13"],
+    }
 
 
 def tokenize(text: str) -> list[str]:
     return re.findall(TOKEN, text.lower())
 
 
+# Italian policies call the reader tu, Lei, voi or "l'utente", and the company "noi" or "il titolare": it/train.csv is mostly tu and noi.
+# The rest is made here. The grammar may suffer ("l'utente ... ti"), but the network only needs to meet the words.
+READER = {
+    "Lei": {"puoi": "può", "hai": "ha", "tuo": "Suo", "tua": "Sua", "tuoi": "Suoi", "tue": "Sue", "ti": "Le", "usi": "utilizza", "scegli": "sceglie", "vuoi": "desidera", "visiti": "visita", "crei": "crea"},
+    "voi": {"puoi": "potete", "hai": "avete", "tuo": "vostro", "tua": "vostra", "tuoi": "vostri", "tue": "vostre", "ti": "vi", "usi": "utilizzate", "scegli": "scegliete", "vuoi": "desiderate", "visiti": "visitate", "crei": "create"},
+    "utente": {"puoi": "l'utente può", "hai": "l'utente ha", "tuo": "suo", "tua": "sua", "tuoi": "propri", "tue": "proprie", "ti": "gli", "usi": "l'utente utilizza", "scegli": "l'utente sceglie", "vuoi": "l'utente desidera", "visiti": "l'utente visita", "crei": "l'utente crea"},
+}
+COMPANY = {"raccogliamo": "raccoglie", "usiamo": "utilizza", "utilizziamo": "utilizza", "condividiamo": "condivide", "conserviamo": "conserva", "trattiamo": "tratta", "possiamo": "può", "comunichiamo": "comunica", "adottiamo": "adotta",
+           "vendiamo": "vende", "trasferiamo": "trasferisce", "riceviamo": "riceve", "registriamo": "registra", "elaboriamo": "elabora"}
+
+
+def rephrase(text: str) -> str:
+    words = {}
+    if random.random() < 0.6: words.update(random.choice(list(READER.values())))
+    if random.random() < 0.3:
+        name = random.choice(["il titolare", "la società", "la fondazione"])
+        words.update({we: f"{name} {it}" for we, it in COMPANY.items()})
+    return re.sub(r"\w+", lambda m: words.get(m[0].lower(), m[0]), text)
+
+
 def fill(text: str) -> str:
+    if LANG == "it": text = rephrase(text)
     text = re.sub(r"\{(\w+)\}", lambda m: random.choice(SLOTS[m[1]]), text)
     return text[0].upper() + text[1:]
 
@@ -65,9 +105,9 @@ def vector(labels: str) -> list[float]:
 
 def load_train():
     """The sentences of train.csv one by one, then paragraphs made of them, as (text, label vector)."""
-    with (HERE / "train.csv").open(encoding="utf-8") as f:
+    with (HERE / LANG / "train.csv").open(encoding="utf-8") as f:
         pool = [(r["text"], vector(r["labels"])) for r in csv.DictReader(f)]
-    rows = [(fill(t), y) for t, y in pool for _ in range(4 if "{" in t else 2)]
+    rows = [(fill(t), y) for t, y in pool for _ in range(4 if "{" in t or LANG == "it" else 2)]
     # A paragraph is mostly about one thing: one label, or none, gives most of its sentences.
     about = [[r for r in pool if r[1][i]] for i in range(len(LABELS))] + [[r for r in pool if not any(r[1])]]
     for _ in range(PARAGRAPHS):
@@ -80,10 +120,26 @@ def load_train():
 def load_test():
     """source -> clauses of a real policy, as (text, label vector)"""
     out = defaultdict(list)
-    with (HERE / "test.csv").open(encoding="utf-8") as f:
+    with (HERE / LANG / "test.csv").open(encoding="utf-8") as f:
         for r in csv.DictReader(f):
             out[r["source"]].append((r["text"], vector(r["labels"])))
     return out
+
+
+def add_joined(words, vectors):
+    """The Italian vectors come from a text where "della" was cut into "di la" and "inviarti" into "inviar ti": those words get the mean of their parts."""
+    at = {w: i for i, w in enumerate(words)}
+    joined = {}
+    for start, of in {"de": "di", "a": "a", "da": "da", "ne": "in", "su": "su"}.items():
+        for end, article in {"l": "il", "llo": "lo", "lla": "la", "i": "i", "gli": "gli", "lle": "le", "ll": "la"}.items():
+            joined[start + end] = (of, article)
+    for verb in [w for w in words[:8000] if re.search("[aei]re$", w)]:
+        for end in ["mi", "ti", "ci", "vi", "si", "lo", "la", "li", "le", "ne"]:
+            joined[verb[:-1] + end] = (verb, end)
+    for w, parts in joined.items():
+        if w not in at and all(p in at for p in parts):
+            words.append(w)
+            vectors.append(np.mean([vectors[at[p]] for p in parts], axis=0))
 
 
 def bucket(n: int) -> int:
@@ -122,28 +178,30 @@ def prf(y, hit):
 
 def main():
     ap = argparse.ArgumentParser()
+    ap.add_argument("--lang", choices=["en", "it"], default="en")  # read above, as LANG
     ap.add_argument("--units", type=int, default=96)
-    ap.add_argument("--out", type=Path, default=HERE / "out")
+    ap.add_argument("--out", type=Path, default=HERE / "out" / LANG)
     args = ap.parse_args()
     import tensorflow as tf
     random.seed(7), np.random.seed(7), tf.random.set_seed(7)
 
     rows, real = load_train(), load_test()
-    vrows = real.pop("github")
+    vrows = real.pop(VAL)
     trows = [r for part in real.values() for r in part]
     print(f"train {len(rows)}, val {len(vrows)}, test {len(trows)}; positives",
           dict(zip(LABELS, (np.array([r[1] for r in rows]) == 1).sum(0))), flush=True)
 
-    # GloVe's most common words plus every training word it knows: the site meets words train.csv never used.
+    # The most common words of the vectors plus every training word it knows: the site meets words train.csv never used.
     seen = Counter(t for r in rows for t in tokenize(r[0]))
     words, vectors = [], []
-    with gzip.open(DATA / "glove.gz", "rt", encoding="utf-8") as f:
+    with gzip.open(DATA / VECTORS, "rt", encoding="utf-8", errors="replace") as f:
         next(f)
         for rank, line in enumerate(f):
             w, rest = line.split(" ", 1)
-            if re.fullmatch(TOKEN, w) and (rank < GLOVE_WORDS or w in seen):
+            if re.fullmatch(TOKEN, w) and (rank < COMMON_WORDS or w in seen or (LANG == "it" and re.search("(iamo|remo)$", w))):
                 words.append(w)
                 vectors.append(np.array(rest.split(), "float32"))
+    if LANG == "it": add_joined(words, vectors)
     index = {w: i + 2 for i, w in enumerate(words)}
     matrix = np.vstack([np.zeros((2, DIM), "float32"), np.array(vectors)])
 
@@ -203,7 +261,8 @@ def main():
     (args.out / "metrics.json").write_text(json.dumps(metrics, indent=1))
     (args.out / "vocab.json").write_text(json.dumps({"labels": LABELS, "thresholds": [round(float(t), 2) for t in thresholds], "buckets": BUCKETS, "tokenRe": TOKEN, "words": words}))
     # A few made-up clauses with Python's scores: lib/analyze.check.ts checks that TensorFlow.js gives the same ones.
-    texts = ["We share your email address with advertising partners.", "We keep your account data for 30 days, then we delete it.", "Cookies."]
+    texts = {"en": ["We share your email address with advertising partners.", "We keep your account data for 30 days, then we delete it.", "Cookies."],
+             "it": ["Condividiamo il tuo indirizzo email con i partner pubblicitari.", "Conserviamo i dati dell’account per 30 giorni, poi li cancelliamo.", "Finalità."]}[LANG]
     (args.out / "parity.json").write_text(json.dumps([{"text": t, "scores": [float(v) for v in p]} for t, p in zip(texts, predict(model, texts, index))]))
 
 

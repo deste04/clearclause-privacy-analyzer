@@ -2,26 +2,27 @@ import { readFile } from "node:fs/promises";
 import path from "node:path";
 import * as tf from "@tensorflow/tfjs";
 import { setWasmPaths } from "@tensorflow/tfjs-backend-wasm";
-import type { Category } from "./topics";
+import type { Category, Lang } from "./topics";
 
-const DIR = path.join(process.cwd(), "public", "model");
+const DIR = path.join(process.cwd(), "models");
 
 type Loaded = { model: tf.LayersModel; index: Map<string, number>; labels: Category[]; thresholds: number[]; buckets: number[]; tokenRe: RegExp };
 // Kept on globalThis: a dev hot reload re-runs this module, and tfjs refuses to register the same layers twice.
-const cache = globalThis as { clearClauseModel?: Promise<Loaded> };
+const cache = globalThis as { clearClauseModels?: Partial<Record<Lang, Promise<Loaded>>> };
 
-async function load(): Promise<Loaded> {
+async function load(lang: Lang): Promise<Loaded> {
+  const dir = path.join(DIR, lang);
   // WebAssembly runs the BiLSTM several times faster than plain JavaScript.
   setWasmPaths(path.join(process.cwd(), "node_modules/@tensorflow/tfjs-backend-wasm/dist/"));
   await tf.setBackend("wasm");
-  const json = JSON.parse(await readFile(path.join(DIR, "model.json"), "utf8"));
+  const json = JSON.parse(await readFile(path.join(dir, "model.json"), "utf8"));
   const specs = json.weightsManifest.flatMap((g: { weights: tf.io.WeightsManifestEntry[] }) => g.weights);
   const buffers = await Promise.all(
-    json.weightsManifest.flatMap((g: { paths: string[] }) => g.paths).map((p: string) => readFile(path.join(DIR, p))),
+    json.weightsManifest.flatMap((g: { paths: string[] }) => g.paths).map((p: string) => readFile(path.join(dir, p))),
   );
   const weightData = new Uint8Array(Buffer.concat(buffers)).buffer;
   const model = await tf.loadLayersModel(tf.io.fromMemory({ modelTopology: json.modelTopology, weightSpecs: specs, weightData }));
-  const vocab = JSON.parse(await readFile(path.join(DIR, "vocab.json"), "utf8"));
+  const vocab = JSON.parse(await readFile(path.join(dir, "vocab.json"), "utf8"));
   const index = new Map<string, number>(vocab.words.map((w: string, i: number) => [w, i + 2]));
   return { model, index, labels: vocab.labels, thresholds: vocab.thresholds, buckets: vocab.buckets, tokenRe: new RegExp(vocab.tokenRe, "g") };
 }
@@ -29,8 +30,8 @@ async function load(): Promise<Loaded> {
 export type Scores = Record<Category, number>;
 
 /** For each text, the probability (0..1) of every category. `thresholds` says from where each one counts. */
-export async function classify(texts: string[]): Promise<{ scores: Scores[]; thresholds: Scores }> {
-  const { model, index, labels, thresholds, buckets, tokenRe } = await (cache.clearClauseModel ??= load());
+export async function classify(texts: string[], lang: Lang): Promise<{ scores: Scores[]; thresholds: Scores }> {
+  const { model, index, labels, thresholds, buckets, tokenRe } = await ((cache.clearClauseModels ??= {})[lang] ??= load(lang));
   const max = buckets[buckets.length - 1];
   const named = (values: ArrayLike<number>) => Object.fromEntries(labels.map((l, i) => [l, values[i]])) as Scores;
   // Same padding as ml/train.py: each text is padded to the first bucket that fits, and texts of one bucket run together.

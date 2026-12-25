@@ -1,5 +1,5 @@
 import { cacheLife } from "next/cache";
-import { analyze, isEnglish, isPolicy, type Analysis } from "./analyze";
+import { analyze, isPolicy, languageOf, type Analysis } from "./analyze";
 import { fetchPolicy, type Block } from "./fetchPolicy";
 
 const MIN_WORDS = 100;
@@ -16,11 +16,12 @@ export async function check(title: string, blocks: Block[]): Promise<Result> {
   blocks = blocks.filter((b) => (chars += b.text.length) <= MAX_CHARS);
   const text = blocks.map((b) => b.text).join(" ");
   if (text.split(/\s+/).length < MIN_WORDS) return unread("There is too little text on this page");
-  if (!isEnglish(text)) return fail("We only read policies in English for now");
+  const lang = languageOf(text);
+  if (!lang) return fail("We only read policies in English and Italian for now");
 
-  if (!isPolicy(`${title} ${text}`)) return fail("This doesn't look like a privacy policy");
+  if (!isPolicy(`${title} ${text}`, lang)) return fail("This doesn't look like a privacy policy");
 
-  const result = await analyze(blocks);
+  const result = await analyze(blocks, lang);
   // Saved with the report: one from the cache keeps the time it was made.
   return { status: 200, body: { title, truncated: chars > MAX_CHARS, analyzedAt: Date.now(), ...result } };
 }

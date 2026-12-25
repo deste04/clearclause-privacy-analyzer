@@ -1,4 +1,9 @@
+import { NUMBERS_IT, PLACES_IT, SOMEWHERE_IT, UNITS_IT } from "./italian";
+
 // The templates: what each category looks for in a clause the network assigned to it, and how it is explained.
+
+/** The languages a policy can be in: each has a network in models, and the words of the Italian one are in lib/italian.ts. */
+export type Lang = "en" | "it";
 
 export const CATEGORIES = ["collection", "usage", "sharing", "retention", "security", "rights", "profiling"] as const;
 export type Category = (typeof CATEGORIES)[number];
@@ -23,10 +28,11 @@ const t = (category: Category, id: string, title: string, short: string, text: s
 
 export const DURATION = /\b(\d+|one|two|three|four|five|six|seven|ten|twelve|thirteen|fourteen|eighteen|twenty-four|thirty|sixty|ninety)(?:\s*\(\d+\))?[\s-]+(?:calendar |business |consecutive )?(hour|day|week|month|year)s?\b/i;
 const NUMBERS: Record<string, number> = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, ten: 10, twelve: 12, thirteen: 13, fourteen: 14, eighteen: 18, "twenty-four": 24, thirty: 30, sixty: 60, ninety: 90 };
-/** "thirty (30) days" → "30 days" */
+/** "thirty (30) days" → "30 days", "trenta giorni" → "30 days" */
 export function duration(match: RegExpMatchArray) {
-  const n = NUMBERS[match[1].toLowerCase()] ?? Number(match[1]);
-  return `${n} ${match[2].toLowerCase()}${n === 1 ? "" : "s"}`;
+  const word = match[1].toLowerCase(), unit = match[2].toLowerCase();
+  const n = NUMBERS[word] ?? NUMBERS_IT[word] ?? Number(word);
+  return `${n} ${UNITS_IT[unit.slice(0, -1)] ?? unit}${n === 1 ? "" : "s"}`;
 }
 
 export const TOPICS: Topic[] = [
@@ -129,15 +135,15 @@ const SOMEWHERE = /\b(?:depending|based) (?:up)?on (?:where you (?:live|are|resi
 const EVERYWHERE = /\b(?:regardless of|no matter) (?:where|your (?:location|country))|\bwherever you\b|\b(?:all|every) (?:of our )?(?:users?|customers?|members?)\b|\bworldwide\b/i;
 
 /** Where the policy offers something, when these words limit it to some places. Undefined is not "everywhere": it may be said elsewhere. */
-export function placeOf(text: string): string | undefined {
-  if (EVERYWHERE.test(text)) return;
-  text = text.replace(/\bnon-[\w/]+|\boutside(?: of)?(?: the)? [\w/]+/gi, ""); // "non-EU users" are not in Europe
-  let places = PLACES.filter(([, , re]) => re.test(text)).map(([label]) => label);
+export function placeOf(text: string, lang: Lang): string | undefined {
+  if (lang === "en" && EVERYWHERE.test(text)) return;
+  if (lang === "en") text = text.replace(/\bnon-[\w/]+|\boutside(?: of)?(?: the)? [\w/]+/gi, ""); // "non-EU users" are not in Europe
+  let places = (lang === "it" ? PLACES_IT : PLACES.map(([label, , re]) => [label, re] as const)).filter(([, re]) => re.test(text)).map(([label]) => label);
   // The widest name says both.
   if (places.includes("Europe")) places = places.filter((p) => p !== "United Kingdom");
   if (places.includes("Some US states")) places = places.filter((p) => p !== "California");
   if (places.length > 2) return "Some countries";
-  return places.join(", ") || (SOMEWHERE.test(text) ? "Some countries" : undefined);
+  return places.join(", ") || ((lang === "it" ? SOMEWHERE_IT : SOMEWHERE).test(text) ? "Some countries" : undefined);
 }
 
 /** The flags of what placeOf() returns, none for "Some countries". */

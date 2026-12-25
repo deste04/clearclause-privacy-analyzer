@@ -27,18 +27,22 @@ SOFTWARE.
 
 --------------------------------------------------------------------------------
 
-Model weights: public/model/
+Model weights: models/
 
-The weights are trained on ml/train.csv, written for this project, and are under the licence above. The word vectors
-come from GloVe (Pennington, Socher and Manning, 2014), public domain (PDDL).
+The weights are trained on ml/en/train.csv and ml/it/train.csv, written for this project, and are under the licence above. The word vectors
+of the English ones come from GloVe (Pennington, Socher and Manning, 2014), public domain (PDDL).
+Those of the Italian ones come from model 52 of the NLPL word embeddings
+repository (Fares, Kutuzov, Oepen and Velldal, 2017), http://vectors.nlpl.eu/repository/, CC BY 4.0,
+reduced to the most common words and with some joined words added.
 
-Test clauses: ml/test.csv
+Test clauses: ml/en/test.csv and ml/it/test.csv
 
 They are excerpts of real privacy policies, split into clauses and labelled, and keep their own licences:
 - github: GitHub General Privacy Statement, https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement, CC BY 4.0
 - basecamp: 37signals Privacy Policy, https://37signals.com/policies/privacy/, CC BY 4.0
 - automattic: Automattic Privacy Policy, https://automattic.com/privacy/, CC BY-SA 4.0
-- wikimedia: Wikimedia Foundation Privacy Policy, https://foundation.wikimedia.org/wiki/Policy:Privacy_policy, CC BY-SA 4.0
+- wikimedia: Wikimedia Foundation Privacy Policy, https://foundation.wikimedia.org/wiki/Policy:Privacy_policy and its Italian translation, CC BY-SA 4.0
+- mozilla: Mozilla privacy notices in Italian, https://www.mozilla.org/it/privacy/, CC BY-SA 3.0
 
 Site logos: public/sites/
 

@@ -17,7 +17,7 @@ const ROWS: [title: string, body: string, scene: (played: boolean) => ReactNode]
     () => <><mark className="policy-mark" data-tone="good">“We never sell your data”</mark><In from={0.7} tone="mid">true?</In></>],
   ["The score is our view", "We chose the points, and you can see them next to each explanation.",
     () => <><span>10</span><In from={0.25} tone="bad">− 3</In><In from={0.5} tone="mid">− 1</In><In from={0.75}>= 6</In></>],
-  ["English only", "If a site is in another language, look for its policy in English.",
+  ["English and Italian", "We read policies in these two languages, and we always explain them in English.",
     (played) => <TextMorph>{played ? "Privacy policy" : "Informativa privacy"}</TextMorph>],
   ["Some sites block us", "Facebook, Amazon and TikTok do, for example. You can paste their text or choose a file.",
     () => <><span className="scene-struck" data-tone="bad">Link</span><In from={0.55} tone="good">Text</In><In from={0.75} tone="good">File</In></>],

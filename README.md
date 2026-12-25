@@ -38,13 +38,13 @@ Every practice adds or takes away a fixed number of points, shown next to each e
 
 | **Paste a link** | **Paste the text or choose a file** | **Use the extension** |
 |---|---|---|
-| Any privacy policy in English, on the [home page](https://clearclause-app.vercel.app/). | For sites that block automatic reading, such as Facebook, Amazon and TikTok. Files can be PDFs, saved web pages or plain text. | One click on the policy open in the current tab, in [Chrome](https://clearclause-app.vercel.app/extension). |
+| Any privacy policy in English or Italian, on the [home page](https://clearclause-app.vercel.app/). | For sites that block automatic reading, such as Facebook, Amazon and TikTok. Files can be PDFs, saved web pages or plain text. | One click on the policy open in the current tab, in [Chrome](https://clearclause-app.vercel.app/extension). |
 
 ## Good to know
 
 - **Nothing about you is saved.** No accounts, no cookies, no analytics, the texts and files you give it are not stored, and the report of a link stays in the server's cache for a day at most. See the [privacy page](https://clearclause-app.vercel.app/privacy).
 - **It reads, it doesn't judge.** It reports what a policy says, not what the company actually does or whether it follows the law, and it is not legal advice.
-- **It can miss things**, so open the original clause when it matters to you. For now it only reads English.
+- **It can miss things**, so open the original clause when it matters to you. For now it only reads English and Italian, and always explains in English.
 
 ---
 
@@ -70,7 +70,7 @@ The page `/extension` offers it as a zip: after committing a change to the exten
 
 1. `lib/fetchPolicy.ts` downloads the page and turns it into headings, paragraphs and list items. Private addresses are blocked. Sites that reserve text and data mining (robots.txt, `tdm-reservation`) are not read: paste the text instead. `lib/fileText.ts` reads PDFs in the browser and puts their lines back into paragraphs.
 2. `lib/analyze.ts` groups them into clauses and `lib/model.ts` runs the BiLSTM on each one (TensorFlow.js, WASM).
-3. `lib/topics.ts` holds the templates: in the clauses of each category it looks for set topics and gives each its prewritten explanation. Denials ("we do not sell") get their own. The quote is the sentence the network finds clearest. For retention, security and rights the report also lists the topics worth points that it did not find.
+3. `lib/topics.ts` holds the templates, with the words to look for in English, and `lib/italian.ts` those in Italian: in the clauses of each category it looks for set topics and gives each its prewritten explanation. Denials ("we do not sell") get their own. The quote is the sentence the network finds clearest. For retention, security and rights the report also lists the topics worth points that it did not find.
 4. `lib/score.ts` holds the points. Change them there.
 
 ```sh
@@ -83,18 +83,20 @@ The network is trained only on sentences written for this project, with the help
 
 | File | What it holds | Used for |
 | --- | --- | --- |
-| `ml/train.csv` | 784 made-up sentences in the style of a privacy policy, each with its labels | Training |
-| `ml/test.csv` | 329 clauses of four real policies (GitHub, 37signals, Automattic, Wikimedia), labelled for this project | Choosing the epoch and the thresholds (GitHub), test (the other three) |
+| `ml/en/train.csv` | 784 made-up sentences in the style of a privacy policy, each with its labels | Training |
+| `ml/en/test.csv` | 329 clauses of four real policies (GitHub, 37signals, Automattic, Wikimedia), labelled for this project | Choosing the epoch and the thresholds (GitHub), test (the other three) |
+| `ml/it/train.csv` | 614 made-up sentences in Italian | Training |
+| `ml/it/test.csv` | 260 clauses of two real policies in Italian (Mozilla, Wikimedia), labelled for this project | Choosing the epoch and the thresholds (Mozilla), test (Wikimedia) |
 
-To add your own, write a row in `ml/train.csv`: the labels separated by spaces, or none, then the sentence. The labels are `collection`, `usage`, `sharing`, `retention`, `security`, `rights` and `profiling`. A word in braces, such as `{time}`, stands for one of the phrases in `SLOTS` in `ml/train.py`, which also puts the sentences together into paragraphs.
+To add your own, write a row in the `train.csv` of its language: the labels separated by spaces, or none, then the sentence. The labels are `collection`, `usage`, `sharing`, `retention`, `security`, `rights` and `profiling`. A word in braces, such as `{time}`, stands for one of the phrases in `SLOTS` in `ml/train.py`, which also puts the sentences together into paragraphs.
 
-The clauses in `ml/test.csv` keep the licences of their policies (see LICENSE) and are never trained on.
+The clauses in the two `test.csv` keep the licences of their policies (see LICENSE) and are never trained on.
 
 ## Model
 
-Frozen GloVe embeddings (100), BiLSTM (96 units per direction), max pooling, Dense 64, seven sigmoids.
+One network for each language, in `models/en` and `models/it`: frozen word embeddings (100, GloVe for English and NLPL for Italian), BiLSTM (96 units per direction), max pooling, Dense 64, seven sigmoids.
 
-Test on 248 clauses, macro F1 0.65, micro F1 0.67:
+English, test on 248 clauses, macro F1 0.65, micro F1 0.67:
 
 | Label | Precision | Recall | F1 | Clauses |
 | --- | --- | --- | --- | --- |
@@ -106,7 +108,20 @@ Test on 248 clauses, macro F1 0.65, micro F1 0.67:
 | rights | 0.70 | 0.89 | 0.79 | 37 |
 | profiling | 0.39 | 0.77 | 0.52 | 17 |
 
-- The test is small, comes from three policies and has labels given by one annotator: `security` and `profiling` have too few clauses to trust their figures.
+Italian, test on 145 clauses, macro F1 0.61, micro F1 0.62:
+
+| Label | Precision | Recall | F1 | Clauses |
+| --- | --- | --- | --- | --- |
+| collection | 0.43 | 0.90 | 0.58 | 29 |
+| usage | 0.80 | 0.69 | 0.74 | 35 |
+| sharing | 0.54 | 0.56 | 0.55 | 36 |
+| retention | 0.30 | 1.00 | 0.46 | 3 |
+| security | 0.50 | 0.75 | 0.60 | 4 |
+| rights | 0.67 | 0.86 | 0.75 | 14 |
+| profiling | 0.75 | 0.50 | 0.60 | 6 |
+
+- The Italian test is one policy, and part of the training sentences were written after reading it: expect a little less on others. `retention`, `security` and `profiling` have too few clauses to trust their figures.
+- The English test is small, comes from three policies and has labels given by one annotator: `security` and `profiling` have too few clauses to trust their figures.
 - A fixed rule in `lib/analyze.ts` adds the retention clauses the network misses.
 
 Retrain (Python 3.9 to 3.11, about a minute on a laptop, plus the downloads):
@@ -115,6 +130,7 @@ Retrain (Python 3.9 to 3.11, about a minute on a laptop, plus the downloads):
 cd ml
 python3 -m venv .venv && . .venv/bin/activate && pip install -r requirements.txt
 ./download.sh && python train.py && ./convert.sh
+python train.py --lang it && ./convert.sh it
 ```
 
 ## Stack

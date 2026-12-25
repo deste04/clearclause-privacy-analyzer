@@ -13,7 +13,7 @@ import { Demo } from "./Demo";
 
 export const metadata: Metadata = {
   title: "Chrome extension",
-  description: "One click on any privacy policy in English opens its score and a plain explanation next to it, free for Chrome.",
+  description: "One click on any privacy policy in English or Italian opens its score and a plain explanation next to it, free for Chrome.",
   alternates: { canonical: "/extension" },
 };
 

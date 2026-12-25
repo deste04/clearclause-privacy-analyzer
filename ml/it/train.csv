@@ -1,0 +1,615 @@
+labels,text
+collection,Raccogliamo {data} quando crei un account.
+collection,Quando ti registri ti chiediamo {data}.
+collection,Al momento della registrazione vengono richiesti {data}.
+collection,I dati personali che raccogliamo comprendono {data} e {data}.
+collection,"Le categorie di dati trattati sono le seguenti: {data}, {data} e {tech}."
+collection,Il Titolare raccoglie {data} forniti direttamente dall'utente.
+collection,Dati forniti volontariamente dall'utente
+collection,Dati di navigazione
+collection,Tipologie di dati raccolti
+collection,Quali dati raccogliamo
+collection,L'invio facoltativo di messaggi di posta elettronica comporta l'acquisizione dell'indirizzo del mittente.
+collection,La compilazione del modulo di contatto comporta la raccolta di {data}.
+collection,"I sistemi informatici acquisiscono, nel corso del loro normale esercizio, {tech}."
+collection,Durante la navigazione vengono registrati automaticamente {tech}.
+collection,Riceviamo in automatico {tech} ogni volta che visiti il nostro sito.
+collection,I nostri server registrano {tech}.
+collection,Quando usi l'app raccogliamo {tech}.
+collection,Informazioni sul dispositivo: {tech} e {tech}.
+collection,"Dati di log, ad esempio {tech}."
+collection,"Dati di utilizzo: le pagine viste, i link su cui fai clic e il tempo che passi su ogni pagina."
+collection,Teniamo traccia delle ricerche che fai e degli articoli che guardi.
+collection,Registriamo il modo in cui interagisci con i nostri servizi.
+collection,Se effettui un acquisto riceviamo {data}.
+collection,"Dati di pagamento, come numero della carta, scadenza e indirizzo di fatturazione."
+collection,Raccogliamo i dati della tua carta di credito quando compri qualcosa.
+collection,"Riceviamo informazioni su di te da altre fonti, come {who}."
+collection,Possiamo ottenere {data} da {who}.
+collection,"I dati possono essere raccolti presso terzi, ad esempio {who}."
+collection,"Alcuni dati non sono ottenuti presso l'interessato, ma provengono da banche dati pubbliche."
+collection,"Se accedi con un social network, riceviamo il tuo profilo pubblico e il tuo indirizzo email."
+collection,"Altri utenti possono fornirci informazioni su di te, per esempio quando caricano la loro rubrica."
+collection,Con il tuo permesso accediamo ai contatti della tua rubrica.
+collection,"Se lo autorizzi, rileviamo la posizione precisa del tuo dispositivo tramite GPS."
+collection,Ricaviamo la tua posizione approssimativa dall'indirizzo IP.
+collection,L'applicazione può raccogliere dati di geolocalizzazione anche quando è chiusa.
+collection,"Utilizziamo cookie, pixel e tecnologie simili per raccogliere informazioni sulla tua visita."
+collection,I cookie sono piccoli file di testo che i siti visitati inviano al terminale dell'utente.
+collection,Questo sito utilizza cookie tecnici e cookie di terze parti.
+collection,I web beacon sono piccole immagini che ci dicono se una pagina o un'email è stata aperta.
+collection,Usiamo cookie di sessione e cookie persistenti.
+collection,"Raccogliamo i messaggi, le foto e i file che carichi."
+collection,"Conserviamo i contenuti che pubblichi, come commenti, foto e recensioni."
+collection,"Contenuti che crei, carichi o ricevi da altri quando usi i nostri servizi."
+collection,Registriamo le telefonate con il servizio clienti.
+collection,"Dati relativi alla salute, come allergie e intolleranze"
+collection,"Possiamo trattare categorie particolari di dati, come quelli sulla salute."
+collection,"Raccogliamo dati biometrici, come l'impronta digitale o l'immagine del volto."
+collection,Per verificare la tua identità possiamo chiederti una copia del documento.
+collection,Ti chiediamo il codice fiscale e un documento d'identità.
+collection,Il servizio non è rivolto ai minori di {age} anni e non raccogliamo consapevolmente i loro dati.
+collection,"Se veniamo a sapere di aver raccolto dati di un minore di {age} anni, li elimineremo."
+collection,"Dati anagrafici: nome, cognome, luogo e data di nascita, codice fiscale."
+collection,"Dati di contatto: indirizzo, email, telefono"
+collection,Dati anagrafici e di contatto
+collection,"Nome, cognome, indirizzo email e numero di telefono."
+collection,"Tipo di dispositivo, sistema operativo, indirizzo IP e lingua."
+collection,Identificativi del dispositivo e identificativi pubblicitari
+collection,Il numero di pagine viste e la durata della sessione
+collection,La cronologia degli acquisti e gli articoli nel carrello
+collection,"La tua età, il tuo sesso e la tua lingua"
+collection,Il tuo curriculum e la tua esperienza professionale
+collection,"Il conferimento dei dati è facoltativo, ma in mancanza non sarà possibile fornire il servizio."
+collection,Il conferimento dei dati contrassegnati con un asterisco è obbligatorio.
+collection,L'eventuale rifiuto di fornire i dati comporta l'impossibilità di concludere il contratto.
+collection,Sei libero di non fornirci {data}.
+collection,La maggior parte dei dati che abbiamo ce li dai tu.
+collection,"Raccogliamo dati in tre modi: quando ce li dai tu, quando usi il servizio e quando li riceviamo da altri."
+collection,L'utente può fornire {data} compilando un modulo.
+collection,Durante l'assistenza possiamo raccogliere {data}.
+collection,Il browser ci invia {tech} ogni volta che carica una pagina.
+collection,Usiamo Google Analytics per raccogliere {tech}.
+collection,Raccogliamo una segnalazione con {tech} quando l'app si blocca.
+collection,"Si tratta di informazioni sul computer, sul telefono o sul tablet che usi."
+collection,Sono dati che riguardano il modo in cui utilizzi il servizio.
+collection,Questi dati comprendono {tech}.
+collection,"Le informazioni che ci fornite quando ci scrivete, tra cui {data}."
+collection,Vi chiediamo {data} quando partecipate a un concorso.
+collection,Trattiamo i dati che ci comunicate quando aprite un conto.
+collection,Al fine di erogare il servizio la società tratta dati quali {data}.
+collection,Non raccogliamo dati sensibili.
+collection,Raccogliamo solo i dati strettamente necessari.
+collection,Non è necessario fornire il proprio nome vero.
+collection,Per creare un account bastano un nome utente e una password.
+collection,"Dati della carta fedeltà: gli acquisti fatti, i punti raccolti e i premi richiesti."
+collection,Raccogliamo le immagini delle telecamere di sorveglianza nei nostri negozi.
+collection,La voce e l'audio quando usi i comandi vocali
+collection,"Dati finanziari, come reddito, IBAN e movimenti del conto"
+collection,"Le informazioni sui viaggi: tratte, date, passeggeri e preferenze di posto"
+collection,"Dati sulle prestazioni del dispositivo, come la batteria e l'uso della memoria"
+collection,Le parole che cerchi e i risultati che apri
+collection usage,Raccogliamo {data} per {purpose}.
+collection usage,Raccogliamo {tech} per {purpose}.
+collection usage,Utilizziamo i cookie per ricordare le tue impostazioni e per {purpose}.
+collection usage,Trattiamo {data} al fine di {purpose}.
+collection usage,Ti chiediamo {data} perché ci serve per {purpose}.
+collection usage,Usiamo {tech} per {purpose}.
+collection usage,Questi dati vengono utilizzati al solo fine di ricavare informazioni statistiche anonime sull'uso del sito e per controllarne il corretto funzionamento.
+collection usage,Raccogliamo la tua posizione per mostrarti i negozi più vicini.
+collection usage,Utilizziamo tecnologie come i cookie per capire come viene usato il sito e per migliorarlo.
+collection usage,Il numero di telefono ci serve per avvisarti della consegna.
+collection usage,Le registrazioni delle chiamate sono usate per formare il personale.
+collection usage,I cookie tecnici sono necessari al funzionamento del sito e servono a mantenere attiva la sessione.
+collection usage,I cookie analitici ci aiutano a contare le visite e a capire quali pagine funzionano meglio.
+usage,Usiamo {pd} per {purpose}.
+usage,Utilizziamo le informazioni raccolte per {purpose} e {purpose}.
+usage,"I dati personali sono trattati per le seguenti finalità: {purpose}, {purpose}."
+usage,Finalità del trattamento
+usage,Finalità e base giuridica del trattamento
+usage,Come usiamo i tuoi dati
+usage,Perché trattiamo i dati
+usage,I dati saranno trattati al fine di {purpose}.
+usage,Il Titolare tratta {pd} per {purpose}.
+usage,Per {purpose}
+usage,Per {purpose} e {purpose}.
+usage,{purpose}
+usage,La base giuridica del trattamento è l'esecuzione di un contratto di cui l'interessato è parte.
+usage,Il trattamento è necessario per adempiere un obbligo legale al quale è soggetto il titolare.
+usage,Il trattamento si basa sul nostro legittimo interesse.
+usage,Trattiamo i dati in base al nostro legittimo interesse a rendere sicuri i servizi.
+usage,La base giuridica è il consenso dell'interessato.
+usage,Legittimo interesse a migliorare i nostri prodotti
+usage,"Contratto, per fornirti il servizio che hai richiesto."
+usage,Adempimento di obblighi fiscali e contabili
+usage,Per adempiere agli obblighi previsti dalla legge
+usage,"Ti inviamo comunicazioni di servizio, avvisi di sicurezza e fatture."
+usage,Possiamo contattarti per informarti di modifiche al servizio.
+usage,Ti scriveremo per rispondere alle tue domande.
+usage,Inviare all'utente notifiche sugli ordini
+usage,"Gestione degli ordini, delle consegne e dei resi"
+usage,Gestione delle richieste di assistenza
+usage,Eseguire il contratto e fornire i servizi richiesti
+usage,Elaborare i pagamenti ed emettere le fatture
+usage,Sviluppare nuovi prodotti e funzionalità
+usage,Analizziamo l'uso dei nostri servizi per decidere che cosa migliorare.
+usage,Per capire come le persone usano l'app
+usage,Realizzare statistiche e ricerche di mercato
+usage,"Prevenire frodi, abusi e attività illecite"
+usage,"Accertare, esercitare o difendere un diritto in sede giudiziaria"
+usage,I dati potrebbero essere utilizzati per l'accertamento di responsabilità in caso di reati informatici ai danni del sito.
+usage,Usiamo i tuoi contenuti per addestrare i nostri modelli di intelligenza artificiale.
+usage,Non usiamo i tuoi messaggi per addestrare l'intelligenza artificiale.
+usage,Possiamo usare le informazioni pubbliche per addestrare i modelli di apprendimento automatico.
+usage,Valutare le candidature e selezionare il personale
+usage,Non useremo {pd} per finalità diverse da quelle descritte.
+usage,I dati non saranno utilizzati per scopi incompatibili con quelli per cui sono stati raccolti.
+usage,Gli indirizzi email servono solo a rispondere alle richieste.
+usage,Svolgiamo queste attività per gestire il rapporto con l'utente.
+usage,Verificare l'età e l'identità dei clienti
+usage,Per far funzionare il sito e correggere gli errori
+usage,Utilizziamo i dati anche per organizzare concorsi e sondaggi.
+usage,Inviare sondaggi e chiedere pareri
+usage,Offrire assistenza e risolvere i problemi tecnici
+usage,Garantire la sicurezza della rete e dei sistemi
+usage,Queste informazioni ci permettono di {purpose}.
+usage,In questo modo possiamo {purpose}.
+usage,Vi contattiamo per confermare la prenotazione.
+usage,Trattiamo i Suoi dati per dare seguito alle Sue richieste.
+usage,I Suoi dati personali saranno trattati per la gestione del rapporto contrattuale.
+usage,"Amministrazione, contabilità e gestione dei crediti"
+usage,Aggreghiamo i dati per produrre statistiche.
+usage,Calcolare il prezzo del tuo abbonamento e addebitarlo
+usage profiling,Usiamo {pd} per personalizzare i contenuti e i consigli che vedi.
+usage profiling,Per personalizzare la tua esperienza e mostrarti annunci pertinenti
+usage profiling,Finalità di marketing: invio di comunicazioni commerciali e promozionali.
+usage profiling,Con il tuo consenso ti inviamo newsletter e offerte.
+usage profiling,Inviare materiale pubblicitario e svolgere ricerche di mercato
+usage profiling,"Attività di marketing diretto tramite email, SMS e telefono"
+usage profiling,Analizzare le abitudini di consumo per proporre offerte personalizzate
+usage profiling,Usiamo le tue preferenze per suggerirti prodotti che potrebbero piacerti.
+usage profiling,Per farti conoscere i nostri prodotti e le nostre promozioni
+usage profiling,Profilazione: analisi delle preferenze e dei comportamenti per inviare offerte in linea con gli interessi del cliente.
+usage profiling,Soft spam: possiamo inviarti offerte su prodotti simili a quelli che hai già comprato.
+usage profiling,Il trattamento per finalità di marketing e profilazione si basa sul consenso.
+usage profiling,Mostrare contenuti più pertinenti in base alla posizione
+usage profiling,Fornire contenuti e impostazioni personalizzati
+usage profiling,Usiamo queste informazioni per misurare l'efficacia delle nostre campagne pubblicitarie.
+profiling,Ti mostriamo pubblicità mirata in base ai tuoi interessi.
+profiling,Mostriamo annunci personalizzati.
+profiling,Pubblicità basata sugli interessi
+profiling,I cookie di profilazione servono a creare profili relativi all'utente e a inviare messaggi pubblicitari in linea con le sue preferenze.
+profiling,Cookie di profilazione
+profiling,Cookie di marketing
+profiling,Questi cookie seguono la tua navigazione su altri siti e ricostruiscono i tuoi interessi.
+profiling,Deduciamo i tuoi interessi da quello che guardi e compri.
+profiling,Creiamo un profilo basato sulle tue abitudini.
+profiling,"Non adottiamo alcun processo decisionale automatizzato, compresa la profilazione."
+profiling,Il trattamento non comporta decisioni basate unicamente sul trattamento automatizzato.
+profiling,Processo decisionale automatizzato e profilazione
+profiling,"Alcune decisioni sono prese da sistemi automatici, senza l'intervento di una persona."
+profiling,Usiamo gli identificativi pubblicitari per misurare le campagne e limitare quante volte vedi un annuncio.
+profiling,Potresti vedere i nostri annunci su altri siti perché hai visitato il nostro.
+profiling,Remarketing e targeting comportamentale
+profiling,Colleghiamo la tua attività su dispositivi diversi.
+profiling,Seguiamo la tua attività su altri siti e app.
+profiling,Non rispondiamo ai segnali Do Not Track del browser.
+profiling,Non modifichiamo il nostro comportamento quando il browser invia il segnale di non tracciamento.
+profiling,Un algoritmo assegna un punteggio di affidabilità al cliente.
+profiling,Suddividiamo i clienti in gruppi in base agli acquisti e all'età.
+profiling,Non facciamo pubblicità mirata.
+profiling,Non utilizziamo {pd} per la profilazione.
+profiling,Gli annunci che vedi dipendono dalle ricerche che hai fatto.
+profiling,Il cliente può ricevere offerte scelte in base alla sua spesa.
+profiling,Consigli personalizzati in base alla cronologia di ascolto
+profiling,Prevediamo che cosa potresti voler comprare.
+profiling,La pubblicità sostiene il nostro servizio gratuito.
+profiling,"Le inserzioni sono scelte in base alla tua età, alla zona in cui vivi e ai tuoi interessi."
+profiling rights,Puoi disattivare gli annunci personalizzati nelle impostazioni.
+profiling rights,Puoi rifiutare la pubblicità basata sugli interessi visitando il sito Your Online Choices.
+profiling rights,"Hai il diritto di non essere sottoposto a una decisione basata unicamente sul trattamento automatizzato, compresa la profilazione."
+profiling rights,Puoi opporti in qualsiasi momento al trattamento per finalità di marketing e profilazione.
+profiling rights,L'utente può revocare il consenso ai cookie di profilazione.
+profiling rights,"Se non vuoi più ricevere le nostre offerte, clicca sul link per annullare l'iscrizione in fondo a ogni email."
+profiling rights,Hai il diritto di opporti al marketing diretto.
+profiling collection,Gli inserzionisti raccolgono {tech} con i cookie per mostrarti annunci pertinenti.
+profiling collection,I nostri partner pubblicitari raccolgono informazioni sulle tue visite a questo e ad altri siti.
+profiling collection,I cookie pubblicitari registrano le pagine che hai visitato e i link che hai seguito.
+sharing,Condividiamo {pd} con {who}.
+sharing,Possiamo comunicare {pd} a {who}.
+sharing,Possiamo condividere le informazioni con {who} e {who}.
+sharing,I dati potranno essere comunicati a {who}.
+sharing,I dati possono essere trasmessi a {who}.
+sharing,Divulghiamo {pd} a {who} quando è necessario.
+sharing,Destinatari dei dati
+sharing,Categorie di destinatari
+sharing,Comunicazione e diffusione dei dati
+sharing,Con chi condividiamo i dati
+sharing,A chi comunichiamo i dati
+sharing,"Soggetti ai quali possono essere comunicati i dati: {who}, {who}."
+sharing,{who}
+sharing,Ambito di comunicazione dei dati
+sharing,I dati non saranno diffusi.
+sharing,I dati personali non sono soggetti a diffusione.
+sharing,Non vendiamo {pd}.
+sharing,Non vendiamo né affittiamo {pd} a terzi.
+sharing,Non cediamo i dati a terzi per finalità di marketing.
+sharing,Non condividiamo {pd} con nessuno senza il tuo consenso.
+sharing,Possiamo vendere {pd} a {who}.
+sharing,I dati possono essere ceduti a società terze per finalità commerciali.
+sharing,I fornitori che trattano dati per nostro conto sono nominati responsabili del trattamento.
+sharing,Responsabili esterni del trattamento ai sensi dell'art. 28 del GDPR
+sharing,L'elenco aggiornato dei responsabili è disponibile presso la sede del titolare.
+sharing,"Ci serviamo di fornitori esterni per l'hosting, i pagamenti e l'assistenza."
+sharing,Il personale autorizzato e i consulenti del titolare possono ricevere i dati.
+sharing,Società del gruppo
+sharing,"Condividiamo i dati con le società del nostro gruppo, le controllate e le collegate."
+sharing,Forniamo i dati alle autorità quando la legge lo impone.
+sharing,Possiamo divulgare informazioni in risposta a un ordine del giudice o a una richiesta della polizia.
+sharing,"Autorità giudiziaria, forze dell'ordine e altri enti pubblici"
+sharing,Comunichiamo i dati ai soggetti a cui la comunicazione è obbligatoria per legge.
+sharing,"In caso di fusione, acquisizione o vendita dell'azienda i dati possono passare al nuovo proprietario."
+sharing,"Operazioni societarie: se vendiamo l'azienda, i dati passano a chi la compra."
+sharing,Trasferiamo i dati in paesi fuori dallo Spazio economico europeo.
+sharing,Trasferimento dei dati all'estero
+sharing,Trasferimento dei dati verso paesi terzi
+sharing,I dati non vengono trasferiti fuori dall'Unione europea.
+sharing,Il trasferimento avviene sulla base delle clausole contrattuali standard approvate dalla Commissione europea.
+sharing,I nostri server si trovano negli Stati Uniti e i dati saranno trattati in quel paese.
+sharing,Il trasferimento verso gli Stati Uniti si basa sul Data Privacy Framework.
+sharing,I dati sono trattati presso la sede del titolare e in altri luoghi in cui si trovano le parti coinvolte.
+sharing,Il tuo profilo è visibile agli altri utenti.
+sharing,Quello che pubblichi può essere visto da chiunque.
+sharing,Le recensioni sono pubbliche e mostrano il nome dell'autore.
+sharing,Il nome utente sarà visibile a tutti.
+sharing,Condividiamo dati aggregati e anonimi con {who}.
+sharing,Pubblichiamo statistiche che non identificano nessuno.
+sharing,"Se compri da un venditore esterno, gli diamo i dati che servono per la spedizione."
+sharing,"Banche, corrieri e studi professionali"
+sharing,Concediamo a {who} l'accesso ai dati.
+sharing,{who} possono accedere ai dati.
+sharing,Potrebbero venire a conoscenza dei dati {who}.
+sharing,Comunichiamo i Suoi dati a {who}.
+sharing,Condividiamo i vostri dati soltanto nei casi descritti di seguito.
+sharing,Chiediamo ai fornitori di usare i dati solo secondo le nostre istruzioni.
+sharing,"Possiamo condividere informazioni per proteggere i diritti, la proprietà e la sicurezza degli utenti."
+sharing,"Quando ci autorizzi, condividiamo le informazioni con l'app che hai collegato."
+sharing,L'amministratore della tua organizzazione può vedere i dati del tuo account.
+sharing,"Google Analytics è un servizio di analisi fornito da Google, che riceve i dati sulla navigazione."
+sharing,"I pagamenti sono gestiti da {who}, noi non vediamo i dati della carta."
+sharing profiling,Condividiamo informazioni con gli inserzionisti perché possano mostrarti annunci pertinenti.
+sharing profiling,Condividiamo {tech} con le reti pubblicitarie.
+sharing profiling,"Previo consenso, i dati possono essere comunicati a terzi che li useranno per le loro attività di marketing."
+sharing profiling,I partner di marketing possono usare i dati che ricevono da noi per inviarti offerte.
+sharing profiling,Diamo ai social network un codice ricavato dalla tua email per mostrarti la nostra pubblicità.
+sharing profiling,Non condividiamo {pd} con gli inserzionisti.
+sharing usage,"Usiamo fornitori esterni per elaborare i pagamenti, inviare email e {purpose}."
+sharing usage,Comunichiamo l'indirizzo al corriere per consegnare l'ordine.
+sharing usage,Condividiamo {pd} con {who} per {purpose}.
+sharing usage,I nostri partner usano queste informazioni per {purpose}.
+sharing collection,I social network possono raccogliere {tech} quando visiti una pagina con i loro pulsanti.
+sharing collection,I video e le mappe incorporati possono raccogliere dati e inviarli alle società che li forniscono.
+sharing collection,Terze parti possono installare cookie e ricevere {tech}.
+sharing rights,Puoi opporti alla vendita dei tuoi dati personali.
+sharing rights,Puoi scegliere chi vede il tuo profilo nelle impostazioni della privacy.
+sharing rights,Puoi chiederci l'elenco dei soggetti a cui comunichiamo i dati.
+retention,Conserviamo {pd} per {time}.
+retention,Conserviamo {pd} finché il tuo account è attivo.
+retention,I dati saranno conservati per {time} dalla cessazione del contratto.
+retention,I dati sono conservati per il tempo strettamente necessario alle finalità per cui sono stati raccolti.
+retention,Conserviamo i dati solo per il periodo necessario a {purpose}.
+retention,Periodo di conservazione dei dati
+retention,Conservazione dei dati
+retention,Per quanto tempo conserviamo i dati
+retention,Trascorso questo periodo i dati saranno cancellati o resi anonimi.
+retention,Al termine del periodo di conservazione i dati personali saranno cancellati.
+retention,Eliminiamo gli account inattivi dopo {time}.
+retention,I dati di navigazione vengono cancellati dopo {time}.
+retention,I log sono conservati per {time}.
+retention,"Conserviamo i dati di fatturazione per {time}, come richiesto dalla legge."
+retention,I documenti contabili sono conservati per {time} ai sensi del codice civile.
+retention,I dati trattati per finalità di marketing sono conservati per {time}.
+retention,Il titolare può conservare i dati più a lungo se lo richiede la legge o l'ordine di un'autorità.
+retention,I curriculum sono conservati per un massimo di {time}.
+retention,Possiamo conservare alcuni dati a tempo indeterminato.
+retention,Le copie di backup vengono eliminate entro {time}.
+retention,Dopo la cancellazione possono restare copie nei backup per un periodo limitato.
+retention,Conserveremo i dati fino alla revoca del consenso.
+retention,La durata della conservazione dipende dal tipo di dato e dalla finalità.
+retention,I criteri per stabilire il periodo di conservazione sono la durata del rapporto e gli obblighi di legge.
+retention,Non conserviamo i dati più a lungo del necessario.
+retention,Cancelliamo i dati quando non servono più.
+retention,Le immagini della videosorveglianza sono cancellate dopo {time}.
+retention,Conserviamo i Suoi dati per tutta la durata del rapporto contrattuale e per {time} dopo la sua fine.
+retention,Durata: {time}
+retention,Il cookie scade dopo {time}.
+retention,Per far valere i nostri diritti possiamo conservare i dati fino alla prescrizione.
+retention,Conserviamo i vostri dati per il minor tempo possibile.
+retention,I dati vengono cancellati in modo sicuro alla scadenza.
+retention,I messaggi restano sui nostri server finché non li elimini.
+retention collection,Registriamo il tuo indirizzo IP e lo conserviamo per {time}.
+retention collection,Raccogliamo {tech} e cancelliamo questi registri dopo {time}.
+retention rights,Puoi eliminare il tuo account in qualsiasi momento e cancelleremo i dati entro {time}.
+retention rights,"Se chiedi la cancellazione, elimineremo i dati entro {time}."
+retention rights,"Anche se chiedi la cancellazione, possiamo conservare i dati che la legge ci impone di tenere."
+retention sharing,I nostri partner cancellano i dati dopo {time}.
+retention sharing,Alla fine del contratto i fornitori devono restituire o distruggere i dati.
+security,Adottiamo misure tecniche e organizzative adeguate per proteggere {pd}.
+security,"Specifiche misure di sicurezza sono osservate per prevenire la perdita dei dati, usi illeciti o non corretti e accessi non autorizzati."
+security,"Il titolare adotta le opportune misure di sicurezza volte a impedire l'accesso, la divulgazione, la modifica o la distruzione non autorizzate dei dati."
+security,Misure di sicurezza
+security,Sicurezza dei dati
+security,Come proteggiamo i tuoi dati
+security,Usiamo la crittografia per proteggere {pd}.
+security,I dati sono cifrati durante la trasmissione e quando sono salvati.
+security,Le connessioni al sito sono protette con il protocollo HTTPS.
+security,"I messaggi sono protetti con la crittografia end-to-end, quindi nemmeno noi possiamo leggerli."
+security,L'accesso ai dati è limitato ai dipendenti che ne hanno bisogno per il loro lavoro.
+security,I dati sono accessibili solo a personale autorizzato e istruito.
+security,Le password sono salvate in forma cifrata.
+security,Offriamo l'autenticazione a due fattori per proteggere il tuo account.
+security,Non condividere la tua password con nessuno.
+security,Sei responsabile della riservatezza della tua password.
+security,Non ti chiederemo mai la password per email.
+security,Nessun sistema è sicuro al cento per cento.
+security,Non possiamo garantire la sicurezza assoluta dei dati.
+security,Nessuna trasmissione su internet è completamente sicura.
+security,In caso di violazione dei dati informeremo te e il Garante.
+security,Controlliamo i nostri sistemi per scoprire attacchi e vulnerabilità.
+security,Facciamo controlli periodici e verifiche di sicurezza.
+security,"Il trattamento è effettuato con strumenti informatici, con logiche tali da garantire la sicurezza e la riservatezza dei dati."
+security,"Usiamo firewall, antivirus e controlli degli accessi."
+security,I nostri uffici e i nostri server sono sorvegliati.
+security,Ci impegniamo a proteggere i dati da accessi non autorizzati.
+security,Trattiamo i Suoi dati con misure idonee a garantirne la sicurezza.
+security,Il personale è tenuto alla riservatezza.
+security sharing,Chiediamo ai fornitori di proteggere i dati con misure di sicurezza adeguate.
+security sharing,I dati inviati al gestore dei pagamenti sono cifrati.
+security collection,Registriamo gli accessi non riusciti e {tech} per proteggere il tuo account.
+security usage,Usiamo {tech} per individuare accessi sospetti e proteggere il tuo account.
+rights,Hai il diritto di accedere ai dati personali che ti riguardano.
+rights,"Hai il diritto di chiedere l'accesso, la rettifica e la cancellazione dei dati."
+rights,Diritti dell'interessato
+rights,I tuoi diritti
+rights,Diritti dell'utente
+rights,L'interessato ha il diritto di ottenere dal titolare la cancellazione dei dati personali che lo riguardano.
+rights,L'interessato può esercitare i diritti previsti dagli articoli da 15 a 22 del GDPR.
+rights,Gli utenti possono esercitare determinati diritti con riferimento ai dati trattati dal titolare.
+rights,Puoi chiedere la rettifica dei dati inesatti.
+rights,Diritto di accesso
+rights,"Diritto alla cancellazione, o diritto all'oblio"
+rights,Diritto di limitazione del trattamento
+rights,Diritto alla portabilità dei dati
+rights,Hai diritto a ricevere i dati in un formato strutturato e leggibile da dispositivo automatico.
+rights,Puoi scaricare una copia dei tuoi dati.
+rights,Puoi opporti al trattamento dei tuoi dati.
+rights,Opporsi al trattamento per motivi legati alla propria situazione particolare
+rights,Puoi revocare il consenso in qualsiasi momento.
+rights,La revoca del consenso non pregiudica la liceità del trattamento effettuato prima della revoca.
+rights,Puoi eliminare il tuo account dalla pagina delle impostazioni.
+rights,Puoi modificare i tuoi dati dal tuo profilo.
+rights,Puoi disattivare la geolocalizzazione nelle impostazioni del dispositivo.
+rights,Puoi bloccare o eliminare i cookie dalle impostazioni del browser.
+rights,L'utente può gestire le preferenze relative ai cookie dal proprio browser.
+rights,Puoi annullare l'iscrizione alla newsletter con il link in fondo a ogni messaggio.
+rights,Hai il diritto di proporre reclamo al Garante per la protezione dei dati personali.
+rights,Diritto di reclamo all'autorità di controllo
+rights,Proporre reclamo all'autorità di controllo del paese in cui si vive o si lavora
+rights,Per esercitare i tuoi diritti scrivi a privacy@example.com.
+rights,Le richieste vanno inviate per email al titolare.
+rights,Le richieste sono gratuite e rispondiamo entro {time}.
+rights,Per esercitare i diritti l'utente può inviare una richiesta ai recapiti indicati in questo documento.
+rights,Potremmo chiederti di dimostrare la tua identità prima di rispondere.
+rights,Non ti discrimineremo se eserciti i tuoi diritti.
+rights,Lei ha il diritto di chiedere al titolare l'accesso ai Suoi dati personali.
+rights,Lei può in qualsiasi momento revocare il consenso prestato.
+rights,Avete il diritto di chiedere la correzione o l'eliminazione dei vostri dati.
+rights,Potete scegliere di non ricevere le nostre email.
+rights,Ottenere la conferma che sia o meno in corso un trattamento di dati che ti riguardano
+rights,Le tue scelte
+rights,Puoi scegliere quali email ricevere.
+rights,Puoi contattare il responsabile della protezione dei dati per qualsiasi domanda sui tuoi dati.
+rights,"Puoi vedere, correggere ed esportare le informazioni dal tuo account."
+rights,Puoi non compilare i campi facoltativi.
+rights,Se risiedi in California hai altri diritti sui tuoi dati.
+rights collection,"Puoi rifiutarti di darci {data}, ma potresti non riuscire a registrarti."
+rights collection,Puoi impedire all'app di raccogliere la tua posizione dalle impostazioni del telefono.
+rights collection,"Puoi controllare i cookie, che memorizzano {tech}, dal tuo browser."
+rights usage,Puoi opporti quando usiamo i dati in base al nostro legittimo interesse.
+rights usage,Puoi rifiutare l'uso dei tuoi contenuti per addestrare i nostri modelli di intelligenza artificiale.
+rights usage,"Quando usiamo i dati con il tuo consenso, puoi revocarlo in qualsiasi momento."
+rights usage,Rispondere ai sondaggi è sempre facoltativo.
+rights usage,"Ti inviamo queste email solo se accetti, e puoi interromperle quando vuoi."
+,Possiamo aggiornare questa informativa di tanto in tanto.
+,Il titolare si riserva il diritto di apportare modifiche alla presente informativa in qualsiasi momento.
+,Modifiche a questa informativa
+,Ultimo aggiornamento: 1 gennaio 2026
+,In vigore dal 25 maggio 2018
+,Questa informativa spiega come trattiamo {pd}.
+,La presente informativa è resa ai sensi dell'art. 13 del Regolamento UE 2016/679.
+,Informativa sul trattamento dei dati personali
+,"La presente informativa descrive le modalità di raccolta, uso e condivisione dei dati."
+,La tua privacy è importante per noi.
+,Il rispetto della tua privacy è una nostra priorità.
+,Titolare del trattamento
+,"Il titolare del trattamento è Esempio S.r.l., con sede legale in Via Roma 1, Milano."
+,Il titolare del trattamento dei dati è la società indicata in fondo alla pagina.
+,Il responsabile della protezione dei dati è raggiungibile all'indirizzo indicato sotto.
+,Partita IVA e numero di iscrizione al registro delle imprese
+,La nostra sede è a Torino.
+,Dato personale è qualsiasi informazione che riguarda una persona fisica identificata o identificabile.
+,"Per trattamento si intende qualsiasi operazione compiuta sui dati, come la raccolta, la conservazione o la cancellazione."
+,Definizioni
+,Definizioni e riferimenti legali
+,Interessato: la persona fisica a cui si riferiscono i dati personali.
+,Utente: la persona che usa questo sito.
+,Questa informativa vale solo per questo sito e non per i siti di terzi raggiungibili tramite link.
+,Non siamo responsabili delle pratiche di altri siti.
+,Ti invitiamo a leggere le informative dei siti che visiti.
+,Leggi con attenzione questo documento.
+,"Si prega di consultare spesso questa pagina, controllando la data dell'ultima modifica."
+,In caso di modifiche importanti ti avviseremo sul sito o per email.
+,"Se non accetti questa informativa, non usare il servizio."
+,In caso di conflitto tra le traduzioni prevale la versione inglese.
+,Siamo un'azienda che sviluppa programmi per le piccole imprese.
+,La società opera nel settore dell'energia dal 1998.
+,Tutti possono leggere le pagine del sito senza registrarsi.
+,Grazie per aver letto la nostra informativa.
+,Scopri di più sui nostri prodotti.
+,Clicca qui per maggiori informazioni.
+,Per ulteriori informazioni consulta le domande frequenti.
+,Indice
+,Premessa
+,Contatti
+,Torna all'inizio
+,"Questa informativa si applica a clienti, visitatori e candidati."
+,"Se usi il servizio tramite il tuo datore di lavoro, vale la sua informativa."
+,"Quando trattiamo dati per conto dei nostri clienti, si applica la loro informativa."
+,Condizioni generali di servizio
+,Il contratto è regolato dalla legge italiana.
+,Il foro competente è quello di Milano.
+,Alcuni termini sono spiegati nel glossario.
+,La versione precedente dell'informativa è disponibile a richiesta.
+,L'app è disponibile per iOS e Android.
+,Il servizio è offerto in dieci lingue.
+,Crediamo che internet debba essere aperta a tutti.
+,"I dati sono trattati secondo i principi di correttezza, liceità e trasparenza."
+,Trattiamo i dati nel rispetto del Regolamento generale sulla protezione dei dati e del Codice della privacy.
+,Questa pagina descrive le modalità di gestione del sito.
+,In questa sezione trovi alcuni esempi.
+,Questa sezione fa parte dell'informativa e spiega che cosa non è coperto.
+,Alcuni dei nostri siti hanno una propria informativa sulla privacy.
+,Non è necessario creare un account per leggere gli articoli.
+,Le notizie aggiornate sono pubblicate sul nostro blog.
+,Tutti i diritti riservati.
+,"Noi, nostro e ci indicano la società che gestisce il sito."
+collection,La tua lingua e il paese in cui ti trovi
+collection,La posizione esatta del dispositivo
+collection,La posizione viene ricavata dall'indirizzo IP a livello di città.
+collection,Dati sulle prestazioni e sugli errori
+collection,Velocità di caricamento delle pagine e uso della memoria
+collection,Le tue preferenze e le impostazioni che hai scelto
+collection,"Dati sulle ricerche: parole cercate, categoria e risultati aperti"
+collection,Informazioni sui siti e sugli indirizzi web che visiti
+collection,"Categorie di pagine visitate, domini e indirizzi web"
+collection,"Immagini caricate, commenti e risposte ai sondaggi"
+collection,"Se ce le dai, trattiamo le tue informazioni di contatto."
+collection,Si tratta di dati sul funzionamento del servizio sul tuo dispositivo.
+collection,Si tratta di codici che identificano te o il tuo dispositivo.
+collection,Identificativi dei cookie e della sessione
+collection,"Clic, visualizzazioni e tempo passato sulla pagina"
+collection,"Se crei un account trattiamo anche altri dati, come {data}."
+collection,Elaboriamo {tech}.
+collection,Acquisiamo {tech} tramite l'app.
+collection,Registriamo {data} e {tech}.
+collection,Vengono trattati {data}.
+collection,Possiamo ricevere informazioni quando ci scrivi sui social network.
+collection,Otteniamo informazioni quando partecipi a un sondaggio o ci mandi un commento.
+collection,Chi si candida per un lavoro deve fornire {data} e il curriculum.
+collection,Alcuni dati restano sul tuo dispositivo e non arrivano ai nostri server.
+collection,"Abbonamento: il piano scelto, la data di inizio e {data}."
+collection usage,Elaboriamo {tech} per {purpose}.
+collection usage,Raccogliamo {tech} per capire come viene usata una funzione e {purpose}.
+collection usage,Chiediamo dati demografici per conoscere meglio chi usa il servizio.
+usage,Per fornirti il servizio
+usage,Per offrire e migliorare la ricerca
+usage,Per proteggere te e gli altri utenti
+usage,Elaboriamo le informazioni per {purpose}.
+usage,Ci serviamo di queste informazioni per {purpose}.
+usage,Impieghiamo questi dati per rendere il servizio più sicuro e facile da usare.
+usage,Questo ci aiuta a {purpose}.
+usage,Comunicazioni: ti scriviamo per darti notizie sul servizio.
+usage,Informare gli utenti di novità ed eventi
+usage,Creiamo nuove funzioni sulla base di come viene usato il servizio.
+usage,"Usiamo i dati quando è necessario per eseguire il contratto, per un obbligo di legge o per un nostro legittimo interesse."
+sharing,"Partner, fornitori e collaboratori"
+sharing,Società controllate ed eventuali successori
+sharing,Le nostre filiali e le società che controlliamo
+sharing,Quando ci dai il permesso di condividerle
+sharing,Quando la legge lo richiede
+sharing,Quando ce lo chiede un tribunale o un'autorità
+sharing,Per proteggere te o altre persone possiamo rivelare informazioni alle autorità.
+sharing,Per prevenire un danno grave a una persona possiamo divulgare i dati.
+sharing,Per svolgere queste attività possiamo divulgare i dati a:
+sharing,Condividiamo le informazioni con ricercatori e università.
+sharing,A volte pubblichiamo dati aggregati per favorire la ricerca.
+sharing,Collaboriamo con fornitori che trattano i dati per noi e secondo le nostre istruzioni.
+sharing,Ci avvaliamo di {who} per {purpose}.
+sharing,I pagamenti sono elaborati da terzi e non da noi.
+sharing,"Quando scrivi un contributo, il tuo nome utente compare nella cronologia pubblica."
+sharing,"Se scrivi senza accedere, il tuo indirizzo IP sarà mostrato pubblicamente."
+sharing,Tutto quello che inserisci in una pagina pubblica può essere letto e usato da altri.
+sharing,I volontari che amministrano il sito possono vedere alcuni dati.
+sharing,"Se la proprietà della società cambia, ti avviseremo prima di trasferire i dati."
+sharing,"Siamo un'azienda internazionale con sede negli Stati Uniti, dove i dati vengono inviati e trattati."
+sharing,Usando il servizio accetti che i dati siano trasferiti negli Stati Uniti.
+sharing,Rispondiamo alle richieste delle autorità solo se sono valide.
+sharing,Prima di consegnare i tuoi dati a un'autorità cercheremo di avvisarti.
+retention,Teniamo i dati per il tempo più breve possibile.
+retention,Non conserviamo i dati personali per più di {time}.
+retention,"Scaduto il termine, i dati vengono eliminati o resi anonimi."
+retention,"Manteniamo i registri per {time}, poi li cancelliamo."
+security,"Ricorriamo a misure fisiche, tecniche e organizzative per proteggere {pd}."
+security,Adottiamo procedure di controllo degli accessi e reti protette.
+security,"Facciamo il possibile per proteggere i dati, ma nessun metodo è infallibile."
+security,Custodiamo {pd} in modo sicuro.
+rights,Puoi cambiare le impostazioni in qualsiasi momento.
+rights,Puoi disattivare questa funzione nelle impostazioni.
+rights,Puoi scegliere di non partecipare.
+rights,Puoi rimuovere i dati salvati nel browser.
+rights,Per chiedere una copia o la cancellazione dei dati usa il nostro modulo.
+rights,Per qualsiasi richiesta sui tuoi dati puoi scrivere al nostro responsabile della protezione dei dati.
+rights,"Se desideri l'accesso ai tuoi dati o la loro rimozione, contattaci."
+rights,L'utente può chiedere l'aggiornamento o la rimozione delle proprie informazioni.
+rights,"A seconda del paese in cui vivi, puoi presentare un reclamo all'autorità competente."
+rights,Rispondiamo a tutte le richieste di chi vuole esercitare i propri diritti.
+rights,"Alcuni diritti si possono esercitare da soli, dalla pagina delle preferenze."
+rights,"Se non vuoi inviarci la posizione, cambia le impostazioni del dispositivo."
+rights,Disattivate il servizio dal sito del fornitore.
+rights,In caso di domande sui tuoi dati scrivi al nostro rappresentante.
+profiling,Il segnale Global Privacy Control dice ai siti di non vendere i tuoi dati.
+profiling,Alcuni contenuti sono sponsorizzati e scelti per te.
+profiling,Annunci pertinenti nella pagina iniziale
+profiling,Misuriamo quante persone hanno visto un annuncio e quante ci hanno cliccato.
+,"Con dati personali intendiamo le informazioni che ti identificano, come il nome o l'indirizzo email."
+,Le informazioni che non permettono di identificarti sono dati non personali.
+,Il programma si collega ai server per scaricare gli aggiornamenti.
+,Gli aggiornamenti dell'app sono distribuiti dal negozio di applicazioni.
+,Scopri come funziona questa funzione nella pagina di assistenza.
+,Questa funzione è regolata da un'altra informativa.
+,Consulta l'informativa sulla privacy degli account.
+,Consulta l'informativa del fornitore per sapere come tratta i dati.
+,"Puoi usare un assistente di un'altra società, secondo i suoi termini."
+,La funzione crea un riassunto della pagina.
+,La funzione mostra suggerimenti mentre scrivi.
+,Queste funzioni non sono disponibili in tutti i paesi.
+,Pubblicheremo gli aggiornamenti di questa informativa online.
+,Se le modifiche sono importanti lo annunceremo sul nostro blog.
+,Informativa sulla privacy del sito
+,Le versioni di prova possono avere caratteristiche diverse.
+,Ulteriori dettagli
+,Esempi
+,Questa informativa riguarda solo i nostri servizi e non quelli di altre organizzazioni.
+,La nostra organizzazione non ha scopo di lucro e gestisce siti di conoscenza libera.
+,Il documento è una sintesi e non ha valore legale.
+,Le applicazioni create da altri hanno le proprie regole sulla privacy.
+,I volontari scrivono le regole del sito e scelgono gli amministratori.
+,Usando il sito accetti questa informativa.
+,Accettiamo commenti pubblici su questa informativa per 30 giorni prima di modificarla.
+,Crediamo che la trasparenza sia importante quando si raccolgono dati.
+,"Le comunità possono aggiungere proprie regole, ma non ridurre le protezioni di questa informativa."
+,Se non sei d'accordo con questa informativa devi smettere di usare il sito.
+sharing,Non vendiamo mai {pd}.
+sharing,Non vendiamo i dati a nessuno.
+sharing,Non abbiamo mai venduto {pd} e non lo faremo.
+sharing,La società non vende {pd} a terzi.
+sharing,{pd} non saranno venduti né ceduti a terzi.
+sharing,"Non vendiamo, affittiamo o scambiamo {pd}."
+sharing,Non cediamo {pd} a nessuno.
+sharing,Vendiamo alcune informazioni ad altre aziende.
+sharing,Vendita dei dati personali
+sharing,I dati possono essere venduti o scambiati con altre società.
+sharing,Non guadagniamo vendendo i dati degli utenti.
+sharing,"Non diamo {pd} a nessuno, salvo i casi descritti qui."
+sharing,Non comunichiamo {pd} a terzi senza consenso.
+sharing,In nessun caso vendiamo {pd}.

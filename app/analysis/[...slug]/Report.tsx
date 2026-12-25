@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { Fragment, startTransition, useEffect, useState, type CSSProperties } from "react";
+import { createContext, Fragment, startTransition, useContext, useEffect, useState, type CSSProperties } from "react";
 import { flushSync } from "react-dom";
 import { usePathname, useSearchParams } from "next/navigation";
 import { Banner } from "@astryxdesign/core/Banner";
@@ -87,11 +87,15 @@ function summary({ id, items }: Section) {
   }
 }
 
+/** The language of the policy, for screen readers: the quotes are in it, the rest of the page is in English. */
+const PolicyLang = createContext("en");
+
 function Original({ quote, url }: { quote: Refusal["quote"]; url: string }) {
+  const lang = useContext(PolicyLang);
   const place = `${quote.section ? `${quote.section}, ` : ""}paragraph ${quote.paragraph}`;
   return (
     <figure className="original">
-      <blockquote lang="en"><Text textWrap="pretty">{quote.text}</Text></blockquote>
+      <blockquote lang={lang}><Text textWrap="pretty">{quote.text}</Text></blockquote>
       <figcaption>
         {url ? (
           <Link href={quoteLink(url, quote.text)} target="_blank" rel="noreferrer">
@@ -364,6 +368,7 @@ const toneOfAll = (found: Mark[]) => LEGEND.map(([tone]) => tone).find((tone) =>
 
 /** The whole text, with the sentences on the topics we found in colour. Each is followed by what it means, so the colour never stands alone. */
 function WholePolicy({ policy, sections, onOpen }: { policy: Passage[]; sections: Section[]; onOpen: (id: Category) => void }) {
+  const lang = useContext(PolicyLang);
   const marks = marksOf(sections);
   const passage = ({ sentences }: Passage) => sentences.map((text, i) => {
     const found = marks.get(text);
@@ -394,7 +399,7 @@ function WholePolicy({ policy, sections, onOpen }: { policy: Passage[]; sections
       </VStack>
       <Card padding={0}>
         <ScrollableArea label="The whole policy" role="region" height="min(75vh, 800px)" padding={6}>
-          <div lang="en" className="policy">
+          <div lang={lang} className="policy">
             {groups.map((group, i) => group[0].kind === "item"
               ? <ul key={i}>{group.map((p, j) => <li key={j}><Text>{passage(p)}</Text></li>)}</ul>
               : group[0].kind === "heading"
@@ -494,7 +499,7 @@ export function Report() {
       </Card>
 
       {result && (
-        <>
+        <PolicyLang value={result.lang}>
           <div className="rise" style={{ "--i": 2 } as CSSProperties}><KnowFirst sections={result.sections} onOpen={(id) => toggle(id, true)} /></div>
           <div className="rise" style={{ "--i": 3 } as CSSProperties}><CanDo result={result} url={url} /></div>
           <div className="chapters rise" style={{ "--i": 4 } as CSSProperties}>
@@ -519,7 +524,7 @@ export function Report() {
               <Text type="supporting" color="secondary">An automated reading that can be wrong and is not legal advice</Text>
             </VStack>
           </HStack>
-        </>
+        </PolicyLang>
       )}
     </>
   );

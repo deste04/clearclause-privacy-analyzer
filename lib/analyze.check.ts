@@ -3,25 +3,26 @@ import assert from "node:assert";
 import { execFileSync } from "node:child_process";
 import { readFileSync, readdirSync } from "node:fs";
 import { parseHTML } from "linkedom";
-import { analyze, denied, isEnglish, isPolicy, refusals, sentences, toClauses } from "./analyze";
-import { isHtml, pdfToText } from "./fileText";
+import { deniedIt, DURATION_IT, TOPICS_IT } from "./italian";
+import { analyze, denied, isPolicy, languageOf, refusals, sentences, toClauses } from "./analyze";
+import { decode, isHtml, pdfToText } from "./fileText";
 import { readHtml, robotsReserves as r, textToBlocks, toBlocks } from "./fetchPolicy";
 import { classify } from "./model";
 import { pointsOf, scoreExplained, sectionScore, toneOf, totalScore, worst } from "./score";
 import { SITES, analysisPath, nameOfSlug, searchSites, slugOf, urlOfSlug } from "./sites";
 import { ACTIONS, CATEGORIES, CATEGORY_TEXT, DURATION, TOPICS, duration, flagsOf, notFound, placeOf } from "./topics";
 
-const refused = (...units: string[]) => refusals([{ section: "", paragraph: 1, units, context: "" }]).map((x) => x.id).join();
+const refused = (...units: string[]) => refusals([{ section: "", paragraph: 1, units, context: "" }], "en").map((x) => x.id).join();
 assert.equal(refused("You can opt out of personalized ads.", "Click the unsubscribe link in our emails.", "You may refuse cookies."), "ads,marketing,cookies");
 assert.equal(refused("You cannot unsubscribe from transactional messages.", "We use cookies for targeted advertising.", "If you disable cookies on the Marketing Pages, ads change."), "cookies");
-assert.equal(refusals([{ section: "", paragraph: 1, context: "", units: ["If you block cookies, some features will not work.", "You can block cookies in your browser."] }])[0].quote.text, "You can block cookies in your browser.");
-const placed = (section: string, ...units: string[]) => refusals([{ section, paragraph: 1, units, context: "" }])[0].quote.place;
+assert.equal(refusals([{ section: "", paragraph: 1, context: "", units: ["If you block cookies, some features will not work.", "You can block cookies in your browser."] }], "en")[0].quote.text, "You can block cookies in your browser.");
+const placed = (section: string, ...units: string[]) => refusals([{ section, paragraph: 1, units, context: "" }], "en")[0].quote.place;
 assert.equal(placed("Your California Privacy Rights", "You can opt out of the sale of your data."), "California");
 assert.equal(placed("", "California residents can opt out of the sale of their data.", "You can opt out of the sale of your data."), undefined);
 assert.equal(placed("", "If you live in the EEA or the UK:", "You can opt out of profiling."), "Europe");
 assert.equal(placed("Your GDPR rights", "You may refuse cookies."), undefined);
 assert.deepEqual([flagsOf("Europe, California"), flagsOf("Some countries")], [["EU", "US"], []]);
-assert.deepEqual(["UK users", "For non-EEA/EU/UK users", "Residents of Colorado and California", "In the EU, Brazil and Japan", "Depending on where you live, you can", "All users, in the EU too,", "Contact us", "the EU-U.S. Data Privacy Framework"].map(placeOf), ["United Kingdom", undefined, "Some US states", "Some countries", "Some countries", undefined, undefined, undefined]);
+assert.deepEqual(["UK users", "For non-EEA/EU/UK users", "Residents of Colorado and California", "In the EU, Brazil and Japan", "Depending on where you live, you can", "All users, in the EU too,", "Contact us", "the EU-U.S. Data Privacy Framework"].map((s) => placeOf(s, "en")), ["United Kingdom", undefined, "Some US states", "Some countries", "Some countries", undefined, undefined, undefined]);
 assert(r("User-agent: GPTBot\nDisallow: /", "/privacy"));
 assert(!r("User-agent: Googlebot\nDisallow: /\n\nUser-agent: GPTBot\nAllow: /", "/x"));
 assert(!r("User-agent: *\nDisallow: /*.html$", "/a/b.html?x"));
@@ -50,6 +51,13 @@ for (const file of readdirSync("extension").filter((f) => !f.startsWith(".")))
 
 const no = (s: string, word: string) => denied(s, s.indexOf(word));
 assert(no("Our business is funded by subscriptions, not based on selling your personal information.", "selling") && no("not sell or rent personal data;", "sell"));
+// Every topic has its Italian words, and none is left over.
+assert.deepEqual(Object.keys(TOPICS_IT).sort(), TOPICS.filter((t) => t.re !== DURATION).map((t) => `${t.category}/${t.id}`).sort());
+const noIt = (s: string, word: string) => deniedIt(s, s.indexOf(word));
+assert(noIt("Non vendiamo i tuoi dati", "vendiamo") && noIt("I dati non saranno mai ceduti agli inserzionisti", "inserzionisti") && noIt("I dati sanitari non vengono raccolti", "dati sanitari"));
+assert(!noIt("Condividiamo dati non personali con gli inserzionisti", "inserzionisti") && !noIt("Non vendiamo dati, ma li condividiamo con i partner", "partner") && !noIt("Se non desideri la pubblicità mirata", "pubblicità"));
+assert.deepEqual(["per trenta (30) giorni", "per 1 anno", "entro due mesi", "24 ore"].map((s) => duration(s.match(DURATION_IT)!)), ["30 days", "1 year", "2 months", "24 hours"]);
+assert.deepEqual(["Ai sensi del GDPR hai il diritto di accesso", "Se risiedi in California", "Se ti trovi nello Spazio economico europeo", "A seconda del paese in cui vivi"].map((s) => placeOf(s, "it")), [undefined, "California", "Europe", "Some countries"]);
 const inference = TOPICS.find((t) => t.id === "inference")!.re;
 assert(!inference.test("No automated decision making (including profiling) takes place.") && !inference.test("grounds which override your interests, rights and freedoms") && inference.test("We use profiling to learn your interests and habits."));
 const sale = TOPICS.find((t) => t.id === "sale")!.re;
@@ -69,13 +77,14 @@ assert(!no("Payment details are not shared with advertisers", "Payment"));
 assert(!no("Location is not collected unless you allow it", "Location"));
 assert.equal(duration("within thirty (30) days".match(DURATION)!), "30 days");
 assert.equal(duration("for 1 year".match(DURATION)!), "1 year");
-assert(isEnglish("We collect the data that you give to us and we use it for the service"));
-assert(!isEnglish("Raccogliamo i dati che ci fornisci e li usiamo per il servizio in conformità alla legge"));
+assert.deepEqual(["We collect the data that you give to us and we use it for the service", "Raccogliamo i dati che ci fornisci e li usiamo per il servizio in conformità alla legge", "Recopilamos los datos que nos proporcionas y los usamos para el servicio de acuerdo con la ley", "Nous collectons les données que vous nous donnez et nous les utilisons pour le service"].map(languageOf), ["en", "it", undefined, undefined]);
 
 const filler = "The method returns a list of messages and the client stores them. ".repeat(40);
-assert(isPolicy("We collect your personal data and our partners receive it. ".repeat(20)));
-assert(!isPolicy(`Privacy. ${filler} Privacy settings. ${filler} Privacy.`)); // API docs that name it three times
-assert(!isPolicy("The GDPR protects personal data and the privacy of people. ".repeat(20))); // about privacy, but nobody's policy
+assert(isPolicy("We collect your personal data and our partners receive it. ".repeat(20), "en"));
+assert(isPolicy("Il Titolare tratta i dati personali dell’utente per fornire il servizio. ".repeat(20), "it"));
+assert(!isPolicy("Sbattere le uova con lo zucchero, unire la farina e il burro, poi cuocere in forno per trenta minuti. ".repeat(20), "it"));
+assert(!isPolicy(`Privacy. ${filler} Privacy settings. ${filler} Privacy.`, "en")); // API docs that name it three times
+assert(!isPolicy("The GDPR protects personal data and the privacy of people. ".repeat(20), "en")); // about privacy, but nobody's policy
 
 assert.equal(analysisPath("https://help.netflix.com/legal/privacy"), "/analysis/netflix");
 assert.equal(urlOfSlug("netflix"), "https://help.netflix.com/legal/privacy");
@@ -112,13 +121,18 @@ assert.equal(pdfToText([
   page(2, at("as long as the account is active.", 700), at("•", 670, 10, 4), at("Your phone number", 670, 10, 85, 60), at("•", 656, 10, 4), at("Your address", 656, 10, 60, 60)),
   page(3, at("Contact us, we don\u02BCt bite.", 700)),
 ]), "Your data\nWe collect your name and your email address when you open an account with us, and we keep them for as long as the account is active.\n- Your phone number\n- Your address\nContact us, we don’t bite.");
+// "è" is one byte in the old encodings and two in UTF-8.
+const old = (html: string) => Uint8Array.from(html, (c) => c.charCodeAt(0));
+assert.deepEqual([decode(new TextEncoder().encode("è")), decode(old("è \x92")), decode(old('<meta charset="iso-8859-2">\xb1')).at(-1), decode(old("\xb1"), "text/html; charset=ISO-8859-2"), decode(old("è"), "text/html; charset=boh")], ["è", "è ’", "ą", "ą", "è"]);
 assert(isHtml("<!DOCTYPE html><html>") && isHtml('<html lang="en">') && !isHtml("We collect <html> data"));
 
 async function main() {
   // TensorFlow.js must give the scores Python gave for the same texts.
-  const parity: { text: string; scores: number[] }[] = JSON.parse(readFileSync("public/model/parity.json", "utf8"));
-  const { scores } = await classify(parity.map((p) => p.text));
-  parity.forEach((p, i) => Object.values(scores[i]).forEach((v, j) => assert(Math.abs(v - p.scores[j]) < 1e-3, `${p.text}: ${v} != ${p.scores[j]}`)));
+  for (const lang of ["en", "it"] as const) {
+    const parity: { text: string; scores: number[] }[] = JSON.parse(readFileSync(`models/${lang}/parity.json`, "utf8"));
+    const { scores } = await classify(parity.map((p) => p.text), lang);
+    parity.forEach((p, i) => Object.values(scores[i]).forEach((v, j) => assert(Math.abs(v - p.scores[j]) < 1e-3, `${p.text}: ${v} != ${p.scores[j]}`)));
+  }
 
   const text = "Sharing\nWe do not sell your personal information to anyone.\nWe share your personal information with service providers who host our website on our behalf.\nRetention\nWe retain your account information for 90 days after you close your account, then we delete it.";
   const result = await analyze(textToBlocks(text));
@@ -151,6 +165,16 @@ async function main() {
   }
   const twice = await analyze(textToBlocks("We share your personal information with advertisers.\nWe also disclose your personal information to advertisers and ad networks."));
   assert.equal(twice.sections[2].items.find((i) => i.id === "advertisers")?.mentions.length, 2);
+
+  // The same in Italian: the quotes stay in the policy's language.
+  const italian = "Condivisione\nNon vendiamo i tuoi dati personali a nessuno.\nCondividiamo i tuoi dati personali con fornitori di servizi che trattano i dati per nostro conto.\nConservazione\nConserviamo i dati del tuo account per trenta giorni dalla chiusura, poi li cancelliamo.\nDiritti\nPuoi disattivare gli annunci personalizzati nelle impostazioni.\nHai il diritto di accedere ai tuoi dati personali e di chiederne la rettifica.";
+  const it = await analyze(textToBlocks(italian), "it");
+  const itIds = it.sections.flatMap((s) => s.items.map((i) => `${s.id}/${i.id}`));
+  for (const want of ["sharing/sale-no", "sharing/providers", "retention/period", "retention/delete", "rights/access", "rights/correct"]) assert(itIds.includes(want), `${want} missing from ${itIds}`);
+  assert(!itIds.includes("sharing/sale"));
+  assert.equal(it.sections[3].items.find((i) => i.id === "period")?.short, "30 days");
+  assert.deepEqual(it.refusals.map((r) => r.id), ["ads"]);
+  for (const s of it.sections) for (const i of s.items) assert(italian.includes(i.quote.text));
   console.log("ok");
 }
 main();
