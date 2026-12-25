@@ -89,19 +89,55 @@ function summary({ id, items }: Section) {
 
 /** The language of the policy, for screen readers: the quotes are in it, the rest of the page is in English. */
 const PolicyLang = createContext("en");
+const PolicyText = createContext<Passage[]>([]);
 
-function Original({ quote, url }: { quote: Refusal["quote"]; url: string }) {
+/** The address of a sentence in the whole policy. */
+const sentenceId = (passage: number, sentence: number) => `policy-${passage}-${sentence}`;
+
+/** Where the whole policy has a quote: its sentence, or the first one when the quote is a whole clause. The same words can come back
+ *  in several places, so the search starts from the quote's own paragraph, and from the top only if that finds nothing. */
+function findQuote(policy: Passage[], { text, section, paragraph }: Refusal["quote"]) {
+  let heading = "", count = 0;
+  const start = policy.findIndex(({ kind, sentences }) => {
+    if (kind === "heading") { heading = sentences[0]; count = 0; } else count++;
+    return kind !== "heading" && heading === section && count === paragraph;
+  });
+  for (const from of [Math.max(start, 0), 0]) for (const matches of [(s: string) => s === text, (s: string) => text.startsWith(`${s} `)]) {
+    for (let i = from; i < policy.length; i++) {
+      const at = policy[i].kind === "heading" ? -1 : policy[i].sentences.findIndex(matches);
+      if (at >= 0) return sentenceId(i, at);
+    }
+  }
+}
+
+/** Lights an element up for a moment, to show where a link has led. */
+function lightUp(el: HTMLElement | null) {
+  const light = (percent: number) => `color-mix(in srgb, var(--color-text-primary) ${percent}%, transparent)`;
+  // The shadow widens the light past the text, which has no padding of its own on the sides.
+  if (el) animate(el, { backgroundColor: [light(12), light(12), light(0)], boxShadow: [12, 12, 0].map((p) => `8px 0 ${light(p)}, -8px 0 ${light(p)}`) }, { duration: 1.6, ease: "easeOut" });
+}
+
+/** The whole paragraph lights up, as an explanation does, and the sentence in it twice as much. */
+function revealSentence(id: string) {
+  const sentence = document.getElementById(id);
+  lightUp(sentence);
+  lightUp(sentence?.closest<HTMLElement>("li, p") ?? null);
+}
+
+function Original({ quote }: { quote: Refusal["quote"] }) {
   const lang = useContext(PolicyLang);
-  const place = `${quote.section ? `${quote.section}, ` : ""}paragraph ${quote.paragraph}`;
+  const id = findQuote(useContext(PolicyText), quote);
+  const place = quote.section && `${quote.section},`;
   return (
     <figure className="original">
       <blockquote lang={lang}><Text textWrap="pretty">{quote.text}</Text></blockquote>
       <figcaption>
-        {url ? (
-          <Link href={quoteLink(url, quote.text)} target="_blank" rel="noreferrer">
-            <HStack gap={1} vAlign="center"><span>{place}</span><SquareArrowOutUpRight size={13} aria-label="Opens in a new tab" style={{ flex: "none" }} /></HStack>
+        {id ? (
+          <Link href={`#${id}`} onClick={() => revealSentence(id)}>
+            {/* On two lines the arrow stays with the last words, which never part from their number. */}
+            {place} <span style={{ whiteSpace: "nowrap" }}>paragraph {quote.paragraph} <ArrowDown size={13} aria-label="In the whole policy" style={{ display: "inline", verticalAlign: "-2px" }} /></span>
           </Link>
-        ) : <Text type="supporting" color="secondary">{place}</Text>}
+        ) : <Text type="supporting" color="secondary">{place} paragraph {quote.paragraph}</Text>}
       </figcaption>
     </figure>
   );
@@ -117,9 +153,7 @@ function Points({ value }: { value: number }) {
 function reveal(onOpen: (id: Category) => void, category: Category, itemId: string) {
   flushSync(() => onOpen(category));
   const el = document.getElementById(anchorOf(category, itemId));
-  const light = (percent: number) => `color-mix(in srgb, var(--color-text-primary) ${percent}%, transparent)`;
-  // The shadow widens the light past the text, which has no padding of its own on the sides.
-  if (el) animate(el, { backgroundColor: [light(12), light(12), light(0)], boxShadow: [12, 12, 0].map((p) => `8px 0 ${light(p)}, -8px 0 ${light(p)}`) }, { duration: 1.6, ease: "easeOut" });
+  lightUp(el);
   return el;
 }
 
@@ -195,7 +229,7 @@ function Options({ title, options, url, alone }: { title: string; options: Optio
                 </Link>
               ) : (
                 // A pasted text or a page read by the extension has no address to open: the sentence shows here.
-                <Collapsible defaultIsOpen={false} trigger={<Text>{name}</Text>}><div className="option-quote"><Original quote={quote} url="" /></div></Collapsible>
+                <Collapsible defaultIsOpen={false} trigger={<Text>{name}</Text>}><div className="option-quote"><Original quote={quote} /></div></Collapsible>
               )}
             </li>;
           })}
@@ -228,7 +262,7 @@ function CanDo({ result, url }: { result: Result; url: string }) {
 /** The address of an explanation in the page: its category is a section, the topic a place inside it. */
 const anchorOf = (category: Category, itemId: string) => `${category}-${itemId}`;
 
-function Explained({ item, category, url }: { item: Item; category: Category; url: string }) {
+function Explained({ item, category }: { item: Item; category: Category }) {
   const points = pointsOf(category, item.id);
   return (
     <div id={anchorOf(category, item.id)} className="explained">
@@ -237,7 +271,7 @@ function Explained({ item, category, url }: { item: Item; category: Category; ur
         <Text color="secondary" textWrap="pretty">{item.text}</Text>
         {points ? <Points value={points} /> : <Text type="supporting" color="secondary">Doesn&rsquo;t change the score</Text>}
       </VStack>
-      <Original quote={item.quote} url={url} />
+      <Original quote={item.quote} />
     </div>
   );
 }
@@ -297,9 +331,9 @@ function Absent({ topic, category }: { topic: ReturnType<typeof notFound>[number
   );
 }
 
-type ChapterProps = { section: Section; url: string; isOpen: boolean; onOpenChange: (open: boolean) => void };
+type ChapterProps = { section: Section; isOpen: boolean; onOpenChange: (open: boolean) => void };
 
-function Chapter({ section, url, isOpen, onOpenChange }: ChapterProps) {
+function Chapter({ section, isOpen, onOpenChange }: ChapterProps) {
   const Icon = ICONS[section.id];
   const { title, missing } = CATEGORY_TEXT[section.id];
   const score = sectionScore(section);
@@ -325,7 +359,7 @@ function Chapter({ section, url, isOpen, onOpenChange }: ChapterProps) {
               trigger={<Text weight="medium" display="block" className="chapter-trigger" textWrap="pretty">{!items.length ? "What we looked for" : `${items.length === 1 ? "Explanation and original clause" : `${items.length} explanations and original clauses`}${absent.length ? `, ${absent.length} not found` : ""}`}</Text>}
             >
               {score !== undefined && <Text type="supporting" color="secondary" display="block" textWrap="pretty" className="score-explained">{scoreExplained(section)}</Text>}
-              <div className="explanations">{items.map((item) => <Explained key={item.id} item={item} category={section.id} url={url} />)}{absent.map((a) => <Absent key={a.id} topic={a} category={section.id} />)}</div>
+              <div className="explanations">{items.map((item) => <Explained key={item.id} item={item} category={section.id} />)}{absent.map((a) => <Absent key={a.id} topic={a} category={section.id} />)}</div>
               {clauses.length > 0 && <Collapsible
                 defaultIsOpen={false}
                 chevronPosition="start"
@@ -337,7 +371,7 @@ function Chapter({ section, url, isOpen, onOpenChange }: ChapterProps) {
                       <Text type="supporting" color="secondary" hasTabularNumbers>
                         {c.byRule ? "Found by a fixed rule" : `Network confidence ${Math.round(c.confidence * 100)}%`}
                       </Text>
-                      <Original quote={c} url={url} />
+                      <Original quote={c} />
                     </VStack>
                   ))}
                 </VStack>
@@ -370,17 +404,16 @@ const toneOfAll = (found: Mark[]) => LEGEND.map(([tone]) => tone).find((tone) =>
 function WholePolicy({ policy, sections, onOpen }: { policy: Passage[]; sections: Section[]; onOpen: (id: Category) => void }) {
   const lang = useContext(PolicyLang);
   const marks = marksOf(sections);
-  const passage = ({ sentences }: Passage) => sentences.map((text, i) => {
+  const at = new Map(policy.map((p, i) => [p, i]));
+  const passage = (p: Passage) => p.sentences.map((text, i) => {
     const found = marks.get(text);
     return (
       <Fragment key={i}>
         {i > 0 && " "}
-        {!found ? text : <>
-          <mark className="policy-mark" data-tone={toneOfAll(found)}>{text}</mark>
-          {found.map(({ id, title, category, points }) => (
-            <Fragment key={category + title}>{" "}<a href={`#${anchorOf(category, id)}`} onClick={() => reveal(onOpen, category, id)} className="pill policy-label" data-tone={toneOf(points)}>{title}</a></Fragment>
-          ))}
-        </>}
+        <span id={sentenceId(at.get(p)!, i)} className="policy-sentence">{found ? <mark className="policy-mark" data-tone={toneOfAll(found)}>{text}</mark> : text}</span>
+        {found?.map(({ id, title, category, points }) => (
+          <Fragment key={category + title}>{" "}<a href={`#${anchorOf(category, id)}`} onClick={() => reveal(onOpen, category, id)} className="pill policy-label" data-tone={toneOf(points)}>{title}</a></Fragment>
+        ))}
       </Fragment>
     );
   });
@@ -499,7 +532,7 @@ export function Report() {
       </Card>
 
       {result && (
-        <PolicyLang value={result.lang}>
+        <PolicyLang value={result.lang}><PolicyText value={result.policy}>
           <div className="rise" style={{ "--i": 2 } as CSSProperties}><KnowFirst sections={result.sections} onOpen={(id) => toggle(id, true)} /></div>
           <div className="rise" style={{ "--i": 3 } as CSSProperties}><CanDo result={result} url={url} /></div>
           <div className="chapters rise" style={{ "--i": 4 } as CSSProperties}>
@@ -511,7 +544,7 @@ export function Report() {
               />
             </div>
             <VStack gap={4} style={{ minWidth: 0 }}>
-              {result.sections.map((s) => <Chapter key={s.id} section={s} url={url} isOpen={open.includes(s.id)} onOpenChange={(o) => toggle(s.id, o)} />)}
+              {result.sections.map((s) => <Chapter key={s.id} section={s} isOpen={open.includes(s.id)} onOpenChange={(o) => toggle(s.id, o)} />)}
             </VStack>
           </div>
 
@@ -524,7 +557,7 @@ export function Report() {
               <Text type="supporting" color="secondary">An automated reading that can be wrong and is not legal advice</Text>
             </VStack>
           </HStack>
-        </PolicyLang>
+        </PolicyText></PolicyLang>
       )}
     </>
   );

@@ -426,6 +426,8 @@ html[data-scrolled] .site-nav {
 .policy { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--spacing-3); overflow-wrap: anywhere; --text-body-leading: 1.75; }
 .policy ul { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--spacing-2); margin: 0; padding-inline-start: var(--spacing-5); list-style: disc; }
 .policy h3:not(:first-child) { margin-block-start: var(--spacing-4); }
+/* A quote leads here: below the header, with a few lines of what comes before in sight. */
+.policy-sentence { scroll-margin-block: 140px; }
 .policy-mark {
   padding-block: 2px; border-radius: 3px; box-decoration-break: clone; -webkit-box-decoration-break: clone;
   color: inherit; background: color-mix(in srgb, var(--fill) 24%, transparent);
