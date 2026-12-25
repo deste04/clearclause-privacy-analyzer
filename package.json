@@ -21,6 +21,7 @@
     "linkedom": "^0.18.15",
     "loading-dev": "^0.3.10",
     "lucide-react": "^1.91.0",
+    "motion": "^15.0.3",
     "next": "16.5.1",
     "nextjs-toploader": "^3.9.17",
     "react": "19.3.1",

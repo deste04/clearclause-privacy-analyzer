@@ -19,6 +19,7 @@ import { Outline } from "@astryxdesign/core/Outline";
 import { ScrollableArea } from "@astryxdesign/core/ScrollableArea";
 import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
+import { animate } from "motion/mini";
 import { ArrowDown, RotateCcw, SquareArrowOutUpRight } from "lucide-react";
 import ReactCountryFlag from "react-country-flag";
 import { Scan } from "loading-dev";
@@ -108,15 +109,20 @@ function Points({ value }: { value: number }) {
   return <span className="pill" data-tone={value > 0 ? "good" : "bad"}>{signed(value)} {Math.abs(value) === 1 ? "point" : "points"}</span>;
 }
 
+/** Opens the section of an explanation, which must be on the page before it can scroll there, and lights the explanation up for a moment. */
+function reveal(onOpen: (id: Category) => void, category: Category, itemId: string) {
+  flushSync(() => onOpen(category));
+  const el = document.getElementById(anchorOf(category, itemId));
+  const light = (percent: number) => `color-mix(in srgb, var(--color-text-primary) ${percent}%, transparent)`;
+  // The shadow widens the light past the text, which has no padding of its own on the sides.
+  if (el) animate(el, { backgroundColor: [light(12), light(12), light(0)], boxShadow: [12, 12, 0].map((p) => `8px 0 ${light(p)}, -8px 0 ${light(p)}`) }, { duration: 1.6, ease: "easeOut" });
+  return el;
+}
+
 /** The practices that weigh the most on the score, for who only has a moment. */
 function KnowFirst({ sections, onOpen }: { sections: Section[]; onOpen: (id: Category) => void }) {
   const found = worst(sections);
   if (!found.length) return null;
-  // A button and not a link: with an href the card skips onClick from the keyboard. The section must be open before the page can scroll inside it.
-  const show = (category: Category, itemId: string) => {
-    flushSync(() => onOpen(category));
-    document.getElementById(anchorOf(category, itemId))?.scrollIntoView();
-  };
   return (
     <VStack gap={4}>
       <VStack gap={1}>
@@ -124,10 +130,11 @@ function KnowFirst({ sections, onOpen }: { sections: Section[]; onOpen: (id: Cat
         <Text color="secondary" textWrap="pretty">{found.length > 1 ? "The practices that cost this policy the most points" : "The practice that costs this policy the most points"}</Text>
       </VStack>
       <Grid columns={{ minWidth: 260, max: 3 }} gap={4}>
+        {/* Buttons and not links: with an href the card skips onClick from the keyboard. */}
         {found.map(({ item, category, points }) => {
           const Icon = ICONS[category];
           return (
-            <ClickableCard key={category + item.id} label={`${item.title}, see the clause`} onClick={() => show(category, item.id)} padding={5} className="result-card">
+            <ClickableCard key={category + item.id} label={`${item.title}, see the clause`} onClick={() => reveal(onOpen, category, item.id)?.scrollIntoView()} padding={5} className="result-card">
               <VStack gap={3} className="know-first">
                 <HStack gap={2} vAlign="center" hAlign="between">
                   <HStack gap={2} vAlign="center">
@@ -365,7 +372,7 @@ function WholePolicy({ policy, sections, onOpen }: { policy: Passage[]; sections
         {!found ? text : <>
           <mark className="policy-mark" data-tone={toneOf(found[0].points)}>{text}</mark>
           {found.map(({ id, title, category, points }) => (
-            <Fragment key={category + title}>{" "}<a href={`#${anchorOf(category, id)}`} onClick={() => onOpen(category)} className="pill policy-label" data-tone={toneOf(points)}>{title} {signed(points)}</a></Fragment>
+            <Fragment key={category + title}>{" "}<a href={`#${anchorOf(category, id)}`} onClick={() => reveal(onOpen, category, id)} className="pill policy-label" data-tone={toneOf(points)}>{title} {signed(points)}</a></Fragment>
           ))}
         </>}
       </Fragment>
