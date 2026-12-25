@@ -6,7 +6,7 @@ import { parseHTML } from "linkedom";
 import { analyze, denied, isEnglish, isPolicy, refusals, sentences, toClauses } from "./analyze";
 import { readHtml, robotsReserves as r, textToBlocks, toBlocks } from "./fetchPolicy";
 import { classify } from "./model";
-import { pointsOf, scoreExplained, sectionScore, totalScore, worst } from "./score";
+import { pointsOf, scoreExplained, sectionScore, toneOf, totalScore, worst } from "./score";
 import { SITES, analysisPath, nameOfSlug, searchSites, slugOf, urlOfSlug } from "./sites";
 import { ACTIONS, DURATION, TOPICS, duration, flagsOf, notFound, placeOf } from "./topics";
 
@@ -120,6 +120,10 @@ async function main() {
   assert.equal(scoreExplained(result.sections[3]), "The score starts from 3 points, gains 7 points for what we found and ends at 10.");
   // Every explanation quotes the original, word for word.
   for (const s of result.sections) for (const i of s.items) assert(text.includes(i.quote.text));
+  // The whole text comes back, and every quote is one of its sentences: the report finds it there to colour it.
+  assert.equal(result.policy.map((p) => p.sentences.join(" ")).join("\n"), text);
+  for (const s of result.sections) for (const i of s.items) assert(result.policy.some((p) => p.sentences.includes(i.quote.text)));
+  assert.deepEqual([-4, -2, -1.5, 0, 0.5].map(toneOf), ["bad", "bad", "mid", undefined, "good"]);
   console.log("ok");
 }
 main();

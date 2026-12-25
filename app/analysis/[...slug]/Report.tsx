@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import { Fragment, startTransition, useEffect, useState, type CSSProperties } from "react";
+import { flushSync } from "react-dom";
 import { usePathname, useSearchParams } from "next/navigation";
 import { Banner } from "@astryxdesign/core/Banner";
 import { Button } from "@astryxdesign/core/Button";
@@ -14,14 +15,15 @@ import { Heading } from "@astryxdesign/core/Heading";
 import { HStack } from "@astryxdesign/core/HStack";
 import { Link } from "@astryxdesign/core/Link";
 import { Outline } from "@astryxdesign/core/Outline";
+import { ScrollableArea } from "@astryxdesign/core/ScrollableArea";
 import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
 import { ArrowDown, RotateCcw, SquareArrowOutUpRight } from "lucide-react";
 import ReactCountryFlag from "react-country-flag";
 import { Scan } from "loading-dev";
-import type { Analysis, Item, Refusal, Section } from "@/lib/analyze";
+import type { Analysis, Item, Passage, Refusal, Section } from "@/lib/analyze";
 import { hostOf, logoOf, nameOfSlug, siteBySlug, urlOfSlug } from "@/lib/sites";
-import { band, pointsOf, scoreExplained, sectionScore, totalScore, worst } from "@/lib/score";
+import { band, pointsOf, scoreExplained, sectionScore, toneOf, totalScore, worst } from "@/lib/score";
 import { flagsOf, ACTIONS, CATEGORIES, CATEGORY_TEXT, notFound, type Category } from "@/lib/topics";
 import { ICONS } from "../../categoryIcons";
 import { CountUp } from "../../CountUp";
@@ -107,6 +109,11 @@ function Points({ value }: { value: number }) {
 function KnowFirst({ sections, onOpen }: { sections: Section[]; onOpen: (id: Category) => void }) {
   const found = worst(sections);
   if (!found.length) return null;
+  // A button and not a link: with an href the card skips onClick from the keyboard. The section must be open before the page can scroll inside it.
+  const show = (category: Category, itemId: string) => {
+    flushSync(() => onOpen(category));
+    document.getElementById(anchorOf(category, itemId))?.scrollIntoView();
+  };
   return (
     <VStack gap={4}>
       <VStack gap={1}>
@@ -117,7 +124,7 @@ function KnowFirst({ sections, onOpen }: { sections: Section[]; onOpen: (id: Cat
         {found.map(({ item, category, points }) => {
           const Icon = ICONS[category];
           return (
-            <ClickableCard key={category + item.id} label={`${item.title}, see the clause`} href={`#${category}`} onClick={() => onOpen(category)} padding={5} className="result-card">
+            <ClickableCard key={category + item.id} label={`${item.title}, see the clause`} onClick={() => show(category, item.id)} padding={5} className="result-card">
               <VStack gap={3} className="know-first">
                 <HStack gap={2} vAlign="center" hAlign="between">
                   <HStack gap={2} vAlign="center">
@@ -204,10 +211,13 @@ function CanDo({ result, url }: { result: Result; url: string }) {
   );
 }
 
+/** The address of an explanation in the page: its category is a section, the topic a place inside it. */
+const anchorOf = (category: Category, itemId: string) => `${category}-${itemId}`;
+
 function Explained({ item, category, url }: { item: Item; category: Category; url: string }) {
   const points = pointsOf(category, item.id);
   return (
-    <div className="explained">
+    <div id={anchorOf(category, item.id)} className="explained">
       <VStack gap={1}>
         <Heading level={3}>{item.title}</Heading>
         <Text color="secondary" textWrap="pretty">{item.text}</Text>
@@ -326,6 +336,66 @@ function Chapter({ section, url, isOpen, onOpenChange }: ChapterProps) {
   );
 }
 
+type Mark = { id: string; title: string; category: Category; points: number };
+
+/** The practices that change the score, by the sentence that states them, worst first. */
+function marksOf(sections: Section[]) {
+  const marks = new Map<string, Mark[]>();
+  for (const { id, items } of sections) for (const item of items) {
+    const points = pointsOf(id, item.id);
+    if (points) marks.set(item.quote.text, [...(marks.get(item.quote.text) ?? []), { id: item.id, title: item.title, category: id, points }]);
+  }
+  for (const found of marks.values()) found.sort((a, b) => a.points - b.points);
+  return marks;
+}
+
+const LEGEND = [["bad", "Costs 2 points or more"], ["mid", "Costs less than 2 points"], ["good", "Adds points"]] as const;
+
+/** The whole text, with the sentences behind the score in colour. Each is followed by what it means, so the colour never stands alone. */
+function WholePolicy({ policy, sections, onOpen }: { policy: Passage[]; sections: Section[]; onOpen: (id: Category) => void }) {
+  const marks = marksOf(sections);
+  const passage = ({ sentences }: Passage) => sentences.map((text, i) => {
+    const found = marks.get(text);
+    return (
+      <Fragment key={i}>
+        {i > 0 && " "}
+        {!found ? text : <>
+          <mark className="policy-mark" data-tone={toneOf(found[0].points)}>{text}</mark>
+          {found.map(({ id, title, category, points }) => (
+            <Fragment key={category + title}>{" "}<a href={`#${anchorOf(category, id)}`} onClick={() => onOpen(category)} className="pill policy-label" data-tone={toneOf(points)}>{title} {signed(points)}</a></Fragment>
+          ))}
+        </>}
+      </Fragment>
+    );
+  });
+  // Items in a row make one list.
+  const groups: Passage[][] = [];
+  for (const p of policy) {
+    if (p.kind === "item" && groups.at(-1)?.[0].kind === "item") groups.at(-1)!.push(p);
+    else groups.push([p]);
+  }
+  return (
+    <VStack gap={4}>
+      <VStack gap={2}>
+        <Heading level={2}>The whole policy</Heading>
+        <Text color="secondary" textWrap="pretty">The sentences behind the score are in color, and the label after each one opens its explanation</Text>
+        <HStack gap={2} wrap="wrap">{LEGEND.map(([tone, label]) => <span key={tone} className="pill" data-tone={tone}>{label}</span>)}</HStack>
+      </VStack>
+      <Card padding={0}>
+        <ScrollableArea label="The whole policy" role="region" height="min(75vh, 800px)" padding={6}>
+          <div lang="en" className="policy">
+            {groups.map((group, i) => group[0].kind === "item"
+              ? <ul key={i}>{group.map((p, j) => <li key={j}><Text>{passage(p)}</Text></li>)}</ul>
+              : group[0].kind === "heading"
+                ? <Heading key={i} level={3}>{group[0].sentences[0]}</Heading>
+                : <Text key={i} as="p">{passage(group[0])}</Text>)}
+          </div>
+        </ScrollableArea>
+      </Card>
+    </VStack>
+  );
+}
+
 export function Report() {
   const slug = usePathname().replace(/^\/analysis\//, "");
   const params = useSearchParams();
@@ -428,6 +498,8 @@ export function Report() {
               {result.sections.map((s) => <Chapter key={s.id} section={s} url={url} isOpen={open.includes(s.id)} onOpenChange={(o) => toggle(s.id, o)} />)}
             </VStack>
           </div>
+
+          <WholePolicy policy={result.policy} sections={result.sections} onOpen={(id) => toggle(id, true)} />
 
           <HStack gap={3} vAlign="center" wrap="wrap" className="result-actions">
             <Button label="Analyze another policy" variant="secondary" icon={<RotateCcw size={16} />} href="/" />

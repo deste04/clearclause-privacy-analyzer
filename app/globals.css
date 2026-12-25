@@ -223,7 +223,7 @@ html[data-scrolled] .site-nav {
   .result-notes.result-notes { flex-direction: row; justify-content: space-between; gap: var(--spacing-4); }
 }
 /* Anchors land below the sticky header. */
-.chapter { scroll-margin-block-start: 80px; }
+.chapter, .explained { scroll-margin-block-start: 80px; }
 /* Long texts on a narrow column: more air between the lines than the theme's 1.43. */
 @media (max-width: 768px) {
   .chapter { --text-body-leading: 1.65; }
@@ -313,6 +313,18 @@ html[data-scrolled] .site-nav {
   .options a div { justify-content: space-between; width: 100%; }
 }
 .pill-lg { align-self: center; margin: 0; padding: 4px 12px; font-size: 0.875rem; }
+
+/* The whole policy: the sentences behind the score in colour, each followed by its label. */
+.policy { display: grid; gap: var(--spacing-3); overflow-wrap: anywhere; --text-body-leading: 1.75; }
+.policy ul { display: grid; gap: var(--spacing-2); margin: 0; padding-inline-start: var(--spacing-5); list-style: disc; }
+.policy h3:not(:first-child) { margin-block-start: var(--spacing-4); }
+.policy-mark {
+  padding-block: 2px; border-radius: 3px; box-decoration-break: clone; -webkit-box-decoration-break: clone;
+  color: inherit; background: color-mix(in srgb, var(--fill) 24%, transparent);
+}
+.policy-label { display: inline-block; margin: 0; padding-block: 0; max-width: 100%; box-sizing: border-box; white-space: normal; text-decoration: none; }
+.policy-label:hover { text-decoration: underline; }
+.policy-label:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
 
 /* A topic we looked for and didn't find: no tone, and a dashed empty box instead of the quote. */
 .pill-absent { color: var(--color-text-secondary); background: none; border: 1px dashed currentColor; }

@@ -6,7 +6,9 @@ export type Quote = { text: string; section: string; paragraph: number; confiden
 export type Item = { id: string; title: string; text: string; short: string; denied: boolean; quote: Quote };
 export type Section = { id: Category; items: Item[]; clauses: Quote[] };
 export type Refusal = { id: string; label: string; quote: Pick<Quote, "text" | "section" | "paragraph" | "place"> };
-export type Analysis = { words: number; clauses: number; sections: Section[]; refusals: Refusal[] };
+/** A block of the policy cut into the same sentences the quotes are taken from, so that a quote can be found again in the whole text. */
+export type Passage = { kind: Block["kind"]; sentences: string[] };
+export type Analysis = { words: number; clauses: number; sections: Section[]; refusals: Refusal[]; policy: Passage[] };
 
 type Clause = { section: string; paragraph: number; units: string[]; context: string };
 
@@ -182,5 +184,8 @@ export async function analyze(blocks: Block[]): Promise<Analysis> {
     return { id, items, clauses: found.map((i) => quote(i, clauses[i].units.join(" "), id)) };
   });
 
-  return { words: count(full.join(" ")), clauses: clauses.length, sections, refusals: refusals(clauses) };
+  return {
+    words: count(full.join(" ")), clauses: clauses.length, sections, refusals: refusals(clauses),
+    policy: blocks.map(({ kind, text }) => ({ kind, sentences: kind === "heading" ? [text] : sentences(text) })),
+  };
 }

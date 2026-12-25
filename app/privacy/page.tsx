@@ -16,7 +16,7 @@ export const metadata: Metadata = {
 // responsible for the site, the legal basis and how long Vercel keeps the logs (GDPR art. 13).
 const SECTIONS: [title: string, ...paragraphs: string[]][] = [
   ["In short",
-    "ClearClause has no accounts, no cookies, no ads and no analytics. We use the link or the text you give us only to prepare your report, we don't store texts, and we keep the report of a link for 24 hours at most."],
+    "ClearClause has no accounts, no cookies, no ads and no analytics. We use the link or the text you give us only to prepare your report, we don't store the texts you paste, and we keep the report of a link for 24 hours at most."],
   ["What we collect",
     "Like any website, ClearClause receives your IP address, the time and the page you open. Vercel, the company that hosts the site, may record them in its technical logs.",
     "The address of a report contains the link of the policy or, with the Chrome extension, the name of the site you were on, so the logs can show which policy you looked at. They do not contain the texts you paste or the pages the extension reads.",
@@ -33,7 +33,7 @@ const SECTIONS: [title: string, ...paragraphs: string[]][] = [
     "When you analyze a link, our server downloads the page for you, so that site receives a request from our server and not from your device. When you open an original policy or our page on GitHub, the privacy policy of that site applies."],
   ["How long we keep it",
     "We do not store the texts you paste or the pages the extension reads: our server holds them only while it prepares the report. A copy stays in your browser tab, so that you can reload the page, and is deleted when you close the tab.",
-    "We retain the link of a policy and its report for 24 hours at most, then we delete them from our cache. They carry no information about who asked for them, and they let the next person who asks for the same link get the report at once.",
+    "We retain the link of a policy and its report, which includes the text of the policy, for 24 hours at most, then we delete them from our cache. They carry no information about who asked for them, and they let the next person who asks for the same link get the report at once.",
     "Vercel decides how long the technical logs are retained, and we don't have an exact time to give you."],
   ["How we protect it",
     "The connection between your browser and ClearClause is always encrypted with HTTPS.",
@@ -43,7 +43,7 @@ const SECTIONS: [title: string, ...paragraphs: string[]][] = [
     "We use no cookies and no scripts from other companies, and we do not follow you on other sites."],
   ["Your rights",
     "Under the GDPR you have the right to access your personal data and receive a copy of it. You can ask us to correct your personal data if it is wrong, or to delete it. You can object to the processing of your personal data or ask us to restrict it. You have the right to data portability, which means receiving your data in a machine-readable format to take it elsewhere. You can lodge a complaint with the data protection authority of your country.",
-    "Since we don't store texts, and the links in our cache are not tied to anyone, the only personal data about you there may be is in the technical logs.",
+    "Since we don't store the texts you paste, and the links in our cache are not tied to anyone, the only personal data about you there may be is in the technical logs.",
     "You can remove the text kept in your tab yourself, by closing it or by clearing the site's data in your browser settings."],
 ];
 
@@ -53,7 +53,7 @@ export default function Privacy() {
       <VStack gap={8} width="100%" maxWidth={720}>
         <VStack gap={2} className="rise" style={{ "--i": 0 } as CSSProperties}>
           <Text as="h1" type="display-2">Privacy</Text>
-          <Text color="secondary">Last updated 22 December 2026</Text>
+          <Text color="secondary">Last updated 25 December 2026</Text>
         </VStack>
 
         {SECTIONS.map(([title, ...paragraphs], i) => (
