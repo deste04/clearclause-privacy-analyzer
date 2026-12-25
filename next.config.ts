@@ -9,6 +9,7 @@ const nextConfig: NextConfig = {
   serverExternalPackages: ["@tensorflow/tfjs", "@tensorflow/tfjs-backend-wasm"],
   outputFileTracingIncludes: {
     "/api/analyze": MODEL,
+    "/api/score/*": MODEL,
     "/og/*": MODEL,
   },
 };

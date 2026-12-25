@@ -3,14 +3,14 @@
 export const CATEGORIES = ["collection", "usage", "sharing", "retention", "security", "rights", "profiling"] as const;
 export type Category = (typeof CATEGORIES)[number];
 
-export const CATEGORY_TEXT: Record<Category, { title: string; question: string; missing: string }> = {
-  collection: { title: "Data collected", question: "What it knows about you", missing: "We found nothing on what data it collects" },
-  usage: { title: "Purposes", question: "What it uses it for", missing: "We found nothing on what the data is for" },
-  sharing: { title: "Third parties", question: "Who it shares it with", missing: "We found nothing on sharing with others" },
-  retention: { title: "Retention", question: "How long it keeps it", missing: "We found nothing on how long data is kept" },
-  security: { title: "Security", question: "How it protects it", missing: "We found nothing on security measures" },
-  rights: { title: "Your rights", question: "What you can ask for", missing: "We found nothing on how to use your rights" },
-  profiling: { title: "Profiling and ads", question: "Whether it profiles you", missing: "We found nothing on profiling or targeted ads" },
+export const CATEGORY_TEXT: Record<Category, { title: string; question: string; example: { topic: string; text: string }; missing: string }> = {
+  collection: { title: "Data collected", question: "What does it know about you?", example: { topic: "addressbook", text: "We collect the contacts in your address book." }, missing: "We found nothing on what data it collects" },
+  usage: { title: "Purposes", question: "What is your data for?", example: { topic: "ai", text: "We use what you post to train our artificial intelligence models." }, missing: "We found nothing on what the data is for" },
+  sharing: { title: "Third parties", question: "Who else gets it?", example: { topic: "advertisers", text: "We share your personal information with advertisers." }, missing: "We found nothing on sharing with others" },
+  retention: { title: "Retention", question: "How long is it kept?", example: { topic: "period", text: "We keep your personal information for 90 days after you close your account." }, missing: "We found nothing on how long data is kept" },
+  security: { title: "Security", question: "How is it protected?", example: { topic: "encryption", text: "We encrypt your personal information in transit and at rest." }, missing: "We found nothing on security measures" },
+  rights: { title: "Your rights", question: "What can you ask for?", example: { topic: "delete", text: "You have the right to ask us to delete your personal information." }, missing: "We found nothing on how to use your rights" },
+  profiling: { title: "Profiling and ads", question: "Does it profile you?", example: { topic: "tracking", text: "We track your activity across other websites and apps." }, missing: "We found nothing on profiling or targeted ads" },
 };
 
 /**

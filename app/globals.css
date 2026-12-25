@@ -232,25 +232,106 @@ html[data-scrolled] .site-nav {
 /* Pages of plain text, such as Privacy. */
 .prose.prose { line-height: 1.65; }
 /* Home: three steps side by side, one under the other on narrow windows. */
-.steps, .questions, .bands { list-style: none; margin: 0; padding: 0; }
+.steps, .questions, .scale { list-style: none; margin: 0; padding: 0; }
 .steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--spacing-6); }
 .steps li { display: flex; gap: var(--spacing-3); align-items: flex-start; }
 .step-number {
   flex: none; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%;
   font-size: 0.875rem; font-weight: 600; background: color-mix(in srgb, var(--color-text-primary) 12%, transparent);
 }
-.findings { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: var(--spacing-6) var(--spacing-10); align-items: center; }
-.questions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--spacing-4) var(--spacing-6); }
-.questions li { display: flex; align-items: center; gap: var(--spacing-3); }
-.questions svg { flex: none; }
-.bands { display: grid; grid-template-columns: max-content 1fr; gap: var(--spacing-3); }
-.bands li { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; align-items: center; }
-.bands .pill { text-align: center; }
-@media (max-width: 768px) {
-  .steps, .findings { grid-template-columns: minmax(0, 1fr); }
+/* The seven questions: a path on the right, and on the left the score of the answers met so far, which stays in view. */
+.seven { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: var(--spacing-8) var(--spacing-10); }
+.seven-side { align-self: start; position: sticky; top: 88px; display: grid; gap: var(--spacing-6); }
+.seven-title { display: grid; gap: var(--spacing-2); }
+.seven-score { display: grid; gap: var(--spacing-4); }
+.seven-score p { display: flex; align-items: baseline; gap: var(--spacing-3); margin: 0; font-weight: 500; }
+.seven-score strong { min-width: 2ch; font-size: 4rem; line-height: 1; font-weight: 600; color: var(--tone); transition: color 400ms; }
+.scale-track { position: relative; }
+.scale-marker { position: absolute; z-index: 1; inset-block-start: -4px; box-sizing: border-box; width: 6px; height: 16px; margin-inline-start: -3px; border-radius: 3px; background: var(--color-text-primary); outline: 3px solid var(--color-background-body); transition: inset-inline-start 500ms cubic-bezier(0.2, 0, 0, 1), opacity 300ms; }
+.questions li { position: relative; display: grid; gap: var(--spacing-1); padding-inline-start: 60px; padding-block-end: var(--spacing-8); }
+.questions li:last-child { padding-block-end: 0; }
+/* The title is level with the middle of its icon. */
+.questions h3 { align-content: center; min-height: 40px; }
+.questions p { margin: 0; line-height: 1.75; }
+/* A stop is the icon of its category. The line to the next one, in its colour, is drawn by the scroll (--p, from SevenQuestions.tsx). */
+.path-stop { position: absolute; inset-block-start: 0; inset-inline-start: 0; display: grid; place-items: center; box-sizing: border-box; width: 40px; height: 40px; border: 2px solid var(--color-border); border-radius: 50%; color: var(--color-text-secondary); background: var(--color-background-body); transition: color 250ms, border-color 250ms, background-color 250ms; }
+.path-line { position: absolute; inset-block: 40px 0; inset-inline-start: 19px; width: 2px; background: var(--color-border); }
+.path-line::after { content: ""; display: block; height: 100%; background: var(--fill); transform: scaleY(var(--p, 0)); transform-origin: top; }
+.questions li:last-child .path-line { display: none; }
+[data-reached] .path-stop { color: var(--tone); border-color: var(--fill); background: color-mix(in srgb, var(--fill) 16%, var(--color-background-body)); }
+/* The highlight goes over the sentence like a marker. */
+.questions .policy-mark {
+  --ink: color-mix(in srgb, var(--fill) 24%, transparent);
+  background: linear-gradient(var(--ink), var(--ink)) no-repeat 0 0 / 0% 100%; box-decoration-break: slice; -webkit-box-decoration-break: slice;
+  transition: background-size 600ms cubic-bezier(0.2, 0, 0, 1);
 }
-@media (max-width: 480px) {
-  .questions { grid-template-columns: minmax(0, 1fr); }
+[data-reached] .policy-mark { background-size: 100% 100%; }
+/* How it works: one drawing under the stepper, a column for each step. --p is how far the scroll has come, from 0 to 1 (HowItWorks.tsx). The link leads to a page of the policy,
+   and each highlighted line to a note in the margin: the paragraphs and the notes have the same height, so that the lines are straight. */
+.how { --row: 84px; --line: 72px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: center; }
+.how-link { display: grid; grid-template-columns: max-content 1fr; gap: 12px; align-items: center; font-size: 1.125rem; }
+.how-link span { text-decoration: underline; text-underline-offset: 5px; text-decoration-color: var(--color-text-secondary); }
+.how-link::after, .how-notes li::before { content: ""; height: 2px; background: var(--color-text-secondary); transform-origin: left; }
+.how-link::after { transform: scaleX(clamp(0, var(--p, 0) / 0.18, 1)); }
+.how-page { padding: 16px 20px; border: 1px solid var(--color-border); border-radius: var(--radius-container); background: var(--color-background-card); opacity: clamp(0.4, 0.4 + (var(--p, 0) - 0.12) * 5, 1); }
+.how-page p { height: var(--row); margin: 0; overflow: hidden; white-space: nowrap; color: var(--color-text-secondary); font-size: 1rem; line-height: 28px; }
+.how-page mark { --ink: color-mix(in srgb, var(--fill) 30%, transparent); padding-block: 2px; color: var(--color-text-primary); background: linear-gradient(var(--ink), var(--ink)) no-repeat 0 0 / calc(clamp(0, (var(--p, 0) - 0.24 - var(--step) * 0.13) / 0.12, 1) * 100%) 100%; }
+.how-notes { margin: 0; padding: 0; list-style: none; }
+.how-notes li { display: grid; grid-template-columns: var(--line) max-content; gap: 12px; align-items: center; height: var(--row); font-size: 1.25rem; font-weight: 500; color: var(--tone); }
+.how-notes li { --drawn: clamp(0, (var(--p, 0) - 0.64 - var(--step) * 0.12) / 0.1, 1); }
+.how-notes li::before { background: var(--fill); transform: scaleX(var(--drawn)); }
+.how-notes span { opacity: var(--drawn); }
+@media (max-width: 1080px) {
+  .how { grid-template-columns: minmax(0, 420px); justify-content: center; gap: var(--spacing-5); }
+  .how-link { justify-content: center; grid-template-columns: max-content; }
+  .how-link::after, .how-notes li::before { display: none; }
+  .how-notes li { display: block; height: auto; padding-block: 4px; text-align: center; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .how { --p: 1; }
+  .questions li { --p: 1 !important; }
+  .path-stop { color: var(--tone); border-color: var(--fill); }
+  .questions .policy-mark { background-size: 100% 100%; }
+  .path-stop, .scale-marker, .seven-score strong, .questions .policy-mark { transition: none !important; }
+}
+/* The score as one bar from 0 to 100: each band is as wide as the points it covers. */
+.scale { position: relative; display: flex; gap: 3px; }
+.scale li { flex: 0 1 0; min-width: 0; display: grid; align-content: start; gap: 2px; }
+.scale li::before { content: ""; height: 8px; margin-block-end: var(--spacing-1); background: var(--fill); }
+.scale li:first-child::before { border-start-start-radius: 4px; border-end-start-radius: 4px; }
+.scale li:last-child::before { border-start-end-radius: 4px; border-end-end-radius: 4px; }
+.scale-from { font-weight: 600; font-variant-numeric: tabular-nums; color: var(--tone); }
+.scale li:last-child .scale-from::after { content: "100" / ""; position: absolute; inset-inline-end: 0; }
+@media (max-width: 768px) {
+  .steps, .seven { grid-template-columns: minmax(0, 1fr); }
+  /* The title scrolls away and the score stays under the header, over the list. */
+  .seven { gap: var(--spacing-6); }
+  .seven-side { display: contents; }
+  .seven-score { position: sticky; z-index: 2; top: 48px; gap: var(--spacing-3); padding-block: var(--spacing-3); background: var(--color-background-body); }
+  .seven-score strong { font-size: 2.5rem; }
+  /* The name of the band is already next to the score. */
+  .seven-score .scale li > :last-child { display: none; }
+}
+/* Good to know: each row draws its line, then plays a small scene on the right that shows what the text says. --p is how much of it the scroll has played (GoodToKnow.tsx). */
+.good-to-know { margin: 0; }
+.good-to-know > div { position: relative; display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: var(--spacing-1) var(--spacing-10); padding-block: var(--spacing-5); }
+.good-to-know > div::before { content: ""; position: absolute; inset: 0 0 auto; height: 1px; background: var(--color-border); transform: scaleX(clamp(0, var(--p, 0) / 0.4, 1)); transform-origin: left; }
+.good-to-know dt { font-size: 1.0625rem; font-weight: 600; }
+.good-to-know dd { margin: 0; }
+.scene { position: relative; grid-area: 1 / 2 / 3; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; font-size: 1.25rem; font-weight: 500; }
+.scene [data-tone]:not(mark) { color: var(--tone); }
+.scene-in { --in: clamp(0, (var(--p, 0) - var(--from)) / 0.2, 1); opacity: var(--in); transform: translateX(calc((1 - var(--in)) * -10px)); }
+.scene-empty { padding: 2px 12px; border: 1px dashed currentColor; border-radius: 6px; color: var(--color-text-secondary); }
+.scene-struck, .scene-gone { --cut: clamp(0, (var(--p, 0) - 0.2) / 0.3, 1); background: linear-gradient(currentColor, currentColor) no-repeat 0 55% / calc(var(--cut) * 100%) 2px; }
+.scene-gone { --gone: clamp(0, (var(--p, 0) - 0.5) / 0.3, 1); opacity: calc(1 - var(--gone) * 0.55); filter: blur(calc(var(--gone) * 2px)); }
+.scene .policy-mark { --ink: color-mix(in srgb, var(--fill) 24%, transparent); background: linear-gradient(var(--ink), var(--ink)) no-repeat 0 0 / calc(clamp(0, (var(--p, 0) - 0.15) / 0.5, 1) * 100%) 100%; }
+@media (max-width: 768px) {
+  .good-to-know > div { grid-template-columns: minmax(0, 1fr); }
+  .good-to-know > div::before { transform: none; }
+  .scene { grid-area: auto; padding-block-start: var(--spacing-2); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .good-to-know > div { --p: 1 !important; }
 }
 /* Home sections reached from the header land below it. */
 #how-it-works, #good-to-know { scroll-margin-block-start: 80px; }
@@ -268,6 +349,15 @@ html[data-scrolled] .site-nav {
 }
 @media (min-width: 481px) {
   .site-card { padding: var(--spacing-1) var(--spacing-2); }
+}
+/* A site on the home page: its score as a number and a bar, and under it what weighs the most. */
+.scored-site { display: grid; grid-template-columns: max-content minmax(0, 1fr) max-content; align-items: center; gap: var(--spacing-3); }
+.scored-site strong { min-height: 1em; font-size: 1.75rem; line-height: 1; font-weight: 600; color: var(--tone); }
+.scored-site-bar { grid-column: 1 / -1; height: 4px; border-radius: 2px; overflow: hidden; background: var(--color-border); }
+.scored-site-bar > span { display: block; height: 100%; background: var(--fill); transform-origin: left; transition: transform 800ms cubic-bezier(0.2, 0, 0, 1); }
+.scored-site-worst { grid-column: 1 / -1; }
+@media (prefers-reduced-motion: reduce) {
+  .scored-site-bar > span { transition: none; }
 }
 /* Logos come in any shape and colour: a white tile keeps the dark ones readable on the dark theme. */
 .site-icon { flex: none; border-radius: 8px; background: #fff; padding: 3px; object-fit: contain; }

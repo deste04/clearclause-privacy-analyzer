@@ -103,8 +103,8 @@ function Original({ quote, url }: { quote: Refusal["quote"]; url: string }) {
   );
 }
 
-const signed = (n: number) => n.toLocaleString("en-US", { signDisplay: "always" });
 
+const signed = (n: number) => n.toLocaleString("en-US", { signDisplay: "always" });
 function Points({ value }: { value: number }) {
   return <span className="pill" data-tone={value > 0 ? "good" : "bad"}>{signed(value)} {Math.abs(value) === 1 ? "point" : "points"}</span>;
 }

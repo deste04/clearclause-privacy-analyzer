@@ -9,7 +9,7 @@ import { readHtml, robotsReserves as r, textToBlocks, toBlocks } from "./fetchPo
 import { classify } from "./model";
 import { pointsOf, scoreExplained, sectionScore, toneOf, totalScore, worst } from "./score";
 import { SITES, analysisPath, nameOfSlug, searchSites, slugOf, urlOfSlug } from "./sites";
-import { ACTIONS, DURATION, TOPICS, duration, flagsOf, notFound, placeOf } from "./topics";
+import { ACTIONS, CATEGORIES, CATEGORY_TEXT, DURATION, TOPICS, duration, flagsOf, notFound, placeOf } from "./topics";
 
 const refused = (...units: string[]) => refusals([{ section: "", paragraph: 1, units, context: "" }]).map((x) => x.id).join();
 assert.equal(refused("You can opt out of personalized ads.", "Click the unsubscribe link in our emails.", "You may refuse cookies."), "ads,marketing,cookies");
@@ -144,6 +144,11 @@ async function main() {
   assert.deepEqual([-4, -2, -1.5, 0, 0.5].map(toneOf), ["bad", "bad", "mid", "none", "good"]);
   // The report colours every sentence on a topic: the quoted one is among them, and all are in the text.
   for (const s of result.sections) for (const i of s.items) if (i.id !== "other") assert(i.mentions.includes(i.quote.text) && i.mentions.every((m) => result.policy.some((p) => p.sentences.includes(m))));
+  // The example sentences of the home page are read as it says.
+  for (const id of CATEGORIES) {
+    const { topic, text } = CATEGORY_TEXT[id].example;
+    assert((await analyze(textToBlocks(text))).sections.find((x) => x.id === id)?.items.some((i) => i.id === topic && !i.denied), `${id}: ${text}`);
+  }
   const twice = await analyze(textToBlocks("We share your personal information with advertisers.\nWe also disclose your personal information to advertisers and ad networks."));
   assert.equal(twice.sections[2].items.find((i) => i.id === "advertisers")?.mentions.length, 2);
   console.log("ok");

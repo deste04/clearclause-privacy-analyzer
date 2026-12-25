@@ -1,6 +1,5 @@
 import type { CSSProperties } from "react";
 import { Button } from "@astryxdesign/core/Button";
-import { Card } from "@astryxdesign/core/Card";
 import { Center } from "@astryxdesign/core/Center";
 import { Divider } from "@astryxdesign/core/Divider";
 import { Grid } from "@astryxdesign/core/Grid";
@@ -11,28 +10,13 @@ import { Section } from "@astryxdesign/core/Section";
 import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
 import { ArrowRight } from "lucide-react";
-import { band } from "@/lib/score";
 import { HOME_SITES, SITES } from "@/lib/sites";
-import { CATEGORY_TEXT, CATEGORIES } from "@/lib/topics";
-import { ICONS } from "./categoryIcons";
+import { GoodToKnow } from "./GoodToKnow";
+import { HowItWorks } from "./HowItWorks";
 import { LinkForm } from "./LinkForm";
-import { SiteCard } from "./SiteCard";
+import { ScoredSiteCard } from "./ScoredSiteCard";
+import { SevenQuestions } from "./SevenQuestions";
 import { SocialButtons } from "./SocialButtons";
-
-const STEPS = [
-  ["Pick a site or paste a link", "Choose one of the sites above, paste the link to any privacy policy in English, or choose a file such as a PDF."],
-  ["We read it for you", "In a few seconds, pages of legal text become short explanations in plain words."],
-  ["Check it yourself", "Next to each explanation is the original sentence, with a link to where it is on the page."],
-];
-const BANDS: [range: string, score: number][] = [["70 to 100", 70], ["45 to 69", 45], ["0 to 44", 0]];
-const GOOD_TO_KNOW = [
-  ["Nothing about you is saved", "There are no accounts and no database, the texts and files you give us are not stored, and the report of a link stays in our cache for a day at most without anything about you."],
-  ["It can miss things", "If something is marked as not found, the policy may still say it, so open the original when it matters to you."],
-  ["It trusts what is written", "We explain what the policy says, but we can't check whether the site really does it or whether it follows the law."],
-  ["The score is our view", "We chose how many points each practice is worth, and you can see them next to each explanation."],
-  ["English only", "For now we can only read policies written in English, so look for the English version of the page."],
-  ["Some sites don't let us in", "Facebook, Amazon, TikTok and others don't allow automatic reading, but you can copy their text and paste it here, or choose a file."],
-];
 
 export default function Home() {
   return (
@@ -53,7 +37,7 @@ export default function Home() {
             <VStack gap={4}>
               <Heading level={2} type="display-3" justify="center" textWrap="balance">What big sites do with your data</Heading>
               <Grid columns={{ minWidth: 280, max: 3 }} gap={4} className="site-grid">
-                {HOME_SITES.map((site) => <SiteCard key={site.url} {...site} />)}
+                {HOME_SITES.map((site) => <ScoredSiteCard key={site.url} {...site} />)}
               </Grid>
               <div className="browse-all">
                 <Button label={`Browse all ${SITES.length} sites`} variant="secondary" size="lg" href="/browse" endContent={<ArrowRight size={18} aria-hidden />} />
@@ -66,60 +50,18 @@ export default function Home() {
           <Section id="how-it-works" variant="transparent" padding={0}>
             <VStack gap={5}>
               <Heading level={2} type="display-3" justify="center" textWrap="balance">How it works</Heading>
-              <ol className="steps">
-                {STEPS.map(([title, body], i) => (
-                  <li key={title}>
-                    <span className="step-number" aria-hidden>{i + 1}</span>
-                    <VStack gap={1}>
-                      <Heading level={3}>{title}</Heading>
-                      <Text color="secondary" textWrap="pretty">{body}</Text>
-                    </VStack>
-                  </li>
-                ))}
-              </ol>
+              <HowItWorks />
             </VStack>
           </Section>
 
           <Section id="what-you-find" variant="transparent" padding={0}>
-            <VStack gap={5}>
-              <Heading level={2} type="display-3" justify="center" textWrap="balance">Seven questions every policy should answer</Heading>
-              <Card padding={6} className="result-card">
-                <div className="findings">
-                  <ul className="questions">
-                    {CATEGORIES.map((id) => {
-                      const Icon = ICONS[id];
-                      return <li key={id}><Icon size={20} aria-hidden /><Text weight="medium">{CATEGORY_TEXT[id].question}</Text></li>;
-                    })}
-                  </ul>
-                  <VStack gap={4}>
-                    <VStack gap={1}>
-                      <Heading level={3}>And a score from 0 to 100</Heading>
-                      <Text color="secondary" textWrap="pretty">The higher it is, the better the policy is for you.</Text>
-                    </VStack>
-                    <ul className="bands">
-                      {BANDS.map(([range, score]) => (
-                        <li key={range} data-tone={band(score).tone}><span className="pill pill-lg">{range}</span><Text>{band(score).label}</Text></li>
-                      ))}
-                    </ul>
-                  </VStack>
-                </div>
-              </Card>
-            </VStack>
+            <SevenQuestions />
           </Section>
 
           <Section id="good-to-know" variant="transparent" padding={0}>
             <VStack gap={5}>
               <Heading level={2} type="display-3" justify="center" textWrap="balance">Good to know</Heading>
-              <Grid columns={{ minWidth: 280, max: 3 }} gap={4}>
-                {GOOD_TO_KNOW.map(([title, body]) => (
-                  <Card key={title} variant="muted">
-                    <VStack gap={2}>
-                      <Heading level={3}>{title}</Heading>
-                      <Text color="secondary" textWrap="pretty">{body}</Text>
-                    </VStack>
-                  </Card>
-                ))}
-              </Grid>
+              <GoodToKnow />
             </VStack>
           </Section>
 
